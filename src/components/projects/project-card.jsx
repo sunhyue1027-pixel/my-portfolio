@@ -53,7 +53,7 @@ function ProjectCard({ project, isPriority = false }) {
         transition: 'transform 0.25s ease, box-shadow 0.25s ease',
         // 호버 효과: 확대 (마우스가 있는 기기에서만)
         '@media (hover: hover)': {
-          '&:hover': { transform: 'scale(1.04)', boxShadow: '0 14px 32px rgba(95, 0, 128, 0.14)', zIndex: 1 },
+          '&:hover': { transform: 'scale(1.04)', boxShadow: '0 14px 32px var(--color-shadow)', zIndex: 1 },
         },
         // 모바일 터치 피드백: 누르는 동안 살짝 작아짐
         '@media (hover: none)': {

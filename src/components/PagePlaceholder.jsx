@@ -30,7 +30,7 @@ function PagePlaceholder({ eyebrow, title, description, children }) {
 
       <Box sx={{ bgcolor: 'var(--color-bg-secondary)', py: { xs: 6, md: 10 } }}>
         <Container maxWidth="md">
-          <Card sx={{ textAlign: 'center', borderTop: '4px solid var(--color-primary)' }}>
+          <Card sx={{ textAlign: 'center', borderTop: '4px solid var(--color-secondary)' }}>
             <CardContent sx={{ px: { xs: 3, sm: 6 }, py: { xs: 5, sm: 7 } }}>
               <Typography
                 sx={{

@@ -44,10 +44,10 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
         <Card
           sx={{
             textAlign: 'center',
-            borderTop: '4px solid var(--color-primary)',
+            borderTop: '4px solid var(--color-secondary)',
             transition: 'box-shadow 0.2s ease, transform 0.2s ease',
             '@media (hover: hover)': {
-              '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 12px 32px rgba(95, 0, 128, 0.10)' },
+              '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 12px 32px var(--color-shadow)' },
             },
           }}
         >
@@ -63,7 +63,7 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
                 mb: 2,
                 borderRadius: 999,
                 bgcolor: 'var(--color-secondary)',
-                color: '#FFFFFF',
+                color: 'var(--color-on-secondary)',
                 fontSize: 14,
                 fontWeight: 700,
                 letterSpacing: '0.08em',

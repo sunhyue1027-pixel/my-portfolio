@@ -12,20 +12,20 @@ const theme = createTheme({
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#5F0080', light: '#F4EDF7', dark: '#4A0064', contrastText: '#FFFFFF' },
-        secondary: { main: '#BD76FF', contrastText: '#FFFFFF' },
-        background: { default: '#FFFFFF', paper: '#FFFFFF' },
-        text: { primary: '#333333', secondary: '#6D6D6D', disabled: '#B5B5B5' },
-        divider: '#E2E2E2',
+        primary: { main: '#6B4A30', light: '#F3EBDF', dark: '#4F3522', contrastText: '#FFFFFF' },
+        secondary: { main: '#B85C38', contrastText: '#FFFFFF' },
+        background: { default: '#FCFAF6', paper: '#FCFAF6' },
+        text: { primary: '#2E2620', secondary: '#6E6257', disabled: '#BDB3A7' },
+        divider: '#E2D6C5',
       },
     },
     dark: {
       palette: {
-        primary: { main: '#B27CD0', light: '#2A1A33', dark: '#C99BE0', contrastText: '#121212' },
-        secondary: { main: '#CB94FF', contrastText: '#121212' },
-        background: { default: '#121212', paper: '#1E1B22' },
-        text: { primary: '#EDEDED', secondary: '#B0B0B0', disabled: '#7A7A7A' },
-        divider: '#333333',
+        primary: { main: '#D2AE87', light: '#2C241D', dark: '#E3C6A5', contrastText: '#171310' },
+        secondary: { main: '#E08A62', contrastText: '#171310' },
+        background: { default: '#171310', paper: '#211B16' },
+        text: { primary: '#EFE8DF', secondary: '#BCB0A2', disabled: '#85796C' },
+        divider: '#3A3028',
       },
     },
   },

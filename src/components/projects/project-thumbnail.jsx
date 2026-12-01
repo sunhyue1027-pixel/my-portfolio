@@ -21,7 +21,7 @@ function ProjectThumbnail({ src, title, isPriority = false }) {
     <Box sx={{ bgcolor: 'var(--color-bg-gray)', borderBottom: '1px solid var(--color-border)' }}>
       {/* 브라우저 상단 바 */}
       <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.5, px: 1.25, py: 0.75, bgcolor: 'var(--color-primary-light)' }}>
-        {['#FF6B6B', '#FFC857', '#5ACB8A'].map((color) => (
+        {['#C8704A', '#D9A45B', '#8FA67A'].map((color) => (
           <Box key={color} sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }} />
         ))}
       </Box>
