@@ -47,7 +47,7 @@ function ProjectCard({ project, isPriority = false }) {
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        bgcolor: 'var(--color-bg-primary)',
+        bgcolor: 'var(--projects-surface)',
         border: '1px solid var(--color-border)',
         borderRadius: 3,
         transition: 'transform 0.25s ease, box-shadow 0.25s ease',

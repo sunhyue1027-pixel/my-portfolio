@@ -37,15 +37,15 @@ function ProjectDetailPage() {
   if (!project) return <NotFoundPage />
 
   return (
-    <Box sx={{ bgcolor: 'var(--color-bg-secondary)', py: { xs: 4, md: 7 } }}>
+    <Box sx={{ bgcolor: 'var(--projects-bg)', py: { xs: 4, md: 7 } }}>
       <Container maxWidth="md">
-        <Button component={Link} to="/projects" startIcon={<ArrowBackIcon />} sx={{ ...pressSx, mb: 2, color: 'var(--color-primary)' }}>
+        <Button component={Link} to="/projects" startIcon={<ArrowBackIcon />} sx={{ ...pressSx, mb: 2, color: 'var(--projects-point)' }}>
           프로젝트 목록
         </Button>
 
         <Box
           component="article"
-          sx={{ bgcolor: 'var(--color-bg-primary)', border: '1px solid var(--color-border)', borderRadius: 4, overflow: 'hidden' }}
+          sx={{ bgcolor: 'var(--projects-surface)', border: '1px solid var(--color-border)', borderRadius: 4, overflow: 'hidden' }}
         >
           <ProjectThumbnail src={project.thumbnail_url} title={project.title} isPriority />
 

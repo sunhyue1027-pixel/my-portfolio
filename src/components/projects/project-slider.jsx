@@ -23,10 +23,10 @@ const slideSx = {
 
 const arrowSx = {
   border: '1px solid var(--color-border)',
-  bgcolor: 'var(--color-bg-primary)',
-  color: 'var(--color-primary)',
+  bgcolor: 'var(--projects-surface)',
+  color: 'var(--projects-point)',
   transition: 'transform 0.12s ease',
-  '&:hover': { bgcolor: 'var(--color-primary-light)' },
+  '&:hover': { bgcolor: 'var(--projects-point-soft)' },
   '&:active': { transform: 'scale(0.9)' },
 };
 
@@ -137,7 +137,7 @@ function ProjectSlider({ projects, isLoading = false }) {
           scrollSnapType: 'x mandatory',
           scrollPaddingInline: '12px',
           scrollbarWidth: 'thin',
-          scrollbarColor: 'var(--color-secondary) transparent',
+          scrollbarColor: 'var(--projects-point-mid) transparent',
           WebkitOverflowScrolling: 'touch',
         }}
       >

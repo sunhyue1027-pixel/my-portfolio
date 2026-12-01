@@ -43,6 +43,13 @@
   --color-overlay: rgba(46, 38, 32, 0.45);
   --color-shadow: rgba(79, 53, 34, 0.14);  /* 카드 hover 그림자 */
 
+  /* Projects 탭 전용: 흰 배경 + 우드톤 포인트 */
+  --projects-bg: #FFFFFF;
+  --projects-surface: #FFFFFF;
+  --projects-point: #8B5E3C;       /* 우드 포인트 (흰 배경 대비 5.6:1) */
+  --projects-point-soft: #F5EDE3;  /* 뱃지·프레임 배경 */
+  --projects-point-mid: #C9A47E;   /* 장식선, 스크롤바 */
+
   /* Contact 섹션 전용 (변수 이름은 역할 기준: navy = 진한 잉크색, sky = 연한 채움색, pink = 포인트) */
   --contact-bg: #F7F1E7;
   --contact-surface: #FFFDF9;
@@ -90,6 +97,13 @@
     --color-border-strong: #4A3E33;
     --color-shadow: rgba(0, 0, 0, 0.4);
 
+    /* Projects 탭 (다크) */
+    --projects-bg: #171310;
+    --projects-surface: #1E1914;
+    --projects-point: #D2AE87;
+    --projects-point-soft: #2C241D;
+    --projects-point-mid: #8A6A4C;
+
     /* Contact 섹션 (다크) */
     --contact-bg: #1A1512;
     --contact-surface: #231C17;
@@ -136,6 +150,13 @@
   --color-border: #3A3028;
   --color-border-strong: #4A3E33;
   --color-shadow: rgba(0, 0, 0, 0.4);
+
+  /* Projects 탭 (다크) */
+  --projects-bg: #171310;
+  --projects-surface: #1E1914;
+  --projects-point: #D2AE87;
+  --projects-point-soft: #2C241D;
+  --projects-point-mid: #8A6A4C;
 
   /* Contact 섹션 (다크) */
   --contact-bg: #1A1512;

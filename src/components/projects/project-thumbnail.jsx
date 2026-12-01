@@ -20,8 +20,8 @@ function ProjectThumbnail({ src, title, isPriority = false }) {
   return (
     <Box sx={{ bgcolor: 'var(--color-bg-gray)', borderBottom: '1px solid var(--color-border)' }}>
       {/* 브라우저 상단 바 */}
-      <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.5, px: 1.25, py: 0.75, bgcolor: 'var(--color-primary-light)' }}>
-        {['#C8704A', '#D9A45B', '#8FA67A'].map((color) => (
+      <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.5, px: 1.25, py: 0.75, bgcolor: 'var(--projects-point-soft)' }}>
+        {['#8B5E3C', '#B98A5E', '#D9BC94'].map((color) => (
           <Box key={color} sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }} />
         ))}
       </Box>
@@ -35,11 +35,11 @@ function ProjectThumbnail({ src, title, isPriority = false }) {
               inset: 0,
               display: 'grid',
               placeItems: 'center',
-              color: 'var(--color-primary)',
+              color: 'var(--projects-point)',
               fontSize: 32,
               fontWeight: 800,
               background: status === 'error'
-                ? 'linear-gradient(135deg, var(--color-primary-light), var(--color-bg-secondary))'
+                ? 'linear-gradient(135deg, var(--projects-point-soft), var(--projects-surface))'
                 : 'linear-gradient(90deg, var(--color-bg-gray) 25%, var(--color-border-light) 50%, var(--color-bg-gray) 75%)',
               backgroundSize: status === 'error' ? 'auto' : '200% 100%',
               animation: status === 'error' ? 'none' : 'thumb-shimmer 1.4s linear infinite',
