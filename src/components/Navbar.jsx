@@ -1,13 +1,19 @@
-import { Link } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Toolbar from '@mui/material/Toolbar'
 
+const NAV_ITEMS = [
+  { label: 'Home', to: '/' },
+  { label: 'About Me', to: '/about' },
+  { label: 'Projects', to: '/projects' },
+]
+
 /**
  * 상단 네비게이션
- * - 왼쪽 로고만 표시합니다 (누르면 홈으로 이동)
- * - 다른 페이지로는 홈 화면 섹션의 버튼(더 알아보기 / 더 보기)으로 이동합니다
+ * - 로고는 왼쪽, 탭 3개는 오른쪽 (flexbox space-between)
+ * - 현재 페이지 탭은 Primary 보라색 + 연보라 배경으로 표시 (NavLink의 .active 클래스)
  */
 function Navbar() {
   return (
@@ -21,12 +27,11 @@ function Navbar() {
       }}
     >
       <Container maxWidth="lg">
-        <Toolbar disableGutters sx={{ minHeight: { xs: 60, sm: 68 } }}>
+        <Toolbar disableGutters sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 60, sm: 68 } }}>
           {/* 로고 */}
           <Box
             component={Link}
             to="/"
-            aria-label="Portfolio 홈으로"
             sx={{
               color: 'var(--color-primary)',
               fontWeight: 800,
@@ -39,6 +44,42 @@ function Navbar() {
           >
             Portfolio
             <Box component="span" sx={{ color: 'var(--color-secondary)' }}>.</Box>
+          </Box>
+
+          {/* 탭 메뉴 */}
+          <Box component="nav" aria-label="주요 메뉴">
+            <Box component="ul" sx={{ display: 'flex', gap: { xs: 0.25, sm: 1 }, m: 0, p: 0, listStyle: 'none' }}>
+              {NAV_ITEMS.map((item) => (
+                <li key={item.to}>
+                  <Box
+                    component={NavLink}
+                    to={item.to}
+                    end={item.to === '/'}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      minHeight: 44,
+                      px: { xs: 1.25, sm: 2 },
+                      borderRadius: 999,
+                      color: 'var(--color-text-nav)',
+                      fontSize: { xs: 14, sm: 16 },
+                      fontWeight: 500,
+                      textDecoration: 'none',
+                      whiteSpace: 'nowrap',
+                      transition: 'color 0.2s ease, background-color 0.2s ease',
+                      '&:hover': { color: 'var(--color-primary)' },
+                      '&.active': {
+                        color: 'var(--color-primary)',
+                        bgcolor: 'var(--color-primary-light)',
+                        fontWeight: 700,
+                      },
+                    }}
+                  >
+                    {item.label}
+                  </Box>
+                </li>
+              ))}
+            </Box>
           </Box>
         </Toolbar>
       </Container>
