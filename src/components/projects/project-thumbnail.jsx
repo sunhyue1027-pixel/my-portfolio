@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 
 /**
- * 4:3 썸네일 (커스텀 디자인: 브라우저 창 모양 프레임)
+ * 4:3 썸네일
  * - thum.io 가 첫 요청 때 캡처하느라 느릴 수 있어서, 이미지가 뜰 때까지 반짝이는 자리표시를 보여줍니다.
  * - 이미지를 못 불러오면 제목 첫 글자로 대체 화면을 보여줍니다.
  *
@@ -19,13 +19,6 @@ function ProjectThumbnail({ src, title, isPriority = false }) {
 
   return (
     <Box sx={{ bgcolor: 'var(--color-bg-gray)', borderBottom: '1px solid var(--color-border)' }}>
-      {/* 브라우저 상단 바 */}
-      <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.5, px: 1.25, py: 0.75, bgcolor: 'var(--projects-point-soft)' }}>
-        {['#8B5E3C', '#B98A5E', '#D9BC94'].map((color) => (
-          <Box key={color} sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }} />
-        ))}
-      </Box>
-
       <Box sx={{ position: 'relative', aspectRatio: '4 / 3', overflow: 'hidden' }}>
         {status !== 'loaded' && (
           <Box
