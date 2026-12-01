@@ -58,7 +58,7 @@ function ProjectDetailPage() {
             </Typography>
 
             <Box sx={{ mt: 3 }}>
-              <TechBadges items={project.tech_stack} size="medium" />
+              <TechBadges items={project.tech_stack} size="medium" hasLabel />
             </Box>
 
             {project.content && (
