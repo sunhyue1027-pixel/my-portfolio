@@ -4,7 +4,7 @@ import Container from '@mui/material/Container';
 import useGuestbook from '../../hooks/use-guestbook';
 import { CONTACT_ITEMS } from './contact-data';
 import ContactInfoList from './contact-info-list';
-import { circleBadgeSx, eyebrowSx, headingSx, outlinedCardSx, SCRIPT_FONT } from './contact-styles';
+import { circleBadgeSx, eyebrowSx, headingSx, outlinedCardSx, TITLE_FONT } from './contact-styles';
 import GuestbookForm from './guestbook-form';
 import GuestbookList from './guestbook-list';
 import WavyLine from './wavy-line';
@@ -50,10 +50,11 @@ function ContactSection({ index }) {
               id="contact-title"
               sx={{
                 m: 0,
-                fontFamily: SCRIPT_FONT,
-                fontWeight: 400,
+                fontFamily: TITLE_FONT,
+                fontWeight: 800,
+                letterSpacing: '-0.02em',
                 fontSize: { xs: '2.5rem', md: '3.25rem' },
-                lineHeight: 1.3,
+                lineHeight: 1.2,
                 color: 'var(--contact-navy)',
               }}
             >

@@ -1,8 +1,11 @@
 import { createTheme } from '@mui/material/styles'
 
+/** 영문 제목·메뉴용 폰트 (index.html 에서 Google Fonts 로 불러옴) */
+export const DISPLAY_FONT = '"Outfit", "SUIT Variable", "Pretendard", sans-serif'
+
 /**
  * MUI 테마
- * - 색상은 "컬러 팔레트 디자인 시스템.md" 의 CSS 변수와 같은 값입니다. (src/styles/colors.css)
+ * - 색상은 src/styles/colors.css 의 CSS 변수와 같은 값입니다. (파스텔 + 브라운, 레고트 스타일)
  * - MUI는 hover 색, 대비 글자색 등을 자동 계산하므로 palette에는 hex 값을 넣고,
  *   버튼처럼 상태 색이 정해진 컴포넌트는 styleOverrides에서 CSS 변수를 직접 씁니다.
  * - colorSchemes: 운영체제가 다크모드면 dark 팔레트가 자동 적용됩니다.
@@ -12,39 +15,41 @@ const theme = createTheme({
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#6B4A30', light: '#F3EBDF', dark: '#4F3522', contrastText: '#FFFFFF' },
-        secondary: { main: '#B85C38', contrastText: '#FFFFFF' },
-        background: { default: '#FCFAF6', paper: '#FCFAF6' },
-        text: { primary: '#2E2620', secondary: '#6E6257', disabled: '#BDB3A7' },
-        divider: '#E2D6C5',
+        primary: { main: '#2B6788', light: '#E6F4FC', dark: '#1F4F69', contrastText: '#FFFFFF' },
+        secondary: { main: '#3B2414', contrastText: '#FBF5EF' },
+        background: { default: '#FBF5EF', paper: '#FFFCF8' },
+        text: { primary: '#3B2414', secondary: '#7A5E50', disabled: '#C9BBAF' },
+        divider: '#EADFD3',
       },
     },
     dark: {
       palette: {
-        primary: { main: '#D2AE87', light: '#2C241D', dark: '#E3C6A5', contrastText: '#171310' },
-        secondary: { main: '#E08A62', contrastText: '#171310' },
-        background: { default: '#171310', paper: '#211B16' },
-        text: { primary: '#EFE8DF', secondary: '#BCB0A2', disabled: '#85796C' },
-        divider: '#3A3028',
+        primary: { main: '#A5D8F3', light: '#1F2C33', dark: '#CDEBFA', contrastText: '#2A1A10' },
+        secondary: { main: '#F7BFCD', contrastText: '#2A1A10' },
+        background: { default: '#1E1611', paper: '#271D16' },
+        text: { primary: '#F6EEE6', secondary: '#CDBFB2', disabled: '#7A6B60' },
+        divider: '#3D2F25',
       },
     },
   },
   typography: {
-    // 한글이 깔끔하게 보이도록 시스템 한글 폰트를 우선 사용
+    // 한글은 SUIT, 없으면 시스템 한글 폰트
     fontFamily: [
+      '"SUIT Variable"',
+      'SUIT',
       'Pretendard',
       '-apple-system',
       'BlinkMacSystemFont',
       '"Apple SD Gothic Neo"',
       '"Malgun Gothic"',
       '"Noto Sans KR"',
-      'Roboto',
       'sans-serif',
     ].join(','),
-    h1: { fontWeight: 800, letterSpacing: '-0.02em' },
-    h2: { fontWeight: 700, letterSpacing: '-0.02em' },
-    h3: { fontWeight: 700, letterSpacing: '-0.01em' },
-    button: { fontWeight: 600, textTransform: 'none' },
+    h1: { fontFamily: DISPLAY_FONT, fontWeight: 800, letterSpacing: '-0.02em' },
+    h2: { fontFamily: DISPLAY_FONT, fontWeight: 700, letterSpacing: '-0.02em' },
+    h3: { fontFamily: DISPLAY_FONT, fontWeight: 700, letterSpacing: '-0.01em' },
+    h4: { fontFamily: DISPLAY_FONT, fontWeight: 700 },
+    button: { fontFamily: DISPLAY_FONT, fontWeight: 600, textTransform: 'none' },
   },
   shape: { borderRadius: 12 },
   components: {
@@ -53,27 +58,38 @@ const theme = createTheme({
       styleOverrides: {
         // 터치 영역 44px 이상 확보 (디자인 시스템 모바일 가이드)
         root: { minHeight: 44, paddingInline: 22, borderRadius: 999 },
-        containedPrimary: {
-          backgroundColor: 'var(--color-button-primary)',
-          color: '#FFFFFF',
-          '&:hover': { backgroundColor: 'var(--color-button-hover)' },
-          '@media (hover: none)': {
-            '&:active': { backgroundColor: 'var(--color-primary-dark)' },
+      },
+      // MUI v9 에서는 containedPrimary 같은 조합 키 대신 variants 로 덮어씁니다
+      variants: [
+        {
+          // 파스텔 하늘 채움 + 브라운 글씨 (흰 글씨는 파스텔 위에서 잘 안 보임)
+          props: { variant: 'contained', color: 'primary' },
+          style: {
+            backgroundColor: 'var(--color-button-primary)',
+            color: 'var(--color-on-primary)',
+            '&:hover': { backgroundColor: 'var(--color-button-hover)' },
+            '@media (hover: none)': {
+              '&:active': { backgroundColor: 'var(--color-button-hover)' },
+            },
           },
         },
-        outlinedPrimary: {
-          color: 'var(--color-primary)',
-          borderColor: 'var(--color-primary)',
-          '&:hover': { backgroundColor: 'var(--color-primary-light)', borderColor: 'var(--color-primary)' },
+        {
+          props: { variant: 'outlined', color: 'primary' },
+          style: {
+            color: 'var(--color-primary)',
+            borderColor: 'var(--color-button-primary)',
+            '&:hover': { backgroundColor: 'var(--color-primary-light)', borderColor: 'var(--color-primary)' },
+          },
         },
-      },
+      ],
     },
     MuiCard: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
         root: {
-          backgroundColor: 'var(--color-bg-primary)',
+          backgroundColor: 'var(--projects-surface)',
           border: '1px solid var(--color-border)',
+          borderRadius: 24,
         },
       },
     },

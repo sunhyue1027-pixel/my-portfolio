@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+import CategoryNav from '../components/CategoryNav'
 import SectionBlock from '../components/SectionBlock'
 import ContactSection from '../components/contact/contact-section'
 
@@ -39,7 +41,13 @@ const SECTIONS = [
 function HomePage() {
   return (
     <>
-      {SECTIONS.map((section, i) => <SectionBlock key={section.id} index={i + 1} {...section} />)}
+      {SECTIONS.map((section, i) => (
+        <Fragment key={section.id}>
+          <SectionBlock index={i + 1} {...section} />
+          {/* Hero 바로 아래: 카테고리 원형 메뉴 (레고트 'Shop by Category' 스타일) */}
+          {section.id === 'hero' && <CategoryNav />}
+        </Fragment>
+      ))}
       {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
       <ContactSection index={SECTIONS.length + 1} />
     </>

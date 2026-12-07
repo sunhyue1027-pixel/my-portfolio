@@ -3,8 +3,8 @@
  * - 크림 배경 위에 네이비 테두리 + 아래쪽만 살짝 두꺼운 그림자 선
  */
 
-/** 필기체 타이틀 폰트 (index.html 에서 Google Fonts 로 불러옴) */
-export const SCRIPT_FONT = '"Pacifico", "Pretendard", cursive';
+/** 영문 타이틀 폰트 (index.html 에서 Google Fonts 로 불러옴, 레고트 스타일의 둥근 산세리프) */
+export const TITLE_FONT = '"Outfit", "SUIT Variable", "Pretendard", sans-serif';
 
 /** 네이비 테두리 카드 */
 export const outlinedCardSx = {

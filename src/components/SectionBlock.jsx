@@ -6,16 +6,38 @@ import CardContent from '@mui/material/CardContent'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
-// 섹션 배경 톤: 흰색·크림을 번갈아 쓰면 구분선 없이도 섹션이 나뉩니다 (디자인 시스템 가이드)
+/**
+ * 섹션 배경 톤 (레고트 스타일: 크림·옐로를 번갈아 쓰고, Hero는 하늘색 배너)
+ * - section: 섹션 바깥 배경 / card: 카드 배경 / text·sub: 카드 안 글자색
+ */
 const TONES = {
-  accent: 'var(--color-primary-light)',
-  white: 'var(--color-bg-primary)',
-  cream: 'var(--color-bg-secondary)',
+  accent: {
+    section: 'var(--color-bg-primary)',
+    card: 'var(--pastel-sky)',
+    text: '#3B2414',
+    sub: '#3B2414',
+  },
+  white: {
+    section: 'var(--color-bg-primary)',
+    card: 'var(--projects-surface)',
+    text: 'var(--color-text-primary)',
+    sub: 'var(--color-text-secondary)',
+  },
+  cream: {
+    section: 'var(--color-bg-secondary)',
+    card: 'var(--projects-surface)',
+    text: 'var(--color-text-primary)',
+    sub: 'var(--color-text-secondary)',
+  },
 }
+
+/** Hero 배너 장식 점 (옐로 · 핑크 · 브라운) */
+const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown)']
 
 /**
  * 홈 화면의 섹션 하나
  * - 가로 전체 배경(Box) 안에 중앙 정렬된 카드(Card)를 둡니다.
+ * - large(Hero)는 쇼핑몰 메인 배너처럼 하늘색으로 꽉 채운 큰 카드로 보여줍니다.
  *
  * @param {string} id - 섹션 앵커 id (예: "hero")
  * @param {number} index - 섹션 번호
@@ -28,6 +50,7 @@ const TONES = {
  */
 function SectionBlock({ id, index, label, title, description, tone = 'white', action, large = false }) {
   const headingId = `${id}-title`
+  const colors = TONES[tone] ?? TONES.white
 
   return (
     <Box
@@ -35,38 +58,49 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
       id={id}
       aria-labelledby={headingId}
       sx={{
-        bgcolor: TONES[tone],
-        py: large ? { xs: 8, md: 14 } : { xs: 6, md: 10 },
-        scrollMarginTop: 68, // 고정 네비게이션에 가려지지 않게
+        bgcolor: colors.section,
+        py: large ? { xs: 3, md: 5 } : { xs: 6, md: 10 },
+        scrollMarginTop: 72, // 고정 네비게이션에 가려지지 않게
       }}
     >
-      <Container maxWidth="md">
+      <Container maxWidth={large ? 'lg' : 'md'}>
         <Card
           sx={{
             textAlign: 'center',
-            borderTop: '4px solid var(--color-secondary)',
+            bgcolor: colors.card,
+            border: large ? 'none' : '1px solid var(--color-border)',
+            borderRadius: large ? { xs: 6, md: 10 } : 6,
             transition: 'box-shadow 0.2s ease, transform 0.2s ease',
             '@media (hover: hover)': {
-              '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 12px 32px var(--color-shadow)' },
+              '&:hover': large ? {} : { transform: 'translateY(-4px)', boxShadow: '0 16px 36px var(--color-shadow)' },
             },
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none', '&:hover': { transform: 'none' } },
           }}
         >
-          <CardContent sx={{ px: { xs: 3, sm: 6 }, py: large ? { xs: 6, sm: 8 } : { xs: 4, sm: 6 } }}>
-            {/* 섹션 번호 뱃지: Secondary 색 + 굵은 흰 글씨 */}
+          <CardContent sx={{ px: { xs: 3, sm: 6 }, py: large ? { xs: 8, sm: 12 } : { xs: 4, sm: 6 } }}>
+            {large && (
+              <Box aria-hidden="true" sx={{ display: 'flex', justifyContent: 'center', gap: 1, mb: 3 }}>
+                {HERO_DOTS.map((color) => (
+                  <Box key={color} sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: color }} />
+                ))}
+              </Box>
+            )}
+
+            {/* 섹션 번호 뱃지: 브라운 알약 + 크림 글씨 */}
             <Box
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 1,
-                px: 1.5,
+                px: 1.75,
                 py: 0.5,
                 mb: 2,
                 borderRadius: 999,
-                bgcolor: 'var(--color-secondary)',
-                color: 'var(--color-on-secondary)',
-                fontSize: 14,
+                bgcolor: 'var(--brown)',
+                color: '#FBF5EF',
+                fontSize: 13,
                 fontWeight: 700,
-                letterSpacing: '0.08em',
+                letterSpacing: '0.1em',
               }}
             >
               {String(index).padStart(2, '0')} · {label}
@@ -77,9 +111,9 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
               variant={large ? 'h2' : 'h4'}
               component="h2"
               sx={{
-                color: 'var(--color-text-primary)',
-                fontWeight: large ? 800 : 700,
-                fontSize: large ? { xs: '2.25rem', sm: '3rem', md: '3.5rem' } : { xs: '1.6rem', sm: '2rem' },
+                color: colors.text,
+                fontWeight: 800,
+                fontSize: large ? { xs: '2.4rem', sm: '3.4rem', md: '4rem' } : { xs: '1.6rem', sm: '2rem' },
                 mb: 2,
               }}
             >
@@ -88,7 +122,8 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
 
             <Typography
               sx={{
-                color: 'var(--color-text-secondary)',
+                color: colors.sub,
+                opacity: large ? 0.85 : 1,
                 fontSize: { xs: 16, sm: large ? 19 : 17 },
                 lineHeight: 1.8,
                 maxWidth: 560,
