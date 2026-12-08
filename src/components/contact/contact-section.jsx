@@ -39,7 +39,7 @@ function ContactSection({ isTransparent = false }) {
       <Box
         sx={{
           bgcolor: isTransparent ? 'transparent' : 'var(--contact-bg)',
-          pt: isTransparent ? { xs: 4, md: 6 } : { xs: 3, md: 5 },
+          pt: isTransparent ? { xs: 10, md: 14 } : { xs: 3, md: 5 }, // 색이 섞일 때 Contact 제목 위로 여유 있게
           pb: { xs: 8, md: 12 },
         }}
       >

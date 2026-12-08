@@ -61,7 +61,7 @@ const PROJECTS_SECTION = {
 /** Hero 아래 카테고리 메뉴 배경 (Hero 섹션과 같은 크림) */
 const CATEGORY_BG = 'var(--color-bg-primary)'
 const PROJECTS_BG = getSectionTone(PROJECTS_SECTION.tone).section
-const CONTACT_BG = 'var(--contact-bg)'
+const CONTACT_BG = 'var(--section-yellow)' // Contact 노란색 (조금 더 진하게)
 const EMAIL_BG = 'var(--email-bg)'
 
 function HomePage() {
