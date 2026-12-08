@@ -4,12 +4,13 @@
  * - 섹션 순서대로 톤을 바꾸면 사이사이 물결 경계(WaveDivider)가 자동으로 이어집니다.
  */
 export const SECTION_TONES = {
-  // 크림 배경 + 하늘색 배너 (Hero)
+  // 회색 화이트 배경 + 아주 연한 하늘색 배너 (Hero: About Me 페이지 머리글과 같은 색)
+  // 글씨는 테마 글자색 → 라이트는 브라운, 다크모드는 밝은 크림으로 자동 전환
   sky: {
     section: 'var(--color-bg-primary)',
-    card: 'var(--pastel-sky)',
-    text: '#3B2414',
-    sub: '#3B2414',
+    card: 'var(--pastel-sky-light)',
+    text: 'var(--color-text-primary)',
+    sub: 'var(--color-text-primary)',
   },
   // 핑크 배경 + 크림 카드
   pink: {

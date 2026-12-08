@@ -21,8 +21,8 @@ function HomeHeroContent() {
           component="li"
           key={item}
           label={item}
-          // Hero 카드는 다크모드에서도 파스텔 하늘색이라, 뱃지도 밝은 배경 + 브라운 글씨로 고정합니다
-          sx={{ fontWeight: 700, fontSize: 15, px: 0.5, bgcolor: '#FFFCF8', color: '#3B2414' }}
+          // 연한 하늘색 Hero 위에서도 또렷하도록 흰 배지 + 얇은 테두리 + 브라운 글씨
+          sx={{ fontWeight: 700, fontSize: 15, px: 0.5, bgcolor: '#FFFFFF', color: '#3B2414', border: '1px solid var(--color-border)' }}
         />
       ))}
     </Stack>
