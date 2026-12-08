@@ -45,7 +45,8 @@ function Navbar() {
               letterSpacing: '-0.02em',
               textDecoration: 'none',
               whiteSpace: 'nowrap',
-              '&:hover': { color: 'var(--pastel-sky)' },
+              WebkitTapHighlightColor: 'transparent',
+              '&:hover, &:active': { color: NAV_TEXT }, // 로고도 마우스 올림 색 변화 없음
             }}
           >
             Portfolio
@@ -68,7 +69,6 @@ function Navbar() {
                       px: { xs: 1.25, sm: 2 },
                       borderRadius: 999,
                       color: NAV_TEXT,
-                      opacity: 0.85,
                       fontFamily: DISPLAY_FONT,
                       fontSize: { xs: 12.5, sm: 14 },
                       fontWeight: 600,
@@ -76,14 +76,13 @@ function Navbar() {
                       textTransform: 'uppercase',
                       textDecoration: 'none',
                       whiteSpace: 'nowrap',
-                      transition: 'color 0.2s ease, opacity 0.2s ease',
                       WebkitTapHighlightColor: 'transparent', // 모바일에서 누를 때 생기는 파란 하이라이트 제거
-                      // 누르거나 마우스를 올릴 때는 색이 바뀌지 않고, 들어간 페이지의 탭만 베이비 핑크로 표시
-                      '&:hover': { opacity: 1 },
+                      // 마우스를 올리거나 누를 때는 아무 변화 없이, 들어간 페이지의 탭만 베이비 핑크로 표시
+                      // (global.css 의 a:hover 링크 색이 덮어쓰지 않도록 hover·active 색을 같은 값으로 고정)
+                      '&:hover, &:active': { color: NAV_TEXT },
                       '&:focus-visible': { outline: '2px solid var(--pastel-pink)', outlineOffset: 2 },
-                      '&.active': {
+                      '&.active, &.active:hover, &.active:active': {
                         color: 'var(--pastel-pink)',
-                        opacity: 1,
                         fontWeight: 800,
                       },
                     }}
