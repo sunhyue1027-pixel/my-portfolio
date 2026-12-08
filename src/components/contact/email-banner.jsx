@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
@@ -11,12 +11,39 @@ import { TITLE_FONT } from './contact-styles';
 
 /**
  * Contact 아래 큼직한 이메일 배너 (레고트 하단 '@legodt.official' 블록 스타일)
- * - 회색기 있는 화이트 배경 + 베이비 핑크 큰 이메일 + 검정 설명 글씨, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 흰 배경 + 베이비 핑크 큰 이메일 + 검정 설명 글씨, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 스크롤해서 배너가 화면에 들어오면 이메일이 아래에서 위로 스르륵 올라옵니다 (스크롤 위치에 연동, --rise: 0 → 1)
  * - 색은 colors.css 의 --email-bg / --email-ink (다크모드 자동 대응)
  * - 이메일을 누르면 메일 앱이 열립니다. (mailto)
  */
 function EmailBanner() {
   const [isCopied, setIsCopied] = useState(false);
+  const sectionRef = useRef(null);
+
+  // 스크롤 위치에 따라 --rise(0 → 1) 갱신: 배너 윗부분이 화면 맨 아래에 닿을 때 0, 화면 45% 지점까지 올라오면 1
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const viewport = window.innerHeight;
+      const { top } = section.getBoundingClientRect();
+      const rise = Math.min(Math.max((viewport - top) / (viewport * 0.55), 0), 1);
+      section.style.setProperty('--rise', rise.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // '복사됨' 표시는 2초 뒤 원래대로
   useEffect(() => {
@@ -36,11 +63,21 @@ function EmailBanner() {
 
   return (
     <Box
+      ref={sectionRef}
       component="section"
       aria-labelledby="email-banner-title"
-      sx={{ bgcolor: 'var(--email-bg)', color: 'var(--email-text)', py: { xs: 8, md: 12 }, textAlign: 'center' }}
+      sx={{ '--rise': 1, bgcolor: 'var(--email-bg)', color: 'var(--email-text)', py: { xs: 8, md: 12 }, textAlign: 'center', overflow: 'hidden' }}
     >
-      <Container maxWidth="lg">
+      <Container
+        maxWidth="lg"
+        sx={{
+          // 아래에서 120px 위로 올라오며 선명해짐
+          transform: 'translateY(calc((1 - var(--rise)) * 120px))',
+          opacity: 'calc(0.15 + var(--rise) * 0.85)',
+          willChange: 'transform, opacity',
+          '@media (prefers-reduced-motion: reduce)': { transform: 'none', opacity: 1 },
+        }}
+      >
         <Box component="h2" id="email-banner-title" sx={{ m: 0 }}>
           <Box
             component="a"

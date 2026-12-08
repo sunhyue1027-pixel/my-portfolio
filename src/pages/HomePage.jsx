@@ -65,7 +65,6 @@ const CATEGORY_BG = 'var(--color-bg-primary)'
 const PROJECTS_BG = getSectionTone(PROJECTS_SECTION.tone).section
 const CONTACT_BG = 'var(--section-yellow)' // Contact 노란색 (조금 더 진하게)
 const EMAIL_BG = 'var(--email-bg)'
-const FOOTER_BG = 'var(--color-bg-primary)'
 
 function HomePage() {
   // Context 데이터로 만드는 섹션별 props (About Me 탭에서 수정하면 즉시 반영)
@@ -95,12 +94,11 @@ function HomePage() {
       {lastBg !== PROJECTS_BG && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
       <SectionBlock {...PROJECTS_SECTION} />
 
-      {/* Projects 바로 아래: 큼직한 이메일 배너 (회색 화이트 배경이라 Projects 와 그대로 이어짐) */}
+      {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 직선 경계, 스크롤하면 이메일이 위로 올라옴) */}
       <EmailBanner />
 
-      {/* Contact: 위쪽은 이메일 배너와 같은 회색 화이트에서 시작해, 스크롤할수록 옐로로 자연스럽게 섞이고
-          맨 아래는 다시 푸터 배경색으로 부드럽게 이어집니다 */}
-      <ScrollBlend from={EMAIL_BG} to={CONTACT_BG} fadeOutTo={FOOTER_BG}>
+      {/* Contact: 스크롤할수록 흰색 → 옐로로 섞입니다. 위아래 경계는 그라데이션 없이 직선 */}
+      <ScrollBlend from={EMAIL_BG} to={CONTACT_BG} isEdgeFaded={false}>
         {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
         <ContactSection isTransparent />
       </ScrollBlend>

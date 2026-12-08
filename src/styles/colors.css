@@ -46,7 +46,7 @@
   --masthead-ink: #111111;
 
   /* Contact 아래 이메일 배너: 회색기 있는 화이트 + 베이비 핑크 이메일 + 검정 설명 */
-  --email-bg: #F2F0EE;
+  --email-bg: #FFFFFF;
   --email-ink: #FFC4CC;            /* 베이비 핑크 */
   --email-ink-hover: #FF9FAE;
   --email-text: #1A1A1A;           /* 배너 안 설명 글씨 (검정) */
