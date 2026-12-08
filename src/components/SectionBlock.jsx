@@ -8,9 +8,6 @@ import Typography from '@mui/material/Typography'
 
 import { getSectionTone } from '../data/section-tones'
 
-/** Hero 배너 장식 점 (옐로 · 핑크 · 로즈 브라운 · 브라운) */
-const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown-rose)', 'var(--brown)']
-
 /**
  * 홈 화면의 섹션 하나
  * - 가로 전체 배경(Box) 안에 중앙 정렬된 카드(Card)를 둡니다.
@@ -54,14 +51,6 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
           }}
         >
           <CardContent sx={{ px: { xs: 3, sm: 6 }, py: large ? { xs: 8, sm: 12 } : { xs: 4, sm: 6 } }}>
-            {large && (
-              <Box aria-hidden="true" sx={{ display: 'flex', justifyContent: 'center', gap: 1, mb: 3 }}>
-                {HERO_DOTS.map((color) => (
-                  <Box key={color} sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: color }} />
-                ))}
-              </Box>
-            )}
-
             <Typography
               id={headingId}
               variant={large ? 'h2' : 'h4'}

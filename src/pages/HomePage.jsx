@@ -3,6 +3,7 @@ import CategoryNav from '../components/CategoryNav'
 import SectionBlock from '../components/SectionBlock'
 import WaveDivider from '../components/WaveDivider'
 import ContactSection from '../components/contact/contact-section'
+import EmailBanner from '../components/contact/email-banner'
 import HomeAboutContent from '../components/home/home-about-content'
 import HomeHeroContent from '../components/home/home-hero-content'
 import HomeSkillsContent from '../components/home/home-skills-content'
@@ -81,6 +82,10 @@ function HomePage() {
       {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
       <WaveDivider from={lastBg} to={CONTACT_BG} variant={SECTIONS.length} />
       <ContactSection />
+
+      {/* Contact 아래: 큼직한 이메일 배너 (브라운) */}
+      <WaveDivider from={CONTACT_BG} to="var(--section-brown)" variant={SECTIONS.length + 1} />
+      <EmailBanner />
     </>
   )
 }

@@ -15,7 +15,7 @@ const NAV_ITEMS = [
 /**
  * 상단 네비게이션 (레고트 쇼핑몰 GNB 스타일)
  * - 로고는 왼쪽, 탭 3개는 오른쪽 (flexbox space-between)
- * - 메뉴는 영문 대문자 + 넓은 자간, 현재 페이지 탭은 파스텔 하늘 알약 배경으로 표시 (NavLink의 .active 클래스)
+ * - 메뉴는 영문 대문자 + 넓은 자간. 배경 없이 글자색만 바뀝니다 (현재 탭 = 옐로, 마우스 올림 = 핑크)
  * - 배경은 브라운(Coconut Shell) + 크림 글씨. 다크모드에서도 같은 색을 씁니다.
  */
 const NAV_BG = '#3B2414'
@@ -76,14 +76,15 @@ function Navbar() {
                       textTransform: 'uppercase',
                       textDecoration: 'none',
                       whiteSpace: 'nowrap',
-                      transition: 'color 0.2s ease, background-color 0.2s ease',
-                      '&:hover': { color: NAV_TEXT, opacity: 1, bgcolor: 'rgba(251, 245, 239, 0.12)' },
-                      '&:focus-visible': { outline: '2px solid var(--pastel-sky)', outlineOffset: 2 },
+                      transition: 'color 0.2s ease, opacity 0.2s ease',
+                      WebkitTapHighlightColor: 'transparent', // 모바일에서 누를 때 생기는 파란 하이라이트 제거
+                      // 배경 알약 없이 글자색만 바뀝니다: 마우스 올림 = 핑크, 현재 탭 = 옐로
+                      '&:hover': { color: 'var(--pastel-pink)', opacity: 1 },
+                      '&:focus-visible': { outline: '2px solid var(--pastel-yellow)', outlineOffset: 2 },
                       '&.active': {
-                        color: NAV_BG,
+                        color: 'var(--pastel-yellow)',
                         opacity: 1,
-                        bgcolor: 'var(--pastel-sky)',
-                        fontWeight: 700,
+                        fontWeight: 800,
                       },
                     }}
                   >
