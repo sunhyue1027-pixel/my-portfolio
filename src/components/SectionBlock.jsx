@@ -74,6 +74,8 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             },
           }}
         >
+          {/* Hero 배너 맨 위 얇은 브라운 띠 (홈페이지 상단 메뉴처럼) */}
+          {large && <Box aria-hidden="true" sx={{ height: { xs: 12, md: 16 }, bgcolor: 'var(--brown)' }} />}
           <CardContent
             sx={{
               px: { xs: 3, sm: 6 },
