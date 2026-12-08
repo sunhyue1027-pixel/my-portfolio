@@ -41,6 +41,7 @@ const SECTIONS = [
     tone: 'white', // 섹션 배경 흰색
     isFullWidth: true, // Hero·Projects 와 같은 넓이로, 스킬 아이콘도 옆까지 꽉 채움
     isPlain: true, // 흰 라운드 카드 없이 아이콘만, 마우스 올려도 크기 변화 없음
+    isStraightEdge: true, // 위아래 경계를 물결 대신 직선으로
     Content: HomeSkillsContent,
   },
 ]
@@ -77,10 +78,12 @@ function HomePage() {
         const bg = getSectionTone(section.tone).section
         // 바로 위 배경: Hero 다음은 카테고리 메뉴(크림), 그 밖에는 앞 섹션 배경
         const prevBg = i === 0 ? null : i === 1 ? CATEGORY_BG : getSectionTone(SECTIONS[i - 1].tone).section
+        // 이 섹션이나 바로 앞 섹션이 직선 경계(isStraightEdge)면 물결을 넣지 않습니다
+        const isWaved = prevBg && prevBg !== bg && !section.isStraightEdge && !SECTIONS[i - 1]?.isStraightEdge
 
         return (
           <Fragment key={section.id}>
-            {prevBg && prevBg !== bg && <WaveDivider from={prevBg} to={bg} variant={i} />}
+            {isWaved && <WaveDivider from={prevBg} to={bg} variant={i} />}
             <SectionBlock {...section} {...dynamicProps[section.id]}>
               {Content && <Content />}
             </SectionBlock>
@@ -91,7 +94,7 @@ function HomePage() {
       })}
 
       {/* Projects: 회색기 화이트 배경 그대로 (색이 섞이지 않음) */}
-      {lastBg !== PROJECTS_BG && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
+      {lastBg !== PROJECTS_BG && !SECTIONS.at(-1).isStraightEdge && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
       <SectionBlock {...PROJECTS_SECTION} />
 
       {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 직선 경계, 스크롤하면 이메일이 위로 올라옴) */}

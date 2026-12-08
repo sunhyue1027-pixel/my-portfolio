@@ -34,7 +34,7 @@
   --section-brown: #3B2414;
   --section-gray: #F2F0EE;         /* 회색기 있는 화이트 (Projects) */
   --section-white: #FFFFFF;        /* 흰 섹션 배경 (Main Skills) */
-  --navy-purple: #2C3E7A;          /* Projects 라운드 카드: 블루 네이비 (크림 글씨 대비 10:1 이상) */
+  --navy-purple: #3D539A;          /* Projects 라운드 카드: 한 단계 밝은 블루 네이비 (노랑 제목 대비 5.7:1, 크림 글씨 6.9:1) */
   --point-yellow: #FFE45C;         /* 화사한 포인트 옐로 (Projects 제목) */
 
   /* 굵은 섹션 제목 (About Me · Main Skills · Projects · Contact …): 베이비 핑크 + 얇은 브라운 그림자
@@ -123,7 +123,7 @@
     --section-brown: #140D08;
     --section-gray: #2A2522;
     --section-white: #271D16;
-    --navy-purple: #34488C;
+    --navy-purple: #4459A3;
     --point-yellow: #FFE45C;
     --email-bg: #2A2522;
     --email-ink: #FF9FAE;
@@ -196,7 +196,7 @@
   --section-brown: #140D08;
   --section-gray: #2A2522;
   --section-white: #271D16;
-  --navy-purple: #34488C;
+  --navy-purple: #4459A3;
   --point-yellow: #FFE45C;
   --email-bg: #2A2522;
   --email-ink: #FF9FAE;

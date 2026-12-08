@@ -57,9 +57,9 @@ function CategoryNav() {
                 <Box
                   className="category-circle"
                   sx={{
-                    width: { xs: 68, sm: 100, md: 116 },
-                    height: { xs: 68, sm: 100, md: 116 },
-                    borderRadius: { xs: '20px', sm: '28px', md: '32px' },
+                    width: { xs: 76, sm: 128, md: 150 },
+                    height: { xs: 76, sm: 128, md: 150 },
+                    borderRadius: { xs: '24px', sm: '36px', md: '42px' },
                     bgcolor: tile,
                     border: '1px solid var(--color-border)',
                     display: 'grid',
