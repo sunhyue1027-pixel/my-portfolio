@@ -5,7 +5,7 @@
    - 보조: 16 Butter Yellow #FFE38F · 01 Baby Pink #FFC4CC
    - 브라운: Coconut Shell #3B2414 (글자, 네비게이션)
             Rose Brown #AE736B (장식) · Taupe #D7B6A5 (테두리, 카테고리)
-   - 기본 배경: 회색기 있는 화이트 #F2F0EE (섹션마다 핑크·옐로·네이비퍼플을 섞어 씀)
+   - 기본 배경: 화이트 #FFFFFF (섹션마다 핑크·옐로·네이비퍼플을 섞어 씀)
 
    ⚠️ 색을 바꿀 때는 src/theme/theme.js 의 palette 값도 같이 바꿔 주세요.
       (MUI는 색을 계산해야 해서 var() 대신 실제 hex 값이 필요합니다)
@@ -32,7 +32,7 @@
   --section-pink: #FFDDE2;
   --section-yellow: #FFEDB5;
   --section-brown: #3B2414;
-  --section-gray: #F2F0EE;         /* 회색기 있는 화이트 (Projects) */
+  --section-gray: #FFFFFF;         /* 화이트 (Projects) */
   --section-white: #FFFFFF;        /* 흰 섹션 배경 (Main Skills) */
   --navy-purple: #3D539A;          /* Projects 라운드 카드: 한 단계 밝은 블루 네이비 (노랑 제목 대비 5.7:1, 크림 글씨 6.9:1) */
   --point-yellow: #FFE45C;         /* 화사한 포인트 옐로 (Projects 제목) */
@@ -64,7 +64,7 @@
   --color-on-secondary: #FBF5EF;   /* 브라운 위 글씨 */
 
   /* Background Colors */
-  --color-bg-primary: #F2F0EE;     /* 기본 페이지 배경 (회색기 있는 화이트) */
+  --color-bg-primary: #FFFFFF;     /* 기본 페이지 배경 (화이트) */
   --color-bg-secondary: #FFF6D6;   /* 연한 옐로 섹션 배경 */
 
   /* Text Colors */
@@ -90,7 +90,7 @@
   --color-shadow: rgba(59, 36, 20, 0.14);  /* 카드 hover 그림자 */
 
   /* Projects 탭 전용: 밝은 배경 + 하늘색 포인트 */
-  --projects-bg: #F2F0EE;
+  --projects-bg: #FFFFFF;
   --projects-surface: #FFFCF8;
   --projects-point: #2F6A8F;       /* 하늘 포인트 글자 (카드 배경 대비 5.7:1) */
   --projects-point-soft: #E8F4FD;  /* 뱃지·프레임 배경 */

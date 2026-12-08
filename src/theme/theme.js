@@ -17,7 +17,7 @@ const theme = createTheme({
       palette: {
         primary: { main: '#2F6A8F', light: '#E8F4FD', dark: '#245372', contrastText: '#FFFFFF' },
         secondary: { main: '#3B2414', contrastText: '#FBF5EF' },
-        background: { default: '#F2F0EE', paper: '#FFFCF8' },
+        background: { default: '#FFFFFF', paper: '#FFFCF8' },
         text: { primary: '#1C1F33', secondary: '#4B5066', disabled: '#C9BBAF' },
         divider: '#EADFD3',
       },
