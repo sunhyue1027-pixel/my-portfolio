@@ -59,7 +59,8 @@ const PROJECTS_SECTION = {
   description: 'What kind of design are you looking for?',
   isWide: true, // 카드를 더 넓고 크게
   titleSx: { color: 'var(--point-yellow)', fontSize: { xs: '2.9rem', sm: '3.9rem', md: '4.6rem' } }, // 화사한 노란 큰 제목
-  descriptionSx: { fontSize: { xs: 20, sm: 24 }, fontWeight: 600, maxWidth: 720 }, // 크고 두껍게
+  // 크게, 안은 비우고 흰 테두리만 (외곽선 글씨)
+  descriptionSx: { fontSize: { xs: 28, sm: 40, md: 48 }, fontWeight: 800, lineHeight: 1.25, maxWidth: 960, color: 'transparent', WebkitTextStroke: { xs: '1.5px #FFFFFF', sm: '2px #FFFFFF' } },
   tone: 'navy',
   to: '/projects', // 카드 전체를 누르면 Projects 페이지로 이동 (마우스 올림 효과)
 }

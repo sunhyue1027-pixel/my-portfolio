@@ -62,9 +62,6 @@ function ContactSection({ isTransparent = false }) {
             >
               Contact
             </Box>
-            <Box component="p" sx={{ m: 0, mt: 1.5, fontSize: { xs: 15, md: 17 }, lineHeight: 1.6, color: 'var(--contact-text-sub)', wordBreak: 'keep-all' }}>
-              포트폴리오를 봐 주셔서 감사합니다.
-            </Box>
           </Box>
 
           {/* 연락처 (ID · Location): 브라운 라운드 카드 + 흰 글씨 */}

@@ -41,9 +41,6 @@ function CategoryNav() {
           <Typography id="category-title" variant="h2" sx={{ fontSize: { xs: '2.2rem', md: '3rem' }, color: 'var(--heading-pink-strong)', textShadow: 'none' }}>
             Explore by Category
           </Typography>
-          <Typography sx={{ mt: 1, color: 'var(--color-text-secondary)', fontSize: { xs: 15, md: 16 } }}>
-            궁금한 곳으로 바로 이동해 보세요
-          </Typography>
         </Box>
 
         <Box
