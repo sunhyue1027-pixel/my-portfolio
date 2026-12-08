@@ -32,9 +32,9 @@ const itemSx = {
   WebkitTapHighlightColor: 'transparent',
   '&:hover': { color: 'var(--color-text-primary)' },
   '&:focus-visible': { outline: '3px solid var(--pastel-sky)', outlineOffset: 4 },
-  // 마우스를 올리면(키보드로 선택해도) CD 가 반 바퀴 돌아가고, 떼면 원래대로 돌아옴
-  '@media (hover: hover)': { '&:hover .category-circle': { transform: 'rotate(180deg)' } },
-  '&:focus-visible .category-circle': { transform: 'rotate(180deg)' },
+  // 마우스를 올리면(키보드로 선택해도) CD 가 살짝 커지며 반 바퀴 돌아가고, 떼면 원래대로 돌아옴
+  '@media (hover: hover)': { '&:hover .category-circle': { transform: 'rotate(180deg) scale(1.08)' } },
+  '&:focus-visible .category-circle': { transform: 'rotate(180deg) scale(1.08)' },
 }
 
 /**
@@ -53,6 +53,7 @@ const discSx = {
   ].join(', '),
   display: 'grid',
   placeItems: 'center',
+  transform: 'rotate(0deg) scale(1)', // 시작 상태를 명시해야 회전·확대가 함께 부드럽게 바뀜
   transition: `transform ${TURN_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 }
