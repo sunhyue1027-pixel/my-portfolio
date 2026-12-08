@@ -23,10 +23,11 @@ import { getSectionTone } from '../data/section-tones'
  * @param {object} [titleSx] - 제목 스타일 덮어쓰기 (예: 색·크기)
  * @param {object} [descriptionSx] - 설명 문구 스타일 덮어쓰기 (예: 글씨 크게·굵게)
  * @param {boolean} [isWide] - 카드를 더 넓고 크게 (Projects 처럼 강조할 섹션)
+ * @param {boolean} [isFullWidth] - 카드 너비만 Hero·Projects 와 같은 넓이로 (높이는 내용만큼)
  * @param {string} [to] - 있으면 카드 전체가 링크가 됩니다 (마우스 올림 효과 + 클릭 시 이동)
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, titleSx, descriptionSx, isWide = false, children }) {
+function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, titleSx, descriptionSx, isWide = false, isFullWidth = false, children }) {
   const headingId = `${id}-title`
   const colors = getSectionTone(tone)
   const isLink = Boolean(to)
@@ -53,7 +54,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
         scrollMarginTop: 72, // 고정 네비게이션에 가려지지 않게
       }}
     >
-      <Container maxWidth={large || isWide ? 'lg' : 'md'}>
+      <Container maxWidth={large || isWide || isFullWidth ? 'lg' : 'md'}>
         <Card
           {...(isLink ? { component: Link, to } : {})}
           sx={{
@@ -62,7 +63,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             textDecoration: 'none',
             bgcolor: colors.card,
             border: large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
-            borderRadius: large ? { xs: 6, md: 10 } : 6,
+            borderRadius: large ? { xs: '20px', md: '28px' } : 6, // Hero: 거의 사각형, 모서리만 살짝 둥글게
             cursor: isLink ? 'pointer' : 'default',
             transition: 'box-shadow 0.3s ease, transform 0.3s ease, filter 0.3s ease',
             '@media (hover: hover)': { '&:hover': hoverSx },
@@ -74,8 +75,9 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             },
           }}
         >
-          {/* Hero 배너 맨 위 얇은 브라운 띠 (홈페이지 상단 메뉴처럼) */}
-          {large && <Box aria-hidden="true" sx={{ height: { xs: 12, md: 16 }, bgcolor: 'var(--brown)' }} />}
+          {/* Hero 배너 맨 위 도톰한 브라운 띠 (홈페이지 상단 메뉴처럼, 모서리 둥근 부분의 위~아래 높이만큼)
+              data-nav-reveal: 이 띠가 화면 맨 위에 닿는 순간 상단 메뉴가 나타납니다 (use-masthead-scroll) */}
+          {large && <Box data-nav-reveal aria-hidden="true" sx={{ height: { xs: '20px', md: '28px' }, bgcolor: 'var(--brown)' }} />}
           <CardContent
             sx={{
               px: { xs: 3, sm: 6 },

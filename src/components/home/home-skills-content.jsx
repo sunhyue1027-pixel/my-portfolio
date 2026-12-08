@@ -20,7 +20,7 @@ function HomeSkillsContent() {
     <Box
       component="ul"
       aria-label="메인 스킬"
-      sx={{ mt: 4, mb: 0, mx: 'auto', p: 0, maxWidth: 560, listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', rowGap: { xs: 2, sm: 3 } }}
+      sx={{ mt: 4, mb: 0, mx: 'auto', p: 0, width: '100%', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', rowGap: { xs: 2, sm: 3 } }}
     >
       {mainSkills.map((skill) => (
         <Box

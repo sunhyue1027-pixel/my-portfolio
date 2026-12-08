@@ -39,6 +39,7 @@ const SECTIONS = [
     id: 'skills',
     title: 'Main Skills',
     tone: 'cream', // 회색기 있는 화이트 배경
+    isFullWidth: true, // 흰 카드를 Hero·Projects 와 같은 넓이로, 스킬 아이콘도 옆까지 꽉 채움
     Content: HomeSkillsContent,
   },
 ]
