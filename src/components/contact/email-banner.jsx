@@ -6,126 +6,17 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 
+import EmailBannerBg from './email-banner-bg';
 import { CONTACT_EMAIL } from './contact-data';
 import { TITLE_FONT } from './contact-styles';
 
-/** 한 묶음에 이메일을 몇 번 반복할지 (화면보다 길어야 끊김 없이 흐름) */
-const COPIES_PER_GROUP = 3;
-/** 가만히 있어도 흐르는 속도 (px/초) */
-const BASE_SPEED = 60;
-/** 스크롤 1px 당 이메일이 옆으로 움직이는 거리 (px) */
-const SCROLL_FACTOR = 0.8;
-
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 /**
- * 레고트 하단 마키처럼 화면 끝에서 끝까지 가로로 흐르는 큰 이메일
- * - 가만히 있어도 천천히 왼쪽으로 흐르고, 아래로 스크롤하면 그만큼 더 빨리 따라 움직입니다 (위로 올리면 반대로)
- * - 같은 묶음 2개를 이어 붙이고, 한 묶음 너비만큼 움직이면 처음으로 돌아가서 끊김이 없습니다
- * - 화면에 보일 때만 움직여서 성능 부담이 없고, '동작 줄이기' 설정이면 멈춰 있습니다
- */
-function EmailMarquee() {
-  const wrapRef = useRef(null);
-  const trackRef = useRef(null);
-  const groupRef = useRef(null);
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    const track = trackRef.current;
-    const group = groupRef.current;
-    if (!wrap || !track || !group || prefersReducedMotion()) return undefined;
-
-    let frame = 0;
-    let isVisible = false;
-    let distance = 0; // 지금까지 흐른 거리 (px)
-    let lastTime = 0;
-    let lastScroll = window.scrollY;
-
-    const tick = (time) => {
-      const delta = lastTime ? Math.min(time - lastTime, 100) : 0; // 탭을 오래 떠났다 와도 튀지 않게
-      lastTime = time;
-      const scrollY = window.scrollY;
-      distance += (delta / 1000) * BASE_SPEED + (scrollY - lastScroll) * SCROLL_FACTOR;
-      lastScroll = scrollY;
-
-      const width = group.offsetWidth || 1;
-      const x = ((distance % width) + width) % width; // 0 ~ 한 묶음 너비 사이에서 반복
-      track.style.transform = `translate3d(${-x}px, 0, 0)`;
-      frame = isVisible ? requestAnimationFrame(tick) : 0;
-    };
-
-    // 화면에 들어올 때만 애니메이션 실행
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible && !frame) {
-        lastTime = 0;
-        lastScroll = window.scrollY;
-        frame = requestAnimationFrame(tick);
-      }
-    });
-    observer.observe(wrap);
-
-    return () => {
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const renderGroup = (ref, isCopy) => (
-    <Box ref={ref} aria-hidden={isCopy || undefined} sx={{ display: 'flex', flexShrink: 0 }}>
-      {Array.from({ length: COPIES_PER_GROUP }, (_, i) => (
-        <Box key={i} component="span" aria-hidden={i > 0 || undefined} sx={{ display: 'inline-flex', alignItems: 'center' }}>
-          {CONTACT_EMAIL}
-          <Box component="span" sx={{ mx: '0.45em', fontSize: '0.5em', color: 'var(--email-ink-hover)' }}>✦</Box>
-        </Box>
-      ))}
-    </Box>
-  );
-
-  return (
-    <Box
-      ref={wrapRef}
-      component="a"
-      href={`mailto:${CONTACT_EMAIL}`}
-      aria-label={`${CONTACT_EMAIL} 로 메일 보내기`}
-      sx={{
-        display: 'block',
-        overflow: 'hidden',
-        whiteSpace: 'nowrap',
-        py: 1,
-        fontFamily: TITLE_FONT,
-        fontWeight: 800,
-        letterSpacing: '-0.03em',
-        lineHeight: 1.1,
-        fontSize: 'clamp(3rem, 9vw, 7.5rem)',
-        color: 'var(--email-ink)',
-        textDecoration: 'none',
-        transition: 'color 0.2s ease',
-        '&:hover': { color: 'var(--email-ink-hover)' },
-        '&:focus-visible': { outline: '3px solid var(--email-ink)', outlineOffset: -3 },
-      }}
-    >
-      <Box ref={trackRef} sx={{ display: 'flex', width: 'max-content', willChange: 'transform' }}>
-        {renderGroup(groupRef, false)}
-        {renderGroup(null, true)}
-      </Box>
-    </Box>
-  );
-}
-
-/** 설명·버튼: 배너가 화면에 들어오면 아래에서 위로 스르륵 올라옴 (--rise: 0 → 1) */
-const riseSx = {
-  transform: 'translateY(calc((1 - var(--rise)) * 60px))',
-  opacity: 'calc(0.15 + var(--rise) * 0.85)',
-  willChange: 'transform, opacity',
-  '@media (prefers-reduced-motion: reduce)': { transform: 'none', opacity: 1 },
-};
-
-/**
- * Contact 위 큼직한 이메일 배너 (레고트 하단 흐르는 로고 + '@legodt.official' 블록 스타일)
- * - 흰 배경 + 베이비 핑크 큰 이메일이 가로로 흐름 (스크롤하면 같이 움직임)
- * - 아래 검정 설명 글씨와 '메일 보내기' / '주소 복사' 버튼
- * - 색은 colors.css 의 --email-bg / --email-ink (다크모드 자동 대응)
+ * Contact 아래 큼직한 이메일 배너 (레고트 하단 '@legodt.official' 블록 스타일)
+ * - 흰 배경 + 베이비 핑크 큰 이메일 + 검정 설명 글씨, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 스크롤해서 배너가 화면에 들어오면 이메일이 아래에서 위로 스르륵 올라옵니다 (스크롤 위치에 연동, --rise: 0 → 1)
+ * - 뒤 배경에는 연한 큰 글자가 스크롤에 따라 옆으로 흐릅니다 (email-banner-bg.jsx, 레고트 하단 참고). 이메일은 고정
+ * - 색은 colors.css 의 --email-bg / --email-ink / --email-bg-text (다크모드 자동 대응)
+ * - 이메일을 누르면 메일 앱이 열립니다. (mailto)
  */
 function EmailBanner() {
   const [isCopied, setIsCopied] = useState(false);
@@ -177,15 +68,52 @@ function EmailBanner() {
       ref={sectionRef}
       component="section"
       aria-labelledby="email-banner-title"
-      sx={{ '--rise': 1, bgcolor: 'var(--email-bg)', color: 'var(--email-text)', py: { xs: 8, md: 12 }, textAlign: 'center', overflow: 'hidden' }}
+      sx={{ '--rise': 1, bgcolor: 'var(--email-bg)', color: 'var(--email-text)', position: 'relative', py: { xs: 10, md: 14 }, textAlign: 'center', overflow: 'hidden' }}
     >
-      {/* 레고트 하단처럼 화면 끝에서 끝까지 가로로 흐르는 큰 이메일 */}
-      <Box component="h2" id="email-banner-title" sx={{ m: 0 }}>
-        <EmailMarquee />
-      </Box>
+      {/* 뒤 배경: 연한 큰 글자가 스크롤에 따라 옆으로 흐름 (이메일은 그 위에 고정) */}
+      <EmailBannerBg />
+      <Container
+        maxWidth="lg"
+        sx={{
+          position: 'relative',
+          zIndex: 1, // 흐르는 배경 글자보다 위
+          // 아래에서 120px 위로 올라오며 선명해짐
+          transform: 'translateY(calc((1 - var(--rise)) * 120px))',
+          opacity: 'calc(0.15 + var(--rise) * 0.85)',
+          willChange: 'transform, opacity',
+          '@media (prefers-reduced-motion: reduce)': { transform: 'none', opacity: 1 },
+        }}
+      >
+        <Box component="h2" id="email-banner-title" sx={{ m: 0 }}>
+          <Box
+            component="a"
+            href={`mailto:${CONTACT_EMAIL}`}
+            sx={{
+              display: 'inline-block',
+              fontFamily: TITLE_FONT,
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.1,
+              // 화면 폭에 맞춰 커지되, 모바일에서도 한 줄에 들어가도록
+              fontSize: 'clamp(1.6rem, 7.2vw, 5.5rem)',
+              color: 'var(--email-ink)',
+              textDecoration: 'none',
+              overflowWrap: 'anywhere',
+              backgroundImage: 'linear-gradient(var(--email-ink-hover), var(--email-ink-hover))',
+              backgroundSize: '0% 0.12em',
+              backgroundPosition: '0 100%',
+              backgroundRepeat: 'no-repeat',
+              transition: 'background-size 0.35s ease, color 0.2s ease',
+              '&:hover': { color: 'var(--email-ink-hover)', backgroundSize: '100% 0.12em' },
+              '&:focus-visible': { outline: '3px solid var(--email-ink)', outlineOffset: 6, borderRadius: 1 },
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+            }}
+          >
+            {CONTACT_EMAIL}
+          </Box>
+        </Box>
 
-      <Container maxWidth="lg" sx={riseSx}>
-        <Box component="p" sx={{ mt: 3, mb: 0, fontSize: { xs: 15, md: 17 }, color: 'var(--email-text)', wordBreak: 'keep-all' }}>
+        <Box component="p" sx={{ mt: 2.5, mb: 0, fontSize: { xs: 15, md: 17 }, color: 'var(--email-text)', wordBreak: 'keep-all' }}>
           채용 · 협업 제안이나 궁금한 점이 있다면 언제든 편하게 메일 주세요.
         </Box>
 

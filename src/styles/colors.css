@@ -50,6 +50,7 @@
   --email-ink: #FFC4CC;            /* 베이비 핑크 */
   --email-ink-hover: #FF9FAE;
   --email-text: #1A1A1A;           /* 배너 안 설명 글씨 (검정) */
+  --email-bg-text: #F0EDEA;        /* 배너 뒤 흐르는 큰 글자 (아주 연하게) */
 
   /* Primary Colors (스카이 블루) */
   --color-primary: #2F6A8F;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.6:1) */
@@ -129,6 +130,7 @@
     --email-ink: #FF9FAE;
     --email-ink-hover: #FFC4CC;
     --email-text: #F6EEE6;
+    --email-bg-text: #352E2A;
     --masthead-ink: #F6EEE6;
 
     --color-primary: #A9D4F2;
@@ -202,6 +204,7 @@
   --email-ink: #FF9FAE;
   --email-ink-hover: #FFC4CC;
   --email-text: #F6EEE6;
+  --email-bg-text: #352E2A;
   --masthead-ink: #F6EEE6;
 
   --color-primary: #A9D4F2;
