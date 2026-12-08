@@ -42,7 +42,7 @@ function CategoryNav() {
     <Box component="nav" aria-labelledby="category-title" sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 6, md: 9 } }}>
       <Container maxWidth="md">
         <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 5 } }}>
-          <Typography id="category-title" variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, color: 'var(--color-text-primary)' }}>
+          <Typography id="category-title" variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.4rem' }, color: 'var(--heading-pink)', textShadow: 'var(--heading-shadow)' }}>
             Explore by Category
           </Typography>
           <Typography sx={{ mt: 1, color: 'var(--color-text-secondary)', fontSize: { xs: 15, md: 16 } }}>

@@ -56,7 +56,8 @@ function ContactSection({ isTransparent = false }) {
                 letterSpacing: '-0.02em',
                 fontSize: { xs: '2.5rem', md: '3.25rem' },
                 lineHeight: 1.2,
-                color: 'var(--contact-navy)',
+                color: 'var(--heading-pink)',
+                textShadow: 'var(--heading-shadow)',
               }}
             >
               Contact
@@ -78,7 +79,7 @@ function ContactSection({ isTransparent = false }) {
             {isEnabled ? (
               <>
                 <GuestbookForm onSubmit={addEntry} />
-                <Box sx={{ mt: 5 }}>
+                <Box sx={{ mt: 5, '&:empty': { display: 'none' } }}>{/* 글이 없으면 빈 여백도 없앰 */}
                   <GuestbookList entries={entries} isLoading={isLoading} errorText={loadError} />
                 </Box>
               </>

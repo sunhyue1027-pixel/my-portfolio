@@ -23,8 +23,8 @@ function ProjectsPage() {
     <>
       <Box component="header" sx={{ bgcolor: 'var(--projects-bg)', py: { xs: 6, md: 9 }, textAlign: 'center', borderBottom: '1px solid var(--color-border-light)' }}>
         <Container maxWidth="md">
-          <Typography variant="h1" sx={{ color: 'var(--color-text-primary)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}>
-            seooeun project
+          <Typography variant="h1" sx={{ color: 'var(--heading-pink)', textShadow: 'var(--heading-shadow)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}>
+            seoeun projects
             <Box component="span" aria-hidden="true" sx={{ color: 'var(--projects-point)' }}>.</Box>
           </Typography>
           <Typography sx={{ mt: 2, color: 'var(--color-text-secondary)', fontSize: { xs: 15, sm: 17 }, wordBreak: 'keep-all' }}>

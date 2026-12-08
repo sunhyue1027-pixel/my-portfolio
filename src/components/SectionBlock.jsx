@@ -80,7 +80,8 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
               variant={large ? 'h2' : 'h4'}
               component="h2"
               sx={{
-                color: colors.text,
+                color: large ? colors.text : 'var(--heading-pink)',
+                textShadow: large ? 'none' : 'var(--heading-shadow)',
                 fontWeight: 800,
                 fontSize: large ? { xs: '2.4rem', sm: '3.4rem', md: '4rem' } : { xs: '1.6rem', sm: '2rem' },
                 mb: 2,

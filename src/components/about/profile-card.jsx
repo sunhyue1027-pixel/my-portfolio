@@ -10,6 +10,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
 import BasicInfoDialog from './basic-info-dialog'
+import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../utils/validate-guestbook'
 
@@ -74,26 +75,41 @@ function ProfileCard() {
                 placeItems: 'center',
                 cursor: 'pointer',
                 bgcolor: 'var(--pastel-sky-light)',
-                border: basicInfo.photo ? '3px solid var(--pastel-sky)' : '2px dashed var(--color-border-strong)',
+                border: '3px solid var(--pastel-sky)',
                 color: 'var(--color-text-secondary)',
                 transition: 'background-color 0.2s ease',
-                '&:hover': { bgcolor: 'var(--pastel-yellow-light)' },
+                '&:hover .photo-hint, &:focus-within .photo-hint': { opacity: 1 },
                 '&:focus-within': { outline: '2px solid var(--color-secondary)', outlineOffset: 3 },
               }}
             >
-              {basicInfo.photo ? (
-                <Box
-                  component="img"
-                  src={basicInfo.photo}
-                  alt={`${basicInfo.name} 프로필 사진`}
-                  sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              ) : (
-                <Stack spacing={0.5} sx={{ alignItems: 'center', fontSize: 13, fontWeight: 600 }}>
-                  <AddAPhotoOutlinedIcon />
-                  <span>사진 올리기</span>
-                </Stack>
-              )}
+              {/* 사진이 없으면 기본 캐릭터를 보여줍니다 */}
+              <Box
+                component="img"
+                src={basicInfo.photo || profileCharacter}
+                alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
+                sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+              {/* 마우스를 올리면 '사진 바꾸기' 안내가 나타납니다 */}
+              <Stack
+                className="photo-hint"
+                spacing={0.5}
+                aria-hidden="true"
+                sx={{
+                  position: 'absolute',
+                  inset: 0,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  bgcolor: 'rgba(59, 36, 20, 0.45)',
+                  color: '#FFFFFF',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  opacity: 0,
+                  transition: 'opacity 0.2s ease',
+                }}
+              >
+                <AddAPhotoOutlinedIcon />
+                <span>{basicInfo.photo ? '사진 바꾸기' : '사진 올리기'}</span>
+              </Stack>
               <Box
                 component="input"
                 id={inputId}

@@ -31,7 +31,7 @@ function PageHeader({ eyebrow, title }) {
         </Box>
         <Typography
           variant="h1"
-          sx={{ color: 'var(--color-text-primary)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}
+          sx={{ color: 'var(--heading-pink)', textShadow: 'var(--heading-shadow)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}
         >
           {title}
         </Typography>

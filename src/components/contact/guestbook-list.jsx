@@ -28,9 +28,8 @@ function GuestbookList({ entries, isLoading = false, errorText = '' }) {
 
   if (errorText) return <Box role="alert" sx={messageSx}>{errorText}</Box>;
 
-  if (entries.length === 0) {
-    return <Box sx={messageSx}>아직 남겨진 글이 없어요. 첫 번째 방명록을 남겨 주세요.</Box>;
-  }
+  // 글이 없으면 안내 문구 없이 아무것도 보여주지 않습니다
+  if (entries.length === 0) return null;
 
   return (
     <Grid container spacing={2}>

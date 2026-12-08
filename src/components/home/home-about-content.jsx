@@ -4,6 +4,7 @@ import Chip from '@mui/material/Chip'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
+import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
 
 const INFO_KEYS = ['major', 'education', 'experience']
@@ -40,10 +41,11 @@ function HomeAboutContent() {
           spacing={1.5}
           sx={{ alignItems: 'center', textAlign: 'center', p: 3, borderRadius: 5, bgcolor: 'var(--pastel-sky-light)' }}
         >
+          {/* 업로드한 사진이 없으면 기본 캐릭터 */}
           <Avatar
-            src={basicInfo.photo || undefined}
-            alt={`${basicInfo.name} 프로필 사진`}
-            sx={{ width: 104, height: 104, bgcolor: 'var(--pastel-sky)', color: '#3B2414', fontSize: 38, fontWeight: 800, border: '3px solid var(--projects-surface)' }}
+            src={basicInfo.photo || profileCharacter}
+            alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
+            sx={{ width: 112, height: 112, bgcolor: 'var(--pastel-sky)', color: '#3B2414', fontSize: 38, fontWeight: 800, border: '3px solid var(--projects-surface)' }}
           >
             {basicInfo.name.slice(0, 1)}
           </Avatar>

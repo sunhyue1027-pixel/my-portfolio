@@ -36,7 +36,7 @@ function SkillsSection() {
         sx={{ alignItems: { xs: 'stretch', sm: 'flex-end' }, justifyContent: 'space-between', mb: 3 }}
       >
         <Box>
-          <Typography id="about-skills-title" variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, color: 'var(--color-text-primary)' }}>
+          <Typography id="about-skills-title" variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, color: 'var(--heading-pink)', textShadow: 'var(--heading-shadow)' }}>
             Skills
           </Typography>
           <Typography sx={{ color: 'var(--color-text-secondary)', fontSize: 15, mt: 0.5 }}>

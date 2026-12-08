@@ -21,14 +21,23 @@ const NAV_ITEMS = [
 const NAV_BG = '#3B2414'
 const NAV_TEXT = '#FBF5EF'
 
-function Navbar() {
+/**
+ * @param {boolean} [isVisible] - false 면 화면 위로 숨김 (맨 위에서 큰 로고만 보일 때). 스크롤하면 내려옵니다.
+ */
+function Navbar({ isVisible = true }) {
   return (
     <AppBar
-      position="sticky"
+      position="fixed"
       elevation={0}
       sx={{
         bgcolor: NAV_BG,
         color: NAV_TEXT,
+        transform: isVisible ? 'translateY(0)' : 'translateY(-100%)',
+        boxShadow: isVisible ? '0 6px 20px rgba(59, 36, 20, 0.18)' : 'none',
+        transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease',
+        // 키보드(Tab)로 메뉴에 오면 숨겨져 있어도 바로 보이게
+        '&:focus-within': { transform: 'translateY(0)' },
+        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       }}
     >
       <Container maxWidth="lg">

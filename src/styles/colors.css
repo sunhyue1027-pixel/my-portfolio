@@ -34,6 +34,14 @@
   --section-gray: #F2F0EE;         /* 회색기 있는 화이트 (Projects) */
   --navy-purple: #5A55A0;          /* Projects 라운드 카드: 밝은 네이비퍼플 (크림 글씨 대비 6.2:1) */
 
+  /* 굵은 섹션 제목 (About Me · Main Skills · Projects · Contact …): 베이비 핑크 + 얇은 브라운 그림자
+     (베이비 핑크만으로는 밝은 배경에서 흐릿해서, 스티커처럼 그림자로 윤곽을 잡아 줍니다) */
+  --heading-pink: #FFC4CC;
+  --heading-shadow: 2px 2px 0 #3B2414;
+
+  /* 상단 메뉴 아래 큰 이름 로고 (SEOEUN) */
+  --masthead-ink: #111111;
+
   /* Contact 아래 이메일 배너: 회색기 있는 화이트 + 베이비 핑크 이메일 + 검정 설명 */
   --email-bg: #F2F0EE;
   --email-ink: #FFC4CC;            /* 베이비 핑크 */
@@ -116,6 +124,7 @@
     --email-ink: #FF9FAE;
     --email-ink-hover: #FFC4CC;
     --email-text: #F6EEE6;
+    --masthead-ink: #F6EEE6;
 
     --color-primary: #A9D4F2;
     --color-primary-light: #1F2C33;
@@ -186,6 +195,7 @@
   --email-ink: #FF9FAE;
   --email-ink-hover: #FFC4CC;
   --email-text: #F6EEE6;
+  --masthead-ink: #F6EEE6;
 
   --color-primary: #A9D4F2;
   --color-primary-light: #1F2C33;
