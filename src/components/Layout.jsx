@@ -32,7 +32,7 @@ function Layout() {
         <BrandMasthead ref={mastheadRef} />
       ) : (
         // 고정된 상단 메뉴 높이만큼 비워서 페이지 내용이 메뉴 밑에 가려지지 않게
-        <Box aria-hidden sx={{ height: { xs: 52, sm: 60 }, flexShrink: 0 }} />
+        <Box aria-hidden sx={{ height: { xs: 44, sm: 48 }, flexShrink: 0 }} />
       )}
       <Box component="main" sx={{ flex: 1 }}>
         <Outlet />
