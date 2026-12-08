@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import CategoryNav from '../components/CategoryNav'
 import ScrollBlend from '../components/ScrollBlend'
 import SectionBlock from '../components/SectionBlock'
@@ -99,7 +100,10 @@ function HomePage() {
 
       {/* Projects: 회색기 화이트 배경 그대로 (색이 섞이지 않음) */}
       {lastBg !== PROJECTS_BG && !SECTIONS.at(-1).isStraightEdge && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
-      <SectionBlock {...PROJECTS_SECTION} />
+      <SectionBlock {...PROJECTS_SECTION}>
+        {/* 카드를 누르면 이동한다는 표시: 배경 없는 흰 화살표 하나 (카드 전체가 링크라 장식으로만) */}
+        <ArrowForwardRoundedIcon aria-hidden sx={{ mt: { xs: 2, sm: 3 }, fontSize: { xs: 40, sm: 52 }, color: '#FFFFFF' }} />
+      </SectionBlock>
 
       {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 직선 경계, 스크롤하면 이메일이 위로 올라옴) */}
       <EmailBanner />
