@@ -83,8 +83,8 @@ function HomePage() {
       <WaveDivider from={lastBg} to={CONTACT_BG} variant={SECTIONS.length} />
       <ContactSection />
 
-      {/* Contact 아래: 큼직한 이메일 배너 (브라운) */}
-      <WaveDivider from={CONTACT_BG} to="var(--section-brown)" variant={SECTIONS.length + 1} />
+      {/* Contact 아래: 큼직한 이메일 배너 (회색기 화이트 + 핑크 이메일) */}
+      <WaveDivider from={CONTACT_BG} to="var(--email-bg)" variant={SECTIONS.length + 1} />
       <EmailBanner />
     </>
   )

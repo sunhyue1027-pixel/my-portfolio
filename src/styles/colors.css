@@ -32,6 +32,11 @@
   --section-yellow: #FFEDB5;
   --section-brown: #3B2414;
 
+  /* Contact 아래 이메일 배너: 회색기 있는 화이트 + 핑크 이메일 (큰 글씨 대비 3.1:1) */
+  --email-bg: #F2F0EE;
+  --email-ink: #E05A78;
+  --email-ink-hover: #C8415F;
+
   /* Primary Colors (스카이 블루) */
   --color-primary: #2F6A8F;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.6:1) */
   --color-primary-light: #E8F4FD;  /* 연한 하늘 배경 (선택 상태, 태그 배경) */
@@ -102,6 +107,9 @@
     --section-pink: #3A2328;
     --section-yellow: #3A3020;
     --section-brown: #140D08;
+    --email-bg: #2A2522;
+    --email-ink: #FF9FAE;
+    --email-ink-hover: #FFC4CC;
 
     --color-primary: #A9D4F2;
     --color-primary-light: #1F2C33;
@@ -166,6 +174,9 @@
   --section-pink: #3A2328;
   --section-yellow: #3A3020;
   --section-brown: #140D08;
+  --email-bg: #2A2522;
+  --email-ink: #FF9FAE;
+  --email-ink-hover: #FFC4CC;
 
   --color-primary: #A9D4F2;
   --color-primary-light: #1F2C33;

@@ -9,11 +9,10 @@ import Container from '@mui/material/Container';
 import { CONTACT_EMAIL } from './contact-data';
 import { TITLE_FONT } from './contact-styles';
 
-const CREAM = '#FFF9F2';
-
 /**
  * Contact 아래 큼직한 이메일 배너 (레고트 하단 '@legodt.official' 블록 스타일)
- * - 브라운 배경 + 크림색 큰 이메일, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 회색기 있는 화이트 배경 + 핑크색 큰 이메일, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 색은 colors.css 의 --email-bg / --email-ink (다크모드 자동 대응)
  * - 이메일을 누르면 메일 앱이 열립니다. (mailto)
  */
 function EmailBanner() {
@@ -39,10 +38,10 @@ function EmailBanner() {
     <Box
       component="section"
       aria-labelledby="email-banner-title"
-      sx={{ bgcolor: 'var(--section-brown)', color: CREAM, py: { xs: 8, md: 12 }, textAlign: 'center' }}
+      sx={{ bgcolor: 'var(--email-bg)', color: 'var(--color-text-primary)', py: { xs: 8, md: 12 }, textAlign: 'center' }}
     >
       <Container maxWidth="lg">
-        <Box sx={{ fontSize: { xs: 13, md: 14 }, fontWeight: 700, letterSpacing: '0.2em', color: 'var(--pastel-yellow)', mb: 2 }}>
+        <Box sx={{ fontSize: { xs: 13, md: 14 }, fontWeight: 700, letterSpacing: '0.2em', color: 'var(--color-text-secondary)', mb: 2 }}>
           LET&apos;S WORK TOGETHER
         </Box>
 
@@ -58,16 +57,16 @@ function EmailBanner() {
               lineHeight: 1.1,
               // 화면 폭에 맞춰 커지되, 모바일에서도 한 줄에 들어가도록
               fontSize: 'clamp(1.6rem, 7.2vw, 5.5rem)',
-              color: CREAM,
+              color: 'var(--email-ink)',
               textDecoration: 'none',
               overflowWrap: 'anywhere',
-              backgroundImage: 'linear-gradient(var(--pastel-pink), var(--pastel-pink))',
+              backgroundImage: 'linear-gradient(var(--email-ink-hover), var(--email-ink-hover))',
               backgroundSize: '0% 0.12em',
               backgroundPosition: '0 100%',
               backgroundRepeat: 'no-repeat',
               transition: 'background-size 0.35s ease, color 0.2s ease',
-              '&:hover': { color: 'var(--pastel-pink)', backgroundSize: '100% 0.12em' },
-              '&:focus-visible': { outline: '3px solid var(--pastel-sky)', outlineOffset: 6, borderRadius: 1 },
+              '&:hover': { color: 'var(--email-ink-hover)', backgroundSize: '100% 0.12em' },
+              '&:focus-visible': { outline: '3px solid var(--email-ink)', outlineOffset: 6, borderRadius: 1 },
               '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}
           >
@@ -75,7 +74,7 @@ function EmailBanner() {
           </Box>
         </Box>
 
-        <Box component="p" sx={{ mt: 2.5, mb: 0, fontSize: { xs: 15, md: 17 }, opacity: 0.85, wordBreak: 'keep-all' }}>
+        <Box component="p" sx={{ mt: 2.5, mb: 0, fontSize: { xs: 15, md: 17 }, color: 'var(--color-text-secondary)', wordBreak: 'keep-all' }}>
           채용 · 협업 제안이나 궁금한 점이 있다면 언제든 편하게 메일 주세요.
         </Box>
 
@@ -85,7 +84,7 @@ function EmailBanner() {
             href={`mailto:${CONTACT_EMAIL}`}
             variant="contained"
             startIcon={<MailOutlineRoundedIcon />}
-            sx={{ bgcolor: 'var(--pastel-pink)', color: '#3B2414', '&:hover': { bgcolor: 'var(--pastel-yellow)' } }}
+            sx={{ bgcolor: 'var(--pastel-pink)', color: '#3B2414', '&:hover': { bgcolor: 'var(--contact-pink-strong)' } }}
           >
             메일 보내기
           </Button>
@@ -93,7 +92,7 @@ function EmailBanner() {
             variant="outlined"
             onClick={handleCopy}
             startIcon={isCopied ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />}
-            sx={{ color: CREAM, borderColor: 'rgba(255, 249, 242, 0.5)', '&:hover': { borderColor: CREAM, bgcolor: 'rgba(255, 249, 242, 0.08)' } }}
+            sx={{ color: 'var(--color-text-primary)', borderColor: 'var(--color-border-strong)', '&:hover': { borderColor: 'var(--color-text-primary)', bgcolor: 'rgba(59, 36, 20, 0.05)' } }}
           >
             <span aria-live="polite">{isCopied ? '복사됐어요!' : '주소 복사'}</span>
           </Button>
