@@ -11,7 +11,7 @@ export function useHeroProps() {
       <>
         안녕하세요,
         <br />
-        {basicInfo.major} {basicInfo.name}입니다
+        {basicInfo.name}입니다
       </>
     ),
     description: basicInfo.tagline,

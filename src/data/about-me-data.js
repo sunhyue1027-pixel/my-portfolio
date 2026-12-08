@@ -15,7 +15,7 @@ export const aboutMeData = {
     experience: '신입',
     photo: '',
     // 홈 Hero 에 나오는 한 줄 소개 (About Me 탭 '정보 수정'에서 바꿀 수 있어요)
-    tagline: '아이디어를 실제로 구현하고, 불편한 문제를 해결하며 끊임없이 성장하는 개발자가 되고 싶습니다.',
+    tagline: '새로운 기술을 배우고 직접 적용하며, 매일 한 걸음씩 성장하고 있습니다.',
   },
   sections: [
     {
@@ -39,7 +39,8 @@ export const aboutMeData = {
       showInHome: false,
     },
   ],
-  // icon: src/data/skill-options.js 의 SKILL_ICONS 키 / category: SKILL_CATEGORIES 키
+  // 아이콘: 알려진 기술 이름(HTML, Figma, Photoshop …)은 브랜드 로고가 자동으로 나오고,
+  //         그 밖의 스킬은 icon(SKILL_ICONS 키) 이모지가 나옵니다. / category: SKILL_CATEGORIES 키
   // showInHome: 홈 화면 '메인 스킬'로 표시할지 여부
   skills: [
     { id: 1, icon: 'orange-diamond', name: 'HTML', level: 80, category: 'Frontend', showInHome: true },
@@ -47,5 +48,7 @@ export const aboutMeData = {
     { id: 3, icon: 'zap', name: 'JavaScript', level: 70, category: 'Frontend', showInHome: true },
     { id: 4, icon: 'atom', name: 'React', level: 60, category: 'Framework', showInHome: true },
     { id: 5, icon: 'target', name: 'Figma', level: 65, category: 'Design', showInHome: true },
+    { id: 6, icon: 'palette', name: 'Photoshop', level: 70, category: 'Design', showInHome: true },
+    { id: 7, icon: 'sparkles', name: 'Illustrator', level: 65, category: 'Design', showInHome: true },
   ],
 }

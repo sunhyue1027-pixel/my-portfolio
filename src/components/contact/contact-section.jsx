@@ -14,13 +14,10 @@ import WavyLine from './wavy-line';
  * - 위: 연락처(아이콘 + 텍스트)
  * - 아래: 방명록 작성 폼 + 방명록 목록 (Supabase)
  *
- * Props:
- * @param {number} index - 섹션 번호 (뱃지에 표시) [Required]
- *
  * Example usage:
- * <ContactSection index={ 5 } />
+ * <ContactSection />
  */
-function ContactSection({ index }) {
+function ContactSection() {
   const { entries, isLoading, loadError, isEnabled, addEntry } = useGuestbook();
   const isCountVisible = isEnabled && !isLoading && !loadError;
 
@@ -42,9 +39,6 @@ function ContactSection({ index }) {
         <Container maxWidth="md" sx={{ px: { xs: 2, md: 3 } }}>
           {/* 헤더 */}
           <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 6 } }}>
-            <Box sx={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--contact-text-sub)', mb: 1 }}>
-              {String(index).padStart(2, '0')} · CONTACT
-            </Box>
             <Box
               component="h2"
               id="contact-title"

@@ -15,17 +15,20 @@ const NAV_ITEMS = [
 /**
  * 상단 네비게이션 (레고트 쇼핑몰 GNB 스타일)
  * - 로고는 왼쪽, 탭 3개는 오른쪽 (flexbox space-between)
- * - 메뉴는 영문 대문자 + 넓은 자간, 현재 페이지 탭은 연한 하늘 알약 배경으로 표시 (NavLink의 .active 클래스)
+ * - 메뉴는 영문 대문자 + 넓은 자간, 현재 페이지 탭은 파스텔 하늘 알약 배경으로 표시 (NavLink의 .active 클래스)
+ * - 배경은 브라운(Coconut Shell) + 크림 글씨. 다크모드에서도 같은 색을 씁니다.
  */
+const NAV_BG = '#3B2414'
+const NAV_TEXT = '#FBF5EF'
+
 function Navbar() {
   return (
     <AppBar
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: 'var(--color-bg-primary)',
-        color: 'var(--color-text-primary)',
-        borderBottom: '1px solid var(--color-border)',
+        bgcolor: NAV_BG,
+        color: NAV_TEXT,
       }}
     >
       <Container maxWidth="lg">
@@ -35,18 +38,18 @@ function Navbar() {
             component={Link}
             to="/"
             sx={{
-              color: 'var(--color-text-primary)',
+              color: NAV_TEXT,
               fontFamily: DISPLAY_FONT,
               fontWeight: 800,
               fontSize: { xs: 20, sm: 24 },
               letterSpacing: '-0.02em',
               textDecoration: 'none',
               whiteSpace: 'nowrap',
-              '&:hover': { color: 'var(--color-primary)' },
+              '&:hover': { color: 'var(--pastel-sky)' },
             }}
           >
             Portfolio
-            <Box component="span" sx={{ color: 'var(--color-primary)' }}>.</Box>
+            <Box component="span" sx={{ color: 'var(--pastel-sky)' }}>.</Box>
           </Box>
 
           {/* 탭 메뉴 */}
@@ -64,7 +67,8 @@ function Navbar() {
                       minHeight: 44,
                       px: { xs: 1.25, sm: 2 },
                       borderRadius: 999,
-                      color: 'var(--color-text-nav)',
+                      color: NAV_TEXT,
+                      opacity: 0.85,
                       fontFamily: DISPLAY_FONT,
                       fontSize: { xs: 12.5, sm: 14 },
                       fontWeight: 600,
@@ -73,10 +77,12 @@ function Navbar() {
                       textDecoration: 'none',
                       whiteSpace: 'nowrap',
                       transition: 'color 0.2s ease, background-color 0.2s ease',
-                      '&:hover': { color: 'var(--color-text-primary)', bgcolor: 'var(--color-bg-gray)' },
+                      '&:hover': { color: NAV_TEXT, opacity: 1, bgcolor: 'rgba(251, 245, 239, 0.12)' },
+                      '&:focus-visible': { outline: '2px solid var(--pastel-sky)', outlineOffset: 2 },
                       '&.active': {
-                        color: 'var(--color-text-primary)',
-                        bgcolor: 'var(--pastel-sky-light)',
+                        color: NAV_BG,
+                        opacity: 1,
+                        bgcolor: 'var(--pastel-sky)',
                         fontWeight: 700,
                       },
                     }}

@@ -29,7 +29,7 @@ function SkillCard({ skill, onEdit }) {
   return (
     <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-        <SkillIcon icon={skill.icon} category={skill.category} size={52} />
+        <SkillIcon name={skill.name} icon={skill.icon} category={skill.category} size={52} />
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
             <Typography component="h3" noWrap sx={{ fontWeight: 800, fontSize: 18, color: 'var(--color-text-primary)' }}>
@@ -53,12 +53,8 @@ function SkillCard({ skill, onEdit }) {
       </Stack>
 
       <Box sx={{ mt: 'auto' }}>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 1, fontSize: 13, color: 'var(--color-text-secondary)' }}>
-          <span>숙련도</span>
-          <Box component="span" sx={{ fontWeight: 800, color: 'var(--color-text-primary)' }}>
-            {skill.level}%
-          </Box>
-        </Stack>
+        {/* 숫자(%)는 숨기고 바로만 숙련도를 보여줍니다 (스크린리더는 aria-valuenow 로 읽음) */}
+        <Box sx={{ mb: 1, fontSize: 13, color: 'var(--color-text-secondary)' }}>숙련도</Box>
         <Box
           ref={barRef}
           role="progressbar"

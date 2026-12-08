@@ -31,8 +31,8 @@ const TONES = {
   },
 }
 
-/** Hero 배너 장식 점 (옐로 · 핑크 · 브라운) */
-const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown)']
+/** Hero 배너 장식 점 (옐로 · 핑크 · 로즈 브라운 · 브라운) */
+const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown-rose)', 'var(--brown)']
 
 /**
  * 홈 화면의 섹션 하나
@@ -40,16 +40,14 @@ const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown)']
  * - large(Hero)는 쇼핑몰 메인 배너처럼 하늘색으로 꽉 채운 큰 카드로 보여줍니다.
  *
  * @param {string} id - 섹션 앵커 id (예: "hero")
- * @param {number} index - 섹션 번호
- * @param {string} label - 영문 라벨 (예: "HERO")
  * @param {string} title - 섹션 제목
  * @param {string} [description] - 섹션 설명 문구 (선택)
  * @param {'accent'|'white'|'cream'} [tone] - 배경 톤
- * @param {{ label: string, to: string }} [action] - 하단 버튼 (선택)
+ * @param {{ label: string, to: string, variant?: 'contained'|'outlined' }[]} [actions] - 하단 버튼들 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, index, label, title, description, tone = 'white', action, large = false, children }) {
+function SectionBlock({ id, title, description, tone = 'white', actions = [], large = false, children }) {
   const headingId = `${id}-title`
   const colors = TONES[tone] ?? TONES.white
 
@@ -87,26 +85,6 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
               </Box>
             )}
 
-            {/* 섹션 번호 뱃지: 브라운 알약 + 크림 글씨 */}
-            <Box
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 1,
-                px: 1.75,
-                py: 0.5,
-                mb: 2,
-                borderRadius: 999,
-                bgcolor: 'var(--brown)',
-                color: '#FBF5EF',
-                fontSize: 13,
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-              }}
-            >
-              {String(index).padStart(2, '0')} · {label}
-            </Box>
-
             <Typography
               id={headingId}
               variant={large ? 'h2' : 'h4'}
@@ -137,10 +115,14 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
 
             {children}
 
-            {action && (
-              <Button component={Link} to={action.to} variant="contained" sx={{ mt: 4 }}>
-                {action.label}
-              </Button>
+            {actions.length > 0 && (
+              <Box sx={{ mt: 4, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
+                {actions.map((action) => (
+                  <Button key={action.to} component={Link} to={action.to} variant={action.variant ?? 'contained'}>
+                    {action.label}
+                  </Button>
+                ))}
+              </Box>
             )}
           </CardContent>
         </Card>

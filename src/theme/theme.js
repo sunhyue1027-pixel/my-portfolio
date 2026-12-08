@@ -15,7 +15,7 @@ const theme = createTheme({
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#2B6788', light: '#E6F4FC', dark: '#1F4F69', contrastText: '#FFFFFF' },
+        primary: { main: '#3E6A85', light: '#EAF2F8', dark: '#2E5268', contrastText: '#FFFFFF' },
         secondary: { main: '#3B2414', contrastText: '#FBF5EF' },
         background: { default: '#FBF5EF', paper: '#FFFCF8' },
         text: { primary: '#3B2414', secondary: '#7A5E50', disabled: '#C9BBAF' },
@@ -24,8 +24,8 @@ const theme = createTheme({
     },
     dark: {
       palette: {
-        primary: { main: '#A5D8F3', light: '#1F2C33', dark: '#CDEBFA', contrastText: '#2A1A10' },
-        secondary: { main: '#F7BFCD', contrastText: '#2A1A10' },
+        primary: { main: '#B7D0E1', light: '#1F2C33', dark: '#DCE8F1', contrastText: '#2A1A10' },
+        secondary: { main: '#F5CEC9', contrastText: '#2A1A10' },
         background: { default: '#1E1611', paper: '#271D16' },
         text: { primary: '#F6EEE6', secondary: '#CDBFB2', disabled: '#7A6B60' },
         divider: '#3D2F25',

@@ -23,7 +23,7 @@ export const SKILL_CATEGORIES = {
   Frontend: { label: 'Frontend', fill: 'var(--pastel-sky)' },
   Framework: { label: 'Framework', fill: 'var(--pastel-pink)' },
   Design: { label: 'Design', fill: 'var(--pastel-yellow)' },
-  Tools: { label: 'DB · 도구 & 기타', fill: 'var(--pastel-mint)' },
+  Tools: { label: 'DB · 도구 & 기타', fill: 'var(--taupe)' },
 }
 
 export const SKILL_INK = '#3B2414'

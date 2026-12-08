@@ -1,6 +1,8 @@
 import {
   siCss,
+  siFigma,
   siGithubpages,
+  siJavascript,
   siHtml5,
   siMui,
   siPostgresql,
@@ -28,6 +30,9 @@ const TECH_ICONS = {
   'unsplash api': siUnsplash,
   unsplash: siUnsplash,
   'github pages': siGithubpages,
+  javascript: siJavascript,
+  js: siJavascript,
+  figma: siFigma,
 };
 
 /** 아이콘 원 배경: 기본은 흰색, 밝은 브랜드 색은 어두운 원 (공식 로고 표기 방식) */

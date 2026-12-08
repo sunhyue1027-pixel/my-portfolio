@@ -29,16 +29,21 @@ export const summarize = (text, maxLength = SUMMARY_LENGTH) => {
 /**
  * 홈 탭용 데이터 만들기
  * - content: showInHome 섹션의 제목 + 요약
- * - skills: 메인 스킬 중 숙련도 상위 N개
+ * - skills: 메인 스킬 중 숙련도 상위 N개 (About Me 섹션 하단 아이콘)
+ * - mainSkills: 메인 스킬 전체, 숙련도순 (Skill 섹션)
  * - basicInfo: 프로필 기본 정보
  */
-export const buildHomeData = ({ basicInfo, sections, skills }, skillCount = HOME_SKILL_COUNT) => ({
-  basicInfo,
-  content: sections
-    .filter((section) => section.showInHome)
-    .map(({ id, title, content }) => ({ id, title, summary: summarize(content) })),
-  skills: getTopSkills(skills, skillCount),
-})
+export const buildHomeData = ({ basicInfo, sections, skills }, skillCount = HOME_SKILL_COUNT) => {
+  const mainSkills = getTopSkills(skills, Infinity)
+  return {
+    basicInfo,
+    content: sections
+      .filter((section) => section.showInHome)
+      .map(({ id, title, content }) => ({ id, title, summary: summarize(content) })),
+    skills: mainSkills.slice(0, skillCount),
+    mainSkills,
+  }
+}
 
 /** 새 스킬 id: 지금 있는 id 중 가장 큰 값 + 1 */
 export const getNextSkillId = (skills) => Math.max(0, ...skills.map((skill) => skill.id)) + 1

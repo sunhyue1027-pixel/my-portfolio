@@ -37,9 +37,9 @@ function Footer() {
             <Box sx={{ ...infoTextSx, mt: 1 }}>
               일상에 작은 즐거움을 더하는 화면을 만듭니다.
             </Box>
-            {/* 팔레트 점: 하늘 · 옐로 · 핑크 · 브라운 */}
+            {/* 팔레트 점: 하늘 · 옐로 · 핑크 · 로즈 브라운 · 브라운 */}
             <Box aria-hidden="true" sx={{ display: 'flex', gap: 0.75, mt: 2 }}>
-              {['var(--pastel-sky)', 'var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown)'].map((color) => (
+              {['var(--pastel-sky)', 'var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown-rose)', 'var(--brown)'].map((color) => (
                 <Box key={color} sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: color, border: '1px solid var(--color-border)' }} />
               ))}
             </Box>
