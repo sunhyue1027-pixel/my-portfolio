@@ -24,16 +24,17 @@ import { getSectionTone } from '../data/section-tones'
  * @param {object} [descriptionSx] - 설명 문구 스타일 덮어쓰기 (예: 글씨 크게·굵게)
  * @param {boolean} [isWide] - 카드를 더 넓고 크게 (Projects 처럼 강조할 섹션)
  * @param {boolean} [isFullWidth] - 카드 너비만 Hero·Projects 와 같은 넓이로 (높이는 내용만큼)
+ * @param {boolean} [isPlain] - 카드 모양 없이(배경·테두리·둥근 모서리 없음) 내용만, 마우스 올림 효과도 없음
  * @param {string} [to] - 있으면 카드 전체가 링크가 됩니다 (마우스 올림 효과 + 클릭 시 이동)
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, titleSx, descriptionSx, isWide = false, isFullWidth = false, children }) {
+function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, titleSx, descriptionSx, isWide = false, isFullWidth = false, isPlain = false, children }) {
   const headingId = `${id}-title`
   const colors = getSectionTone(tone)
   const isLink = Boolean(to)
 
   // 카드 마우스 올림 효과: 링크 카드는 더 크게 떠오르고 살짝 밝아지며 화살표가 오른쪽으로 움직입니다
-  const hoverSx = large
+  const hoverSx = large || isPlain
     ? {}
     : isLink
       ? {
@@ -61,9 +62,9 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             display: 'block',
             textAlign: 'center',
             textDecoration: 'none',
-            bgcolor: colors.card,
-            border: large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
-            borderRadius: large ? { xs: '20px', md: '28px' } : 6, // Hero: 거의 사각형, 모서리만 살짝 둥글게
+            bgcolor: isPlain ? 'transparent' : colors.card,
+            border: isPlain || large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
+            borderRadius: isPlain ? 0 : large ? { xs: '20px', md: '28px' } : 6, // Hero: 거의 사각형, 모서리만 살짝 둥글게
             cursor: isLink ? 'pointer' : 'default',
             transition: 'box-shadow 0.3s ease, transform 0.3s ease, filter 0.3s ease',
             '@media (hover: hover)': { '&:hover': hoverSx },
