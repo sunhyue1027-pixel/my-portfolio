@@ -32,18 +32,27 @@ const itemSx = {
   WebkitTapHighlightColor: 'transparent',
   '&:hover': { color: 'var(--color-text-primary)' },
   '&:focus-visible': { outline: '3px solid var(--pastel-sky)', outlineOffset: 4 },
-  // 마우스를 올리면(키보드로 선택해도) CD 가 살짝 커지며 반 바퀴 돌아가고, 떼면 원래대로 돌아옴
-  '@media (hover: hover)': { '&:hover .category-circle': { transform: 'rotate(180deg) scale(1.08)' } },
-  '&:focus-visible .category-circle': { transform: 'rotate(180deg) scale(1.08)' },
+  // 마우스를 올리면(키보드로 선택해도) 바깥 CD 만 살짝 커지며 반 바퀴 돌아가고, 가운데 아이콘은 그대로
+  '@media (hover: hover)': { '&:hover .category-disc': { transform: 'rotate(180deg) scale(1.08)' } },
+  '&:focus-visible .category-disc': { transform: 'rotate(180deg) scale(1.08)' },
 }
 
-/**
- * CD 모양: 은빛 디스크 + 무지갯빛 반사 + 가는 홈(트랙) + 가운데 흰 라벨(아이콘) + 라벨 안쪽 테두리
- */
-const discSx = {
+/** CD 전체 틀: 바깥 디스크(도는 층)와 가운데 라벨(고정 층)을 겹쳐 놓는 자리 */
+const cdSx = {
   position: 'relative',
   width: { xs: 76, sm: 128, md: 150 },
   height: { xs: 76, sm: 128, md: 150 },
+  display: 'grid',
+  placeItems: 'center',
+}
+
+/**
+ * 바깥 CD 디스크 (도는 층): 은빛 + 무지갯빛 반사 + 가는 홈(트랙)
+ * 마우스를 올리면 이 층만 커지며 반 바퀴 돕니다.
+ */
+const discSx = {
+  position: 'absolute',
+  inset: 0,
   borderRadius: '50%',
   border: '1px solid var(--color-border)',
   // 무지갯빛 반사(conic) + 은빛 바탕 + 아주 가는 동심원 홈
@@ -51,15 +60,15 @@ const discSx = {
     'repeating-radial-gradient(circle, rgba(255,255,255,0) 0 2px, rgba(0,0,0,0.025) 2px 3px)',
     'conic-gradient(from 20deg, #F4F6FA, #FFD9E2, #F4F6FA 18%, #D7ECFB 30%, #F7F8FB 42%, #FFF1C2 55%, #F4F6FA 66%, #E3DCF7 80%, #F4F6FA)',
   ].join(', '),
-  display: 'grid',
-  placeItems: 'center',
   transform: 'rotate(0deg) scale(1)', // 시작 상태를 명시해야 회전·확대가 함께 부드럽게 바뀜
   transition: `transform ${TURN_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 }
 
-/** 가운데 흰 라벨: 아이콘이 들어가는 동그라미 (CD 가운데 투명 링 느낌으로 테두리 두 겹) */
+/** 가운데 흰 라벨 (고정 층): 아이콘이 들어가는 동그라미, 디스크 위에 겹쳐서 돌지 않음 */
 const labelSx = {
+  position: 'relative',
+  zIndex: 1,
   width: '58%',
   height: '58%',
   borderRadius: '50%',
@@ -72,7 +81,7 @@ const labelSx = {
 
 /**
  * 홈 화면 카테고리 메뉴: CD 모양 버튼
- * 마우스를 올리면 CD 가 반 바퀴 돌아가고, 누르면 해당 페이지나 섹션으로 바로 이동합니다.
+ * 마우스를 올리면 바깥 CD 만 커지며 반 바퀴 돌아가고(아이콘은 고정), 누르면 해당 페이지나 섹션으로 바로 이동합니다.
  */
 function CategoryNav() {
   return (
@@ -96,8 +105,9 @@ function CategoryNav() {
                   {...(to ? { to } : { href })}
                   sx={itemSx}
                 >
-                  {/* CD 디스크 + 가운데 흰 라벨에 아이콘 */}
-                  <Box className="category-circle" sx={discSx}>
+                  {/* CD: 도는 바깥 디스크 + 고정된 가운데 흰 라벨(아이콘) */}
+                  <Box className="category-circle" sx={cdSx}>
+                    <Box className="category-disc" aria-hidden sx={discSx} />
                     <Box sx={labelSx}>
                       <Icon />
                     </Box>
