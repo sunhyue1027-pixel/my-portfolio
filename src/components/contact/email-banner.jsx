@@ -80,7 +80,7 @@ function EmailBanner() {
             href={`mailto:${CONTACT_EMAIL}`}
             variant="contained"
             startIcon={<MailOutlineRoundedIcon />}
-            sx={{ bgcolor: 'var(--pastel-pink)', color: '#3B2414', '&:hover': { bgcolor: 'var(--contact-pink-strong)' } }}
+            sx={{ bgcolor: 'var(--pastel-pink)', color: '#1C1F33', '&:hover': { bgcolor: 'var(--contact-pink-strong)' } }}
           >
             메일 보내기
           </Button>

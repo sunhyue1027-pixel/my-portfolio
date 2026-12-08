@@ -41,7 +41,7 @@ function Navbar({ isVisible = true }) {
       }}
     >
       <Container maxWidth="lg">
-        <Toolbar disableGutters sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 60, sm: 72 } }}>
+        <Toolbar disableGutters sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 52, sm: 60 } /* 상단 메뉴 높이 (조금 낮게) */ }}>
           {/* 로고 */}
           <Box
             component={Link}

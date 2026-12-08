@@ -16,7 +16,7 @@ import { getSectionTone } from '../data/section-tones'
  * @param {string} id - 섹션 앵커 id (예: "hero")
  * @param {string} title - 섹션 제목
  * @param {string} [description] - 섹션 설명 문구 (선택)
- * @param {'sky'|'pink'|'yellow'|'brown'|'navy'|'pinkCard'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
+ * @param {'sky'|'pink'|'yellow'|'brown'|'navy'|'pinkCard'|'white'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
  * @param {{ label: string, to: string, variant?: 'contained'|'outlined' }[]} [actions] - 하단 버튼들 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
  * @param {boolean} [isTransparent] - 섹션 배경을 투명하게 (ScrollBlend 안에서 사용)

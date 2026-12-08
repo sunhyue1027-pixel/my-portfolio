@@ -17,7 +17,7 @@ export const SKILL_ICONS = {
 /**
  * 스킬 카테고리별 색상
  * - fill: 아이콘 원·프로그래스 바 채움색 (파스텔)
- * - 파스텔 위 글자는 다크모드에서도 브라운(#3B2414)을 써야 잘 읽힙니다.
+ * - 파스텔 위 글자는 다크모드에서도 진한 네이비(#1C1F33)를 써야 잘 읽힙니다.
  */
 export const SKILL_CATEGORIES = {
   Frontend: { label: 'Frontend', fill: 'var(--pastel-sky)' },
@@ -26,7 +26,7 @@ export const SKILL_CATEGORIES = {
   Tools: { label: 'DB · 도구 & 기타', fill: 'var(--taupe)' },
 }
 
-export const SKILL_INK = '#3B2414'
+export const SKILL_INK = '#1C1F33'
 
 /** 모르는 카테고리가 들어와도 화면이 깨지지 않도록 기본값을 돌려줍니다. */
 export const getSkillCategory = (category) => SKILL_CATEGORIES[category] ?? SKILL_CATEGORIES.Tools

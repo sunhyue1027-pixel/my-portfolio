@@ -32,6 +32,7 @@
   --section-yellow: #FFEDB5;
   --section-brown: #3B2414;
   --section-gray: #F2F0EE;         /* 회색기 있는 화이트 (Projects) */
+  --section-white: #FFFFFF;        /* 흰 섹션 배경 (Main Skills) */
   --navy-purple: #5A55A0;          /* Projects 라운드 카드: 밝은 네이비퍼플 (크림 글씨 대비 6.2:1) */
 
   /* 굵은 섹션 제목 (About Me · Main Skills · Projects · Contact …): 베이비 핑크 + 얇은 브라운 그림자
@@ -52,7 +53,7 @@
   --color-primary: #2F6A8F;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.6:1) */
   --color-primary-light: #E8F4FD;  /* 연한 하늘 배경 (선택 상태, 태그 배경) */
   --color-primary-dark: #245372;   /* 눌림/hover 상태 글자 */
-  --color-on-primary: #3B2414;     /* 하늘색 버튼 위 글씨 (브라운) */
+  --color-on-primary: #1C1F33;     /* 하늘색 버튼 위 글씨 (진한 네이비) */
 
   /* Point Colors (브라운) */
   --color-secondary: #3B2414;      /* 포인트: 배지, 로고 점, 포커스 링 */
@@ -64,12 +65,12 @@
   --color-bg-secondary: #FFF6D6;   /* 연한 옐로 섹션 배경 */
 
   /* Text Colors */
-  --color-text-primary: #3B2414;   /* 제목, 본문 (Coconut Shell) */
-  --color-text-secondary: #7A5E50; /* 보조 설명 */
+  --color-text-primary: #1C1F33;   /* 제목, 본문 (진한 네이비, 거의 검정) */
+  --color-text-secondary: #4B5066; /* 보조 설명 (슬레이트 네이비) */
   --color-text-muted: #A8968A;     /* 장식용 텍스트만 (대비 낮음) */
 
   /* Interactive Colors */
-  --color-button-primary: #A9D4F2; /* 버튼 채움은 파스텔 하늘 + 브라운 글씨 */
+  --color-button-primary: #A9D4F2; /* 버튼 채움은 파스텔 하늘 + 진한 네이비 글씨 */
   --color-button-hover: #8FC5EC;
   --color-link: #2F6A8F;
   --color-link-hover: #A8485A;
@@ -77,7 +78,7 @@
   /* 확장 변수 */
   --color-bg-warm: #FFE38F;
   --color-bg-gray: #F4EDE5;
-  --color-text-nav: #3B2414;
+  --color-text-nav: #1C1F33;
   --color-text-disabled: #C9BBAF;
   --color-border-light: #F2E9DF;
   --color-border: #EADFD3;
@@ -104,8 +105,8 @@
   --contact-pink: #FFC4CC;
   --contact-pink-strong: #FF9FAE;
   --contact-pink-ink: #A8485A;
-  --contact-text: #3B2414;
-  --contact-text-sub: #7A5E50;
+  --contact-text: #1C1F33;
+  --contact-text-sub: #4B5066;
   --contact-text-on-sky: #3B2414;
 }
 
@@ -119,6 +120,7 @@
     --section-yellow: #3A3020;
     --section-brown: #140D08;
     --section-gray: #2A2522;
+    --section-white: #271D16;
     --navy-purple: #5A55A0;
     --email-bg: #2A2522;
     --email-ink: #FF9FAE;
@@ -129,7 +131,7 @@
     --color-primary: #A9D4F2;
     --color-primary-light: #1F2C33;
     --color-primary-dark: #DCEEFB;
-    --color-on-primary: #2A1A10;
+    --color-on-primary: #1C1F33;
 
     --color-secondary: #FFC4CC;
     --color-accent: #FFC4CC;
@@ -190,6 +192,7 @@
   --section-yellow: #3A3020;
   --section-brown: #140D08;
   --section-gray: #2A2522;
+  --section-white: #271D16;
   --navy-purple: #5A55A0;
   --email-bg: #2A2522;
   --email-ink: #FF9FAE;
@@ -200,7 +203,7 @@
   --color-primary: #A9D4F2;
   --color-primary-light: #1F2C33;
   --color-primary-dark: #DCEEFB;
-  --color-on-primary: #2A1A10;
+  --color-on-primary: #1C1F33;
 
   --color-secondary: #FFC4CC;
   --color-accent: #FFC4CC;

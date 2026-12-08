@@ -46,8 +46,15 @@ export const SECTION_TONES = {
     section: 'var(--color-bg-primary)',
     card: 'var(--pastel-pink)',
     title: '#FFFFFF',
-    text: '#3B2414',
-    sub: '#5E3F30',
+    text: '#1C1F33',
+    sub: '#3A3F55',
+  },
+  // 흰 배경 (Main Skills: 카드 없이 섹션 전체가 흰색)
+  white: {
+    section: 'var(--section-white)',
+    card: 'var(--projects-surface)',
+    text: 'var(--color-text-primary)',
+    sub: 'var(--color-text-secondary)',
   },
   // 크림 배경 + 크림 카드
   cream: {

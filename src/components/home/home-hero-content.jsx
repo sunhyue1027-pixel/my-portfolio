@@ -22,7 +22,7 @@ function HomeHeroContent() {
           key={item}
           label={item}
           // 연한 하늘색 Hero 위에서도 또렷하도록 흰 배지 + 얇은 테두리 + 브라운 글씨
-          sx={{ fontWeight: 700, fontSize: 15, px: 0.5, bgcolor: '#FFFFFF', color: '#3B2414', border: '1px solid var(--color-border)' }}
+          sx={{ fontWeight: 700, fontSize: 15, px: 0.5, bgcolor: '#FFFFFF', color: '#1C1F33', border: '1px solid var(--color-border)' }}
         />
       ))}
     </Stack>

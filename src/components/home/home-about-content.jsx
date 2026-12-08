@@ -9,9 +9,9 @@ import { usePortfolio } from '../../hooks/use-portfolio'
 
 const INFO_KEYS = ['major', 'education', 'experience']
 
-/** 베이비 핑크 카드 위 글씨 (다크모드에서도 고정: 핑크 위에서 잘 읽히는 브라운) */
-const INK = '#3B2414'
-const INK_SUB = '#5E3F30'
+/** 베이비 핑크 카드 위 글씨 (다크모드에서도 고정: 핑크 위에서 잘 읽히는 진한 네이비) */
+const INK = '#1C1F33'
+const INK_SUB = '#3A3F55'
 
 const clampSx = (lines) => ({
   display: '-webkit-box',
@@ -49,14 +49,14 @@ function HomeAboutContent() {
           <Avatar
             src={basicInfo.photo || profileCharacter}
             alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
-            sx={{ width: 112, height: 112, bgcolor: 'var(--pastel-sky)', color: '#3B2414', fontSize: 38, fontWeight: 800, border: '3px solid #FFFFFF' }}
+            sx={{ width: 112, height: 112, bgcolor: 'var(--pastel-sky)', color: '#1C1F33', fontSize: 38, fontWeight: 800, border: '3px solid #FFFFFF' }}
           >
             {basicInfo.name.slice(0, 1)}
           </Avatar>
           <Typography sx={{ fontWeight: 800, fontSize: 20, color: INK }}>{basicInfo.name}</Typography>
           <Stack direction="row" useFlexGap spacing={0.75} sx={{ flexWrap: 'wrap', justifyContent: 'center' }}>
             {INFO_KEYS.filter((key) => basicInfo[key]).map((key) => (
-              <Chip key={key} size="small" label={basicInfo[key]} sx={{ fontWeight: 700, bgcolor: 'var(--pastel-yellow)', color: '#3B2414' }} />
+              <Chip key={key} size="small" label={basicInfo[key]} sx={{ fontWeight: 700, bgcolor: 'var(--pastel-yellow)', color: '#1C1F33' }} />
             ))}
           </Stack>
         </Stack>
