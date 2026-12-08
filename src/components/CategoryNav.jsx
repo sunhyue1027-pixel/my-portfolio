@@ -12,10 +12,10 @@ import { DISPLAY_FONT } from '../theme/theme'
  * - Icon: 직접 그린 깔끔한 아이콘 (category-icons.jsx) / tile: 둥근 사각형 배경색
  */
 const CATEGORIES = [
-  { label: 'About Me', description: '자기소개', to: '/about', Icon: PersonIcon, tile: 'var(--pastel-sky)' },
-  { label: 'Skill Tree', description: '기술 스택', href: '#skills', Icon: SproutIcon, tile: 'var(--pastel-yellow)' },
-  { label: 'Projects', description: '프로젝트', to: '/projects', Icon: StarIcon, tile: 'var(--pastel-pink)' },
-  { label: 'Guestbook', description: '방명록', href: '#contact', Icon: LetterIcon, tile: 'var(--brown)' },
+  { label: 'About Me', description: '자기소개', to: '/about', Icon: PersonIcon, tile: '#FFFFFF' },
+  { label: 'Skill Tree', description: '기술 스택', href: '#skills', Icon: SproutIcon, tile: '#FFFFFF' },
+  { label: 'Projects', description: '프로젝트', to: '/projects', Icon: StarIcon, tile: '#FFFFFF' },
+  { label: 'Guestbook', description: '방명록', href: '#contact', Icon: LetterIcon, tile: '#FFFFFF' },
 ]
 
 const itemSx = {
@@ -27,7 +27,6 @@ const itemSx = {
   textDecoration: 'none',
   borderRadius: 3,
   '&:hover': { color: 'var(--color-text-primary)' },
-  '&:hover .category-circle': { transform: 'translateY(-6px)' },
 }
 
 /**
@@ -49,7 +48,7 @@ function CategoryNav() {
 
         <Box
           component="ul"
-          sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: { xs: 1, sm: 3 }, m: 0, p: 0, listStyle: 'none' }}
+          sx={{ display: 'grid', gridTemplateColumns: `repeat(${CATEGORIES.length}, 1fr)`, gap: { xs: 1, sm: 3 }, m: 0, p: 0, listStyle: 'none' }}
         >
           {CATEGORIES.map(({ label, description, to, href, Icon, tile }) => (
             <li key={label}>
@@ -62,11 +61,10 @@ function CategoryNav() {
                     height: { xs: 68, sm: 100, md: 116 },
                     borderRadius: { xs: '20px', sm: '28px', md: '32px' },
                     bgcolor: tile,
+                    border: '1px solid var(--color-border)',
                     display: 'grid',
                     placeItems: 'center',
-                    transition: 'transform 0.3s ease',
                     '& svg': { width: '68%', height: '68%' },
-                    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
                   }}
                 >
                   <Icon />

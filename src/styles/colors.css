@@ -21,6 +21,7 @@
   --pastel-yellow: #FFE38F;
   --pastel-yellow-light: #FFF6D6;
   --pastel-pink: #FFC4CC;
+  --baby-pink: #FFD6E0;            /* 홈 About Me 카드: 맑은 베이비 핑크 */
   --brown: #3B2414;                /* Coconut Shell: 본문 글자, 네비게이션 배경 */
   --brown-rose: #AE736B;           /* 컬러표 제목의 로즈 브라운: 장식 점·포인트 (글자로는 큰 제목에만) */
   --taupe: #D7B6A5;                /* 22 Taupe: 스킬 카테고리 '도구 & 기타', 장식 */
@@ -33,7 +34,8 @@
   --section-brown: #3B2414;
   --section-gray: #F2F0EE;         /* 회색기 있는 화이트 (Projects) */
   --section-white: #FFFFFF;        /* 흰 섹션 배경 (Main Skills) */
-  --navy-purple: #5A55A0;          /* Projects 라운드 카드: 밝은 네이비퍼플 (크림 글씨 대비 6.2:1) */
+  --navy-purple: #2C3E7A;          /* Projects 라운드 카드: 블루 네이비 (크림 글씨 대비 10:1 이상) */
+  --point-yellow: #FFD23F;         /* 포인트 옐로 (Projects 제목) */
 
   /* 굵은 섹션 제목 (About Me · Main Skills · Projects · Contact …): 베이비 핑크 + 얇은 브라운 그림자
      (베이비 핑크만으로는 밝은 배경에서 흐릿해서, 스티커처럼 그림자로 윤곽을 잡아 줍니다) */
@@ -121,7 +123,8 @@
     --section-brown: #140D08;
     --section-gray: #2A2522;
     --section-white: #271D16;
-    --navy-purple: #5A55A0;
+    --navy-purple: #34488C;
+    --point-yellow: #FFD23F;
     --email-bg: #2A2522;
     --email-ink: #FF9FAE;
     --email-ink-hover: #FFC4CC;
@@ -193,7 +196,8 @@
   --section-brown: #140D08;
   --section-gray: #2A2522;
   --section-white: #271D16;
-  --navy-purple: #5A55A0;
+  --navy-purple: #34488C;
+  --point-yellow: #FFD23F;
   --email-bg: #2A2522;
   --email-ink: #FF9FAE;
   --email-ink-hover: #FFC4CC;

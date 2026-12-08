@@ -54,7 +54,7 @@ const PROJECTS_SECTION = {
   title: 'Projects',
   description: 'What kind of design are you looking for?',
   isWide: true, // 카드를 더 넓고 크게
-  titleSx: { color: 'var(--pastel-yellow)', fontSize: { xs: '2.4rem', sm: '3.2rem', md: '3.6rem' } }, // 노란 큰 제목
+  titleSx: { color: 'var(--point-yellow)', fontSize: { xs: '2.4rem', sm: '3.2rem', md: '3.6rem' } }, // 노란 큰 제목
   descriptionSx: { fontSize: { xs: 20, sm: 24 }, fontWeight: 600, maxWidth: 720 }, // 크고 두껍게
   tone: 'navy',
   to: '/projects', // 카드 전체를 누르면 Projects 페이지로 이동 (마우스 올림 효과)
@@ -65,6 +65,7 @@ const CATEGORY_BG = 'var(--color-bg-primary)'
 const PROJECTS_BG = getSectionTone(PROJECTS_SECTION.tone).section
 const CONTACT_BG = 'var(--section-yellow)' // Contact 노란색 (조금 더 진하게)
 const EMAIL_BG = 'var(--email-bg)'
+const FOOTER_BG = 'var(--color-bg-primary)'
 
 function HomePage() {
   // Context 데이터로 만드는 섹션별 props (About Me 탭에서 수정하면 즉시 반영)
@@ -94,13 +95,15 @@ function HomePage() {
       {lastBg !== PROJECTS_BG && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
       <SectionBlock {...PROJECTS_SECTION} />
 
-      {/* Contact: 위쪽은 Projects 와 같은 회색 화이트에서 시작해, 스크롤할수록 옐로로 자연스럽게 섞입니다 */}
-      <ScrollBlend from={PROJECTS_BG} to={CONTACT_BG} fadeOutTo={EMAIL_BG}>
+      {/* Projects 바로 아래: 큼직한 이메일 배너 (회색 화이트 배경이라 Projects 와 그대로 이어짐) */}
+      <EmailBanner />
+
+      {/* Contact: 위쪽은 이메일 배너와 같은 회색 화이트에서 시작해, 스크롤할수록 옐로로 자연스럽게 섞이고
+          맨 아래는 다시 푸터 배경색으로 부드럽게 이어집니다 */}
+      <ScrollBlend from={EMAIL_BG} to={CONTACT_BG} fadeOutTo={FOOTER_BG}>
         {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
         <ContactSection isTransparent />
       </ScrollBlend>
-      {/* Contact 아래: 큼직한 이메일 배너. Contact 아랫부분이 이 배경색으로 서서히 바뀌어 경계 없이 이어집니다 */}
-      <EmailBanner />
     </>
   )
 }

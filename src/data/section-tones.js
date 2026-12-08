@@ -44,7 +44,7 @@ export const SECTION_TONES = {
   // 카드가 핑크라서 제목은 흰 글씨 + 브라운 그림자(스티커 느낌)로 보이게 합니다
   pinkCard: {
     section: 'var(--color-bg-primary)',
-    card: 'var(--pastel-pink)',
+    card: 'var(--baby-pink)',
     title: '#FFFFFF',
     text: '#1C1F33',
     sub: '#3A3F55',

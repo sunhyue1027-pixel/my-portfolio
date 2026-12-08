@@ -33,16 +33,8 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
   const colors = getSectionTone(tone)
   const isLink = Boolean(to)
 
-  // 카드 마우스 올림 효과: 링크 카드는 더 크게 떠오르고 살짝 밝아지며 화살표가 오른쪽으로 움직입니다
-  const hoverSx = large || isPlain
-    ? {}
-    : isLink
-      ? {
-          transform: 'translateY(-8px) scale(1.015)',
-          boxShadow: '0 24px 48px rgba(62, 58, 110, 0.35)',
-          filter: 'brightness(1.08)',
-        }
-      : { transform: 'translateY(-4px)', boxShadow: '0 16px 36px var(--color-shadow)' }
+  // 카드 마우스 올림 효과: 크기·위치 변화 없이, 누를 수 있는 링크 카드만 그림자로 살짝 표시합니다
+  const hoverSx = isLink && !large && !isPlain ? { boxShadow: '0 18px 40px rgba(28, 31, 51, 0.28)' } : {}
 
   return (
     <Box
@@ -66,14 +58,10 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             border: isPlain || large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
             borderRadius: isPlain ? 0 : large ? { xs: '20px', md: '28px' } : 6, // Hero: 거의 사각형, 모서리만 살짝 둥글게
             cursor: isLink ? 'pointer' : 'default',
-            transition: 'box-shadow 0.3s ease, transform 0.3s ease, filter 0.3s ease',
+            transition: 'box-shadow 0.3s ease',
             '@media (hover: hover)': { '&:hover': hoverSx },
             '&:focus-visible': { outline: '3px solid var(--pastel-pink)', outlineOffset: 4, ...hoverSx },
-            '&:active': isLink ? { transform: 'translateY(-2px) scale(0.99)' } : {},
-            '@media (prefers-reduced-motion: reduce)': {
-              transition: 'none',
-              '&:hover, &:active': { transform: 'none' },
-            },
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}
         >
           {/* Hero 배너 맨 위 도톰한 브라운 띠 (홈페이지 상단 메뉴처럼, 모서리 둥근 부분의 위~아래 높이만큼)
@@ -82,10 +70,12 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
           <CardContent
             sx={{
               px: { xs: 3, sm: 6 },
-              py: large ? { xs: 8, sm: 12 } : isWide ? { xs: 7, sm: 10 } : { xs: 4, sm: 6 },
-              // 넓은 카드(isWide): 더 높게 만들고 글씨를 위아래 가운데에 배치
+              py: large ? { xs: 8, sm: 12 } : isWide ? undefined : { xs: 4, sm: 6 },
+              // 넓은 카드(isWide): 더 높게, 글씨는 가운데보다 살짝 위 (아래 여백 > 위 여백)
               ...(isWide && {
                 minHeight: { xs: 300, sm: 380, md: 440 },
+                pt: { xs: 5, sm: 7 },
+                pb: { xs: 12, sm: 17 },
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
