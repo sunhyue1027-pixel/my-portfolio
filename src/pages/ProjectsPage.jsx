@@ -25,7 +25,6 @@ function ProjectsPage() {
         <Container maxWidth="md">
           <Typography variant="h1" sx={{ color: 'var(--heading-pink)', textShadow: 'var(--heading-shadow)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}>
             seoeun projects
-            <Box component="span" aria-hidden="true" sx={{ color: 'var(--projects-point)' }}>.</Box>
           </Typography>
           <Typography sx={{ mt: 2, color: 'var(--color-text-secondary)', fontSize: { xs: 15, sm: 17 }, wordBreak: 'keep-all' }}>
             직접 기획하고 배포까지 마친 프로젝트들이에요. 옆으로 넘겨 보세요.

@@ -41,10 +41,6 @@ function EmailBanner() {
       sx={{ bgcolor: 'var(--email-bg)', color: 'var(--email-text)', py: { xs: 8, md: 12 }, textAlign: 'center' }}
     >
       <Container maxWidth="lg">
-        <Box sx={{ fontSize: { xs: 13, md: 14 }, fontWeight: 700, letterSpacing: '0.2em', color: 'var(--email-text)', mb: 2 }}>
-          LET&apos;S WORK TOGETHER
-        </Box>
-
         <Box component="h2" id="email-banner-title" sx={{ m: 0 }}>
           <Box
             component="a"

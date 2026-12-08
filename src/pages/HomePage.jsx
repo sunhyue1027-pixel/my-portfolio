@@ -51,7 +51,9 @@ const PROJECTS_SECTION = {
   id: 'projects',
   title: 'Projects',
   description: 'What kind of design are you looking for?',
-  descriptionSx: { fontSize: { xs: 18, sm: 21 }, fontWeight: 600 }, // 조금 크고 두껍게
+  isWide: true, // 카드를 더 넓고 크게
+  titleSx: { color: 'var(--pastel-yellow)', fontSize: { xs: '2.4rem', sm: '3.2rem', md: '3.6rem' } }, // 노란 큰 제목
+  descriptionSx: { fontSize: { xs: 20, sm: 24 }, fontWeight: 600, maxWidth: 720 }, // 크고 두껍게
   tone: 'navy',
   to: '/projects', // 카드 전체를 누르면 Projects 페이지로 이동 (마우스 올림 효과)
 }

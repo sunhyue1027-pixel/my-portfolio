@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -21,11 +20,13 @@ import { getSectionTone } from '../data/section-tones'
  * @param {{ label: string, to: string, variant?: 'contained'|'outlined' }[]} [actions] - 하단 버튼들 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
  * @param {boolean} [isTransparent] - 섹션 배경을 투명하게 (ScrollBlend 안에서 사용)
+ * @param {object} [titleSx] - 제목 스타일 덮어쓰기 (예: 색·크기)
  * @param {object} [descriptionSx] - 설명 문구 스타일 덮어쓰기 (예: 글씨 크게·굵게)
+ * @param {boolean} [isWide] - 카드를 더 넓고 크게 (Projects 처럼 강조할 섹션)
  * @param {string} [to] - 있으면 카드 전체가 링크가 됩니다 (마우스 올림 효과 + 클릭 시 이동)
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, descriptionSx, children }) {
+function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, titleSx, descriptionSx, isWide = false, children }) {
   const headingId = `${id}-title`
   const colors = getSectionTone(tone)
   const isLink = Boolean(to)
@@ -38,7 +39,6 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
           transform: 'translateY(-8px) scale(1.015)',
           boxShadow: '0 24px 48px rgba(62, 58, 110, 0.35)',
           filter: 'brightness(1.08)',
-          '& .card-arrow': { transform: 'translateX(6px)', bgcolor: 'var(--pastel-pink)' },
         }
       : { transform: 'translateY(-4px)', boxShadow: '0 16px 36px var(--color-shadow)' }
 
@@ -53,7 +53,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
         scrollMarginTop: 72, // 고정 네비게이션에 가려지지 않게
       }}
     >
-      <Container maxWidth={large ? 'lg' : 'md'}>
+      <Container maxWidth={large || isWide ? 'lg' : 'md'}>
         <Card
           {...(isLink ? { component: Link, to } : {})}
           sx={{
@@ -71,11 +71,10 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             '@media (prefers-reduced-motion: reduce)': {
               transition: 'none',
               '&:hover, &:active': { transform: 'none' },
-              '& .card-arrow': { transition: 'none' },
             },
           }}
         >
-          <CardContent sx={{ px: { xs: 3, sm: 6 }, py: large ? { xs: 8, sm: 12 } : { xs: 4, sm: 6 } }}>
+          <CardContent sx={{ px: { xs: 3, sm: 6 }, py: large ? { xs: 8, sm: 12 } : isWide ? { xs: 7, sm: 11 } : { xs: 4, sm: 6 } }}>
             <Typography
               id={headingId}
               variant={large ? 'h2' : 'h4'}
@@ -86,6 +85,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
                 fontWeight: 800,
                 fontSize: large ? { xs: '2.4rem', sm: '3.4rem', md: '4rem' } : { xs: '1.6rem', sm: '2rem' },
                 mb: 2,
+                ...titleSx,
               }}
             >
               {title}
@@ -107,28 +107,6 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             </Typography>}
 
             {children}
-
-            {/* 링크 카드: 누를 수 있다는 걸 알려주는 화살표 (마우스를 올리면 오른쪽으로 움직임) */}
-            {isLink && (
-              <Box
-                className="card-arrow"
-                aria-hidden="true"
-                sx={{
-                  mt: 4,
-                  mx: 'auto',
-                  width: 52,
-                  height: 52,
-                  borderRadius: '50%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  bgcolor: 'var(--pastel-sky)',
-                  color: '#3B2414',
-                  transition: 'transform 0.3s ease, background-color 0.3s ease',
-                }}
-              >
-                <ArrowForwardRoundedIcon />
-              </Box>
-            )}
 
             {actions.length > 0 && (
               <Box sx={{ mt: 4, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
