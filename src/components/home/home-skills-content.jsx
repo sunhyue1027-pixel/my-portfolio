@@ -20,14 +20,14 @@ function HomeSkillsContent() {
     <Box
       component="ul"
       aria-label="메인 스킬"
-      sx={{ mt: 4, mb: 0, p: 0, listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: { xs: 1.5, sm: 2 } }}
+      sx={{ mt: 4, mb: 0, mx: 'auto', p: 0, maxWidth: 560, listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', rowGap: { xs: 2, sm: 3 } }}
     >
       {mainSkills.map((skill) => (
         <Box
           component="li"
           key={skill.id}
           sx={{
-            width: { xs: 'calc((100% - 24px) / 3)', sm: 112 },
+            width: '25%', // 한 줄에 4개씩: 4개·4개로 반듯하게 (마지막 줄은 가운데 정렬)
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',

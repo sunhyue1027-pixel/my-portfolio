@@ -1,44 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="프로필 캐릭터">
-  <!-- 배경: 스카이블루 + 반짝이 -->
+  <!-- 배경: 스카이블루 단색 (깔끔하게) -->
   <rect width="200" height="200" fill="#A9D4F2"/>
-  <circle cx="34" cy="40" r="4" fill="#FFF9F2" opacity="0.9"/>
-  <circle cx="168" cy="52" r="3" fill="#FFF9F2" opacity="0.9"/>
-  <path d="M160 24 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#FFE38F"/>
-  <path d="M30 150 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#FFF9F2"/>
 
   <!-- 몸통: 버터 옐로 티셔츠 -->
   <path d="M42 200 C42 162 66 146 100 146 C134 146 158 162 158 200 Z" fill="#FFE38F" stroke="#3B2414" stroke-width="4" stroke-linejoin="round"/>
   <path d="M86 150 Q100 162 114 150" fill="none" stroke="#3B2414" stroke-width="3.5" stroke-linecap="round"/>
-  <!-- 티셔츠 하트 -->
-  <path d="M100 186 C94 180 88 176 92 171 C95 168 99 170 100 173 C101 170 105 168 108 171 C112 176 106 180 100 186 Z" fill="#FFC4CC" stroke="#3B2414" stroke-width="2.5" stroke-linejoin="round"/>
 
   <!-- 귀 -->
   <circle cx="58" cy="64" r="20" fill="#FFF4EC" stroke="#3B2414" stroke-width="4"/>
-  <circle cx="58" cy="64" r="10" fill="#FFC4CC"/>
+  <circle cx="58" cy="64" r="9" fill="#F2D3CC"/>
   <circle cx="142" cy="64" r="20" fill="#FFF4EC" stroke="#3B2414" stroke-width="4"/>
-  <circle cx="142" cy="64" r="10" fill="#FFC4CC"/>
+  <circle cx="142" cy="64" r="9" fill="#F2D3CC"/>
 
   <!-- 얼굴 -->
   <ellipse cx="100" cy="104" rx="60" ry="54" fill="#FFF4EC" stroke="#3B2414" stroke-width="4"/>
 
-  <!-- 리본 (오른쪽 귀 옆) -->
-  <g transform="translate(140 48) rotate(18)" stroke="#3B2414" stroke-width="3" stroke-linejoin="round">
-    <path d="M0 0 L-16 -10 L-16 10 Z" fill="#FFC4CC"/>
-    <path d="M0 0 L16 -10 L16 10 Z" fill="#FFC4CC"/>
-    <circle cx="0" cy="0" r="5" fill="#FF9FAE"/>
-  </g>
+  <!-- 눈 (단정한 점 눈) -->
+  <ellipse cx="80" cy="102" rx="5" ry="6.5" fill="#3B2414"/>
+  <ellipse cx="120" cy="102" rx="5" ry="6.5" fill="#3B2414"/>
 
-  <!-- 눈 (반짝이는 눈동자) -->
-  <ellipse cx="78" cy="102" rx="7" ry="9" fill="#3B2414"/>
-  <ellipse cx="122" cy="102" rx="7" ry="9" fill="#3B2414"/>
-  <circle cx="80.5" cy="98" r="2.6" fill="#FFFFFF"/>
-  <circle cx="124.5" cy="98" r="2.6" fill="#FFFFFF"/>
-
-  <!-- 볼터치 -->
-  <ellipse cx="64" cy="122" rx="11" ry="7" fill="#FFC4CC"/>
-  <ellipse cx="136" cy="122" rx="11" ry="7" fill="#FFC4CC"/>
+  <!-- 은은한 볼 -->
+  <ellipse cx="68" cy="122" rx="8" ry="5" fill="#FFC4CC" opacity="0.6"/>
+  <ellipse cx="132" cy="122" rx="8" ry="5" fill="#FFC4CC" opacity="0.6"/>
 
   <!-- 코 + 입 -->
-  <ellipse cx="100" cy="116" rx="5" ry="3.6" fill="#3B2414"/>
-  <path d="M90 124 Q95 131 100 124 Q105 131 110 124" fill="none" stroke="#3B2414" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="116" rx="4.5" ry="3.2" fill="#3B2414"/>
+  <path d="M94 124 Q100 129 106 124" fill="none" stroke="#3B2414" stroke-width="3" stroke-linecap="round"/>
 </svg>

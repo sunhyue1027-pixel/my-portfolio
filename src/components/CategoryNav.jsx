@@ -3,16 +3,16 @@ import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
-import { BearIcon, LetterIcon, SproutIcon, StarIcon } from './category-icons'
+import { LetterIcon, PersonIcon, SproutIcon, StarIcon } from './category-icons'
 import { DISPLAY_FONT } from '../theme/theme'
 
 /**
  * 카테고리 목록 (레고트 'Shop by Category' 메뉴)
  * - to: 다른 페이지(라우터 이동) / href: 같은 페이지 안 섹션(앵커 이동)
- * - Icon: 직접 그린 귀여운 일러스트 (category-icons.jsx) / tile: 둥근 사각형 배경색
+ * - Icon: 직접 그린 깔끔한 아이콘 (category-icons.jsx) / tile: 둥근 사각형 배경색
  */
 const CATEGORIES = [
-  { label: 'About Me', description: '자기소개', to: '/about', Icon: BearIcon, tile: 'var(--pastel-sky)' },
+  { label: 'About Me', description: '자기소개', to: '/about', Icon: PersonIcon, tile: 'var(--pastel-sky)' },
   { label: 'Skill Tree', description: '기술 스택', href: '#skills', Icon: SproutIcon, tile: 'var(--pastel-yellow)' },
   { label: 'Projects', description: '프로젝트', to: '/projects', Icon: StarIcon, tile: 'var(--pastel-pink)' },
   { label: 'Guestbook', description: '방명록', href: '#contact', Icon: LetterIcon, tile: 'var(--brown)' },

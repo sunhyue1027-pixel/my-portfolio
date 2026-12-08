@@ -74,7 +74,20 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             },
           }}
         >
-          <CardContent sx={{ px: { xs: 3, sm: 6 }, py: large ? { xs: 8, sm: 12 } : isWide ? { xs: 7, sm: 11 } : { xs: 4, sm: 6 } }}>
+          <CardContent
+            sx={{
+              px: { xs: 3, sm: 6 },
+              py: large ? { xs: 8, sm: 12 } : isWide ? { xs: 7, sm: 10 } : { xs: 4, sm: 6 },
+              // 넓은 카드(isWide): 더 높게 만들고 글씨를 위아래 가운데에 배치
+              ...(isWide && {
+                minHeight: { xs: 300, sm: 380, md: 440 },
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }),
+            }}
+          >
             <Typography
               id={headingId}
               variant={large ? 'h2' : 'h4'}
