@@ -40,14 +40,13 @@ const SECTIONS = [
     title: 'Main Skills',
     description: '자주 사용하는 디자인 · 개발 도구',
     tone: 'cream', // 회색기 있는 화이트 배경
-    actions: [{ label: '전체 스킬 보기', to: '/about#skills', variant: 'outlined' }],
     Content: HomeSkillsContent,
   },
 ]
 
 /**
  * Projects 섹션: 회색기 화이트 배경 + 네이비퍼플 라운드 카드
- * 아래 Contact 와 함께 ScrollBlend 로 감싸서, 스크롤하면 배경이 Contact 옐로로 서서히 섞입니다.
+ * 배경은 전체와 같은 회색기 화이트. 아래 Contact 는 ScrollBlend 로 회색 화이트 → 옐로로 서서히 섞입니다.
  */
 const PROJECTS_SECTION = {
   id: 'projects',
@@ -86,10 +85,12 @@ function HomePage() {
         )
       })}
 
-      {/* Projects → Contact: 경계선 없이 스크롤에 따라 회색 화이트 → 옐로로 색이 합쳐집니다 */}
+      {/* Projects: 회색기 화이트 배경 그대로 (색이 섞이지 않음) */}
       {lastBg !== PROJECTS_BG && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
+      <SectionBlock {...PROJECTS_SECTION} />
+
+      {/* Contact: 위쪽은 Projects 와 같은 회색 화이트에서 시작해, 스크롤할수록 옐로로 자연스럽게 섞입니다 */}
       <ScrollBlend from={PROJECTS_BG} to={CONTACT_BG}>
-        <SectionBlock {...PROJECTS_SECTION} isTransparent />
         {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
         <ContactSection isTransparent />
       </ScrollBlend>

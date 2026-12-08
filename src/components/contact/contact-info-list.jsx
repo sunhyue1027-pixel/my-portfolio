@@ -29,9 +29,9 @@ function ContactInfoList({ items, isOnDark = false }) {
               borderRadius: '50%',
               display: 'grid',
               placeItems: 'center',
-              bgcolor: isOnDark ? 'rgba(255, 255, 255, 0.14)' : 'var(--contact-sky)',
+              bgcolor: isOnDark ? 'var(--pastel-sky)' : 'var(--contact-sky)', // 브라운 카드 위: 스카이블루 원
               border: isOnDark ? 'none' : '1.5px solid var(--contact-border)',
-              color: isOnDark ? WHITE : 'var(--contact-navy)',
+              color: isOnDark ? '#3B2414' : 'var(--contact-navy)', // 스카이블루 위 아이콘은 브라운
             }}
           >
             <Icon fontSize="small" />

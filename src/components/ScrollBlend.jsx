@@ -49,6 +49,9 @@ function ScrollBlend({ from, to, children }) {
         backgroundColor: from, // color-mix 를 지원하지 않는 옛 브라우저는 시작색 그대로
         '@supports (background-color: color-mix(in srgb, red 50%, blue))': {
           backgroundColor: `color-mix(in srgb, ${to} var(--blend), ${from})`,
+          // 맨 위는 항상 시작색(from)에서 출발해 아래로 부드럽게 이어져서, 윗 섹션과 경계선이 생기지 않습니다
+          backgroundImage: `linear-gradient(to bottom, ${from}, transparent 220px)`,
+          backgroundRepeat: 'no-repeat',
         },
       }}
     >

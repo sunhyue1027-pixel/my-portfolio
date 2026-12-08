@@ -34,7 +34,7 @@ export const SECTION_TONES = {
   },
   // 회색기 화이트 배경 + 네이비퍼플 카드 (Projects)
   navy: {
-    section: 'var(--section-gray)',
+    section: 'var(--color-bg-primary)', // 전체 배경과 같은 회색기 화이트
     card: 'var(--navy-purple)',
     text: '#FFF9F2',
     sub: 'rgba(255, 249, 242, 0.85)',
