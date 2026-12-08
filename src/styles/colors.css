@@ -41,6 +41,7 @@
      (베이비 핑크만으로는 밝은 배경에서 흐릿해서, 스티커처럼 그림자로 윤곽을 잡아 줍니다) */
   --heading-pink: #FFC4CC;
   --heading-shadow: 2px 2px 0 #3B2414;
+  --heading-pink-strong: #E85D7E;   /* 그림자 없는 제목용 진한 핑크 (Category · Main Skills · Contact, 흰·옐로 배경 대비 3.3:1 이상) */
 
   /* 상단 메뉴 아래 큰 이름 로고 (SEOEUN) */
   --masthead-ink: #111111;
@@ -129,6 +130,7 @@
     --email-ink: #FF9FAE;
     --email-ink-hover: #FFC4CC;
     --email-text: #F6EEE6;
+    --heading-pink-strong: #FFB3C0;
     --masthead-ink: #F6EEE6;
 
     --color-primary: #A9D4F2;
@@ -202,6 +204,7 @@
   --email-ink: #FF9FAE;
   --email-ink-hover: #FFC4CC;
   --email-text: #F6EEE6;
+  --heading-pink-strong: #FFB3C0;
   --masthead-ink: #F6EEE6;
 
   --color-primary: #A9D4F2;

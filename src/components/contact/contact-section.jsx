@@ -54,10 +54,10 @@ function ContactSection({ isTransparent = false }) {
                 fontFamily: TITLE_FONT,
                 fontWeight: 800,
                 letterSpacing: '-0.02em',
-                fontSize: { xs: '2.5rem', md: '3.25rem' },
+                fontSize: { xs: '2.8rem', md: '3.75rem' },
                 lineHeight: 1.2,
-                color: 'var(--heading-pink)',
-                textShadow: 'var(--heading-shadow)',
+                color: 'var(--heading-pink-strong)',
+                textShadow: 'none',
               }}
             >
               Contact

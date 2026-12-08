@@ -42,6 +42,7 @@ const SECTIONS = [
     isFullWidth: true, // Hero·Projects 와 같은 넓이로, 스킬 아이콘도 옆까지 꽉 채움
     isPlain: true, // 흰 라운드 카드 없이 아이콘만, 마우스 올려도 크기 변화 없음
     isStraightEdge: true, // 위아래 경계를 물결 대신 직선으로
+    titleSx: { color: 'var(--heading-pink-strong)', textShadow: 'none', fontSize: { xs: '2.2rem', sm: '3rem' } }, // 그림자 없이 진한 핑크, 크게
     Content: HomeSkillsContent,
   },
 ]
