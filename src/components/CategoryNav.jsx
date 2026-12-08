@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
@@ -19,8 +18,8 @@ const CATEGORIES = [
   { label: 'Guestbook', description: '방명록', href: '#contact', Icon: LetterIcon },
 ]
 
-/** CD 가 한 바퀴 도는 시간 (ms). 다 돈 뒤에 페이지/섹션으로 이동합니다 */
-const SPIN_MS = 700
+/** 마우스를 올렸을 때 CD 가 반 바퀴 도는 시간 (중간 속도) */
+const TURN_MS = 600
 
 const itemSx = {
   display: 'flex',
@@ -33,13 +32,15 @@ const itemSx = {
   WebkitTapHighlightColor: 'transparent',
   '&:hover': { color: 'var(--color-text-primary)' },
   '&:focus-visible': { outline: '3px solid var(--pastel-sky)', outlineOffset: 4 },
+  // 마우스를 올리면(키보드로 선택해도) CD 가 반 바퀴 돌아가고, 떼면 원래대로 돌아옴
+  '@media (hover: hover)': { '&:hover .category-circle': { transform: 'rotate(180deg)' } },
+  '&:focus-visible .category-circle': { transform: 'rotate(180deg)' },
 }
 
 /**
  * CD 모양: 은빛 디스크 + 무지갯빛 반사 + 가는 홈(트랙) + 가운데 흰 라벨(아이콘) + 라벨 안쪽 테두리
- * isSpinning 이면 한 바퀴 빠르게 돌다가 천천히 멈춥니다.
  */
-const discSx = (isSpinning) => ({
+const discSx = {
   position: 'relative',
   width: { xs: 76, sm: 128, md: 150 },
   height: { xs: 76, sm: 128, md: 150 },
@@ -52,10 +53,9 @@ const discSx = (isSpinning) => ({
   ].join(', '),
   display: 'grid',
   placeItems: 'center',
-  animation: isSpinning ? `cd-spin ${SPIN_MS}ms cubic-bezier(0.25, 0.8, 0.35, 1)` : 'none',
-  '@keyframes cd-spin': { from: { transform: 'rotate(0deg)' }, to: { transform: 'rotate(360deg)' } },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
+  transition: `transform ${TURN_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+}
 
 /** 가운데 흰 라벨: 아이콘이 들어가는 동그라미 (CD 가운데 투명 링 느낌으로 테두리 두 겹) */
 const labelSx = {
@@ -71,39 +71,9 @@ const labelSx = {
 
 /**
  * 홈 화면 카테고리 메뉴: CD 모양 버튼
- * 누르면 CD 가 한 바퀴 돌고 나서 해당 페이지나 섹션으로 이동합니다.
- * ('동작 줄이기' 설정이면 돌지 않고 바로 이동, Ctrl/⌘+클릭은 원래대로 새 탭)
+ * 마우스를 올리면 CD 가 반 바퀴 돌아가고, 누르면 해당 페이지나 섹션으로 바로 이동합니다.
  */
 function CategoryNav() {
-  const navigate = useNavigate()
-  const [spinning, setSpinning] = useState(null) // 지금 돌고 있는 카테고리 label
-  const timerRef = useRef(0)
-
-  useEffect(() => () => clearTimeout(timerRef.current), [])
-
-  const go = ({ to, href }) => {
-    if (to) {
-      navigate(to)
-      return
-    }
-    document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const handleClick = (event, category) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return // 새 탭 열기 등은 그대로
-    event.preventDefault()
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      go(category)
-      return
-    }
-    clearTimeout(timerRef.current)
-    setSpinning(category.label)
-    timerRef.current = setTimeout(() => {
-      setSpinning(null)
-      go(category)
-    }, SPIN_MS)
-  }
-
   return (
     <Box component="nav" aria-labelledby="category-title" sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 6, md: 9 } }}>
       <Container maxWidth="md">
@@ -117,18 +87,16 @@ function CategoryNav() {
           component="ul"
           sx={{ display: 'grid', gridTemplateColumns: `repeat(${CATEGORIES.length}, 1fr)`, gap: { xs: 1, sm: 3 }, m: 0, p: 0, listStyle: 'none' }}
         >
-          {CATEGORIES.map((category) => {
-            const { label, description, to, href, Icon } = category
+          {CATEGORIES.map(({ label, description, to, href, Icon }) => {
             return (
               <li key={label}>
                 <Box
                   component={to ? Link : 'a'}
                   {...(to ? { to } : { href })}
-                  onClick={(event) => handleClick(event, category)}
                   sx={itemSx}
                 >
                   {/* CD 디스크 + 가운데 흰 라벨에 아이콘 */}
-                  <Box className="category-circle" sx={discSx(spinning === label)}>
+                  <Box className="category-circle" sx={discSx}>
                     <Box sx={labelSx}>
                       <Icon />
                     </Box>

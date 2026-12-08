@@ -95,8 +95,9 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
               // 넓은 카드(isWide): 더 높게, 글씨는 가운데보다 살짝 위 (아래 여백 > 위 여백)
               ...(isWide && {
                 minHeight: { xs: 300, sm: 380, md: 440 },
-                pt: { xs: 5, sm: 7 },
-                pb: { xs: 12, sm: 17 },
+                pt: { xs: 3, sm: 4 },
+                // 아래 여백을 더 크게 → 글씨가 가운데보다 위쪽에 (MUI CardContent 의 :last-child 아래 여백을 덮어써야 적용됨)
+                '&, &:last-child': { pb: { xs: 12, sm: 16 } },
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
