@@ -1,15 +1,21 @@
 import Box from '@mui/material/Box';
 
+const WHITE = '#FFFFFF';
+
 /**
  * 연락처 목록 (아이콘 + 텍스트 정렬)
  *
  * Props:
  * @param {Array<{ label: string, value: string, href?: string, Icon: object }>} items - 표시할 연락처 [Required]
+ * @param {boolean} isOnDark - 어두운(브라운) 카드 위에 놓일 때 true → 글씨를 흰색으로 [Optional, 기본값: false]
  *
  * Example usage:
- * <ContactInfoList items={ CONTACT_ITEMS } />
+ * <ContactInfoList items={ CONTACT_ITEMS } isOnDark />
  */
-function ContactInfoList({ items }) {
+function ContactInfoList({ items, isOnDark = false }) {
+  const textColor = isOnDark ? WHITE : 'var(--contact-text)';
+  const subColor = isOnDark ? 'rgba(255, 255, 255, 0.75)' : 'var(--contact-text-sub)';
+
   return (
     <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(220px, 1fr))' } }}>
       {items.map(({ label, value, href, Icon }) => (
@@ -23,16 +29,16 @@ function ContactInfoList({ items }) {
               borderRadius: '50%',
               display: 'grid',
               placeItems: 'center',
-              bgcolor: 'var(--contact-sky)',
-              border: '1.5px solid var(--contact-border)',
-              color: 'var(--contact-navy)',
+              bgcolor: isOnDark ? 'rgba(255, 255, 255, 0.14)' : 'var(--contact-sky)',
+              border: isOnDark ? 'none' : '1.5px solid var(--contact-border)',
+              color: isOnDark ? WHITE : 'var(--contact-navy)',
             }}
           >
             <Icon fontSize="small" />
           </Box>
 
           <Box sx={{ minWidth: 0 }}>
-            <Box sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: 'var(--contact-text-sub)' }}>
+            <Box sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: subColor }}>
               {label.toUpperCase()}
             </Box>
             <Box
@@ -42,10 +48,10 @@ function ContactInfoList({ items }) {
                 display: 'inline-block',
                 fontSize: { xs: 15, md: 16 },
                 fontWeight: 600,
-                color: 'var(--contact-text)',
+                color: textColor,
                 textDecoration: 'none',
                 overflowWrap: 'anywhere',
-                '&:hover': href ? { color: 'var(--contact-navy)', textDecoration: 'underline' } : undefined,
+                '&:hover': href ? { color: textColor, textDecoration: 'underline' } : undefined,
               }}
             >
               {value}

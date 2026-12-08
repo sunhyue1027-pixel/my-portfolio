@@ -13,33 +13,3 @@ export const outlinedCardSx = {
   borderRadius: 4,
   boxShadow: '0 3px 0 var(--contact-border)',
 };
-
-/** 작은 안내 문구 + 굵은 제목 조합 ("What's cooking? / Mehak" 스타일) */
-export const eyebrowSx = {
-  m: 0,
-  fontSize: 13,
-  color: 'var(--contact-text-sub)',
-};
-
-export const headingSx = {
-  m: 0,
-  fontSize: { xs: '1.25rem', md: '1.4rem' },
-  fontWeight: 800,
-  letterSpacing: '-0.01em',
-  color: 'var(--contact-text)',
-};
-
-/** 동그란 배지 (개수 표시 "0%" 원 스타일) */
-export const circleBadgeSx = {
-  flexShrink: 0,
-  width: 48,
-  height: 48,
-  borderRadius: '50%',
-  display: 'grid',
-  placeItems: 'center',
-  bgcolor: 'var(--contact-sky)',
-  border: '1.5px solid var(--contact-border)',
-  color: 'var(--contact-text)',
-  fontSize: 14,
-  fontWeight: 800,
-};

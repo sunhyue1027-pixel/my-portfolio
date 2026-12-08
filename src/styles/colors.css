@@ -32,7 +32,7 @@
   --section-yellow: #FFEDB5;
   --section-brown: #3B2414;
   --section-gray: #F2F0EE;         /* 회색기 있는 화이트 (Projects) */
-  --navy-purple: #3E3A6E;          /* Projects 라운드 카드 (크림 글씨 대비 9.9:1) */
+  --navy-purple: #5A55A0;          /* Projects 라운드 카드: 밝은 네이비퍼플 (크림 글씨 대비 6.2:1) */
 
   /* Contact 아래 이메일 배너: 회색기 있는 화이트 + 베이비 핑크 이메일 + 검정 설명 */
   --email-bg: #F2F0EE;
@@ -111,7 +111,7 @@
     --section-yellow: #3A3020;
     --section-brown: #140D08;
     --section-gray: #2A2522;
-    --navy-purple: #4A4589;
+    --navy-purple: #5A55A0;
     --email-bg: #2A2522;
     --email-ink: #FF9FAE;
     --email-ink-hover: #FFC4CC;
@@ -181,7 +181,7 @@
   --section-yellow: #3A3020;
   --section-brown: #140D08;
   --section-gray: #2A2522;
-  --navy-purple: #4A4589;
+  --navy-purple: #5A55A0;
   --email-bg: #2A2522;
   --email-ink: #FF9FAE;
   --email-ink-hover: #FFC4CC;

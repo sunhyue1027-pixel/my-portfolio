@@ -4,10 +4,20 @@ import Container from '@mui/material/Container';
 import useGuestbook from '../../hooks/use-guestbook';
 import { CONTACT_ITEMS } from './contact-data';
 import ContactInfoList from './contact-info-list';
-import { circleBadgeSx, eyebrowSx, headingSx, outlinedCardSx, TITLE_FONT } from './contact-styles';
+import { outlinedCardSx, TITLE_FONT } from './contact-styles';
 import GuestbookForm from './guestbook-form';
 import GuestbookList from './guestbook-list';
-import WavyLine from './wavy-line';
+
+/** 화면에는 안 보이고 화면 낭독기만 읽는 글씨 */
+const visuallyHidden = {
+  position: 'absolute',
+  width: '1px', // sx 에서 숫자 1 은 100% 라서 px 로 적습니다
+  height: '1px',
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+};
 
 /**
  * Home 탭의 Contact 섹션
@@ -22,7 +32,6 @@ import WavyLine from './wavy-line';
  */
 function ContactSection({ isTransparent = false }) {
   const { entries, isLoading, loadError, isEnabled, addEntry } = useGuestbook();
-  const isCountVisible = isEnabled && !isLoading && !loadError;
 
   return (
     // data-blend-to: ScrollBlend 가 이 섹션이 올라오는 정도로 배경색을 섞습니다
@@ -52,35 +61,19 @@ function ContactSection({ isTransparent = false }) {
             >
               Contact
             </Box>
-            <Box sx={{ maxWidth: 360, mx: 'auto', my: 1.5 }}>
-              <WavyLine />
-            </Box>
-            <Box component="p" sx={{ m: 0, fontSize: { xs: 15, md: 17 }, lineHeight: 1.6, color: 'var(--contact-text-sub)', wordBreak: 'keep-all' }}>
+            <Box component="p" sx={{ m: 0, mt: 1.5, fontSize: { xs: 15, md: 17 }, lineHeight: 1.6, color: 'var(--contact-text-sub)', wordBreak: 'keep-all' }}>
               포트폴리오를 봐 주셔서 감사합니다. 채용·협업 제안부터 피드백, 가벼운 인사까지 아래 방명록에 편하게 남겨 주세요.
             </Box>
           </Box>
 
-          {/* 연락처 */}
-          <Box sx={{ ...outlinedCardSx, p: { xs: 3, md: 4 } }}>
-            <ContactInfoList items={CONTACT_ITEMS} />
+          {/* 연락처 (ID · Location): 브라운 라운드 카드 + 흰 글씨 */}
+          <Box sx={{ bgcolor: 'var(--brown)', borderRadius: 4, p: { xs: 3, md: 4 } }}>
+            <ContactInfoList items={CONTACT_ITEMS} isOnDark />
           </Box>
 
-          {/* 방명록 */}
-          <Box sx={{ mt: { xs: 7, md: 9 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1 }}>
-              <Box>
-                <Box component="p" sx={eyebrowSx}>다녀간 흔적을 남겨 주세요</Box>
-                <Box component="h3" sx={headingSx}>Guestbook</Box>
-              </Box>
-              {isCountVisible && (
-                <Box sx={circleBadgeSx} aria-label={`방명록 ${entries.length}개`}>
-                  {entries.length}
-                </Box>
-              )}
-            </Box>
-            <Box sx={{ mb: 3 }}>
-              <WavyLine />
-            </Box>
+          {/* 방명록 (제목·개수 없이 바로 작성 폼 → 목록). 제목은 화면 낭독기용으로만 남겨 둡니다 */}
+          <Box component="section" aria-labelledby="guestbook-title" sx={{ mt: { xs: 4, md: 5 } }}>
+            <Box component="h3" id="guestbook-title" sx={visuallyHidden}>방명록</Box>
 
             {isEnabled ? (
               <>
