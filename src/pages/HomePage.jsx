@@ -30,7 +30,7 @@ const SECTIONS = [
   {
     id: 'about',
     title: 'About Me',
-    tone: 'cream', // 회색기 있는 화이트 배경
+    tone: 'pinkCard', // 회색기 화이트 배경 + 베이비 핑크 라운드 카드
     actions: [{ label: '더 알아보기', to: '/about' }],
     Content: HomeAboutContent,
   },
@@ -38,7 +38,6 @@ const SECTIONS = [
     // 홈 카테고리 메뉴의 'Skill Tree'(#skills)가 여기로 이동합니다
     id: 'skills',
     title: 'Main Skills',
-    description: '자주 사용하는 디자인 · 개발 도구',
     tone: 'cream', // 회색기 있는 화이트 배경
     Content: HomeSkillsContent,
   },
@@ -52,6 +51,7 @@ const PROJECTS_SECTION = {
   id: 'projects',
   title: 'Projects',
   description: 'What kind of design are you looking for?',
+  descriptionSx: { fontSize: { xs: 18, sm: 21 }, fontWeight: 600 }, // 조금 크고 두껍게
   tone: 'navy',
   to: '/projects', // 카드 전체를 누르면 Projects 페이지로 이동 (마우스 올림 효과)
 }
@@ -60,6 +60,7 @@ const PROJECTS_SECTION = {
 const CATEGORY_BG = 'var(--color-bg-primary)'
 const PROJECTS_BG = getSectionTone(PROJECTS_SECTION.tone).section
 const CONTACT_BG = 'var(--contact-bg)'
+const EMAIL_BG = 'var(--email-bg)'
 
 function HomePage() {
   // Context 데이터로 만드는 섹션별 props (About Me 탭에서 수정하면 즉시 반영)
@@ -90,13 +91,11 @@ function HomePage() {
       <SectionBlock {...PROJECTS_SECTION} />
 
       {/* Contact: 위쪽은 Projects 와 같은 회색 화이트에서 시작해, 스크롤할수록 옐로로 자연스럽게 섞입니다 */}
-      <ScrollBlend from={PROJECTS_BG} to={CONTACT_BG}>
+      <ScrollBlend from={PROJECTS_BG} to={CONTACT_BG} fadeOutTo={EMAIL_BG}>
         {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
         <ContactSection isTransparent />
       </ScrollBlend>
-
-      {/* Contact 아래: 큼직한 이메일 배너 (회색기 화이트 + 핑크 이메일) */}
-      <WaveDivider from={CONTACT_BG} to="var(--email-bg)" variant={SECTIONS.length + 1} />
+      {/* Contact 아래: 큼직한 이메일 배너. Contact 아랫부분이 이 배경색으로 서서히 바뀌어 경계 없이 이어집니다 */}
       <EmailBanner />
     </>
   )

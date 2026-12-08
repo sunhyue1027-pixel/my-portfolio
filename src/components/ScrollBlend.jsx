@@ -10,8 +10,9 @@ import Box from '@mui/material/Box'
  *
  * @param {string} from - 시작 배경색 (CSS 색 또는 var())
  * @param {string} to - 끝 배경색
+ * @param {string} [fadeOutTo] - 있으면 맨 아랫부분이 이 색(다음 섹션 배경)으로 부드럽게 바뀌어 경계 없이 이어집니다
  */
-function ScrollBlend({ from, to, children }) {
+function ScrollBlend({ from, to, fadeOutTo, children }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -50,7 +51,13 @@ function ScrollBlend({ from, to, children }) {
         '@supports (background-color: color-mix(in srgb, red 50%, blue))': {
           backgroundColor: `color-mix(in srgb, ${to} var(--blend), ${from})`,
           // 맨 위는 항상 시작색(from)에서 출발해 아래로 부드럽게 이어져서, 윗 섹션과 경계선이 생기지 않습니다
-          backgroundImage: `linear-gradient(to bottom, ${from}, transparent 220px)`,
+          // 맨 아래(fadeOutTo)도 같은 방식으로 다음 섹션 색으로 이어집니다
+          backgroundImage: [
+            `linear-gradient(to bottom, ${from}, transparent 220px)`,
+            fadeOutTo && `linear-gradient(to top, ${fadeOutTo}, transparent 220px)`,
+          ]
+            .filter(Boolean)
+            .join(', '),
           backgroundRepeat: 'no-repeat',
         },
       }}

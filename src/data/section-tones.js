@@ -39,6 +39,15 @@ export const SECTION_TONES = {
     text: '#FFF9F2',
     sub: 'rgba(255, 249, 242, 0.85)',
   },
+  // 회색기 화이트 배경 + 베이비 핑크 라운드 카드 (홈 About Me)
+  // 카드가 핑크라서 제목은 흰 글씨 + 브라운 그림자(스티커 느낌)로 보이게 합니다
+  pinkCard: {
+    section: 'var(--color-bg-primary)',
+    card: 'var(--pastel-pink)',
+    title: '#FFFFFF',
+    text: '#3B2414',
+    sub: '#5E3F30',
+  },
   // 크림 배경 + 크림 카드
   cream: {
     section: 'var(--color-bg-primary)',

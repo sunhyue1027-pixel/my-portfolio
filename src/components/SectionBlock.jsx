@@ -17,14 +17,15 @@ import { getSectionTone } from '../data/section-tones'
  * @param {string} id - 섹션 앵커 id (예: "hero")
  * @param {string} title - 섹션 제목
  * @param {string} [description] - 섹션 설명 문구 (선택)
- * @param {'sky'|'pink'|'yellow'|'brown'|'navy'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
+ * @param {'sky'|'pink'|'yellow'|'brown'|'navy'|'pinkCard'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
  * @param {{ label: string, to: string, variant?: 'contained'|'outlined' }[]} [actions] - 하단 버튼들 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
  * @param {boolean} [isTransparent] - 섹션 배경을 투명하게 (ScrollBlend 안에서 사용)
+ * @param {object} [descriptionSx] - 설명 문구 스타일 덮어쓰기 (예: 글씨 크게·굵게)
  * @param {string} [to] - 있으면 카드 전체가 링크가 됩니다 (마우스 올림 효과 + 클릭 시 이동)
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, children }) {
+function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, to, descriptionSx, children }) {
   const headingId = `${id}-title`
   const colors = getSectionTone(tone)
   const isLink = Boolean(to)
@@ -60,7 +61,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
             textAlign: 'center',
             textDecoration: 'none',
             bgcolor: colors.card,
-            border: large || tone === 'brown' || tone === 'navy' ? 'none' : '1px solid var(--color-border)',
+            border: large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
             borderRadius: large ? { xs: 6, md: 10 } : 6,
             cursor: isLink ? 'pointer' : 'default',
             transition: 'box-shadow 0.3s ease, transform 0.3s ease, filter 0.3s ease',
@@ -80,7 +81,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
               variant={large ? 'h2' : 'h4'}
               component="h2"
               sx={{
-                color: large ? colors.text : 'var(--heading-pink)',
+                color: large ? colors.text : (colors.title ?? 'var(--heading-pink)'),
                 textShadow: large ? 'none' : 'var(--heading-shadow)',
                 fontWeight: 800,
                 fontSize: large ? { xs: '2.4rem', sm: '3.4rem', md: '4rem' } : { xs: '1.6rem', sm: '2rem' },
@@ -99,6 +100,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
                 maxWidth: 560,
                 mx: 'auto',
                 wordBreak: 'keep-all', // 한글 단어 중간에서 줄바꿈되지 않게
+                ...descriptionSx,
               }}
             >
               {description}

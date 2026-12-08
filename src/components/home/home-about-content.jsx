@@ -9,6 +9,10 @@ import { usePortfolio } from '../../hooks/use-portfolio'
 
 const INFO_KEYS = ['major', 'education', 'experience']
 
+/** 베이비 핑크 카드 위 글씨 (다크모드에서도 고정: 핑크 위에서 잘 읽히는 브라운) */
+const INK = '#3B2414'
+const INK_SUB = '#5E3F30'
+
 const clampSx = (lines) => ({
   display: '-webkit-box',
   WebkitLineClamp: lines,
@@ -39,17 +43,17 @@ function HomeAboutContent() {
         {/* 사이드: 프로필 카드 */}
         <Stack
           spacing={1.5}
-          sx={{ alignItems: 'center', textAlign: 'center', p: 3, borderRadius: 5, bgcolor: 'var(--pastel-sky-light)' }}
+          sx={{ alignItems: 'center', textAlign: 'center', p: 3, borderRadius: 5, bgcolor: '#FFFFFF' }} // 사진 뒤 작은 라운드: 흰색
         >
           {/* 업로드한 사진이 없으면 기본 캐릭터 */}
           <Avatar
             src={basicInfo.photo || profileCharacter}
             alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
-            sx={{ width: 112, height: 112, bgcolor: 'var(--pastel-sky)', color: '#3B2414', fontSize: 38, fontWeight: 800, border: '3px solid var(--projects-surface)' }}
+            sx={{ width: 112, height: 112, bgcolor: 'var(--pastel-sky)', color: '#3B2414', fontSize: 38, fontWeight: 800, border: '3px solid #FFFFFF' }}
           >
             {basicInfo.name.slice(0, 1)}
           </Avatar>
-          <Typography sx={{ fontWeight: 800, fontSize: 20, color: 'var(--color-text-primary)' }}>{basicInfo.name}</Typography>
+          <Typography sx={{ fontWeight: 800, fontSize: 20, color: INK }}>{basicInfo.name}</Typography>
           <Stack direction="row" useFlexGap spacing={0.75} sx={{ flexWrap: 'wrap', justifyContent: 'center' }}>
             {INFO_KEYS.filter((key) => basicInfo[key]).map((key) => (
               <Chip key={key} size="small" label={basicInfo[key]} sx={{ fontWeight: 700, bgcolor: 'var(--pastel-yellow)', color: '#3B2414' }} />
@@ -62,18 +66,18 @@ function HomeAboutContent() {
           {content.length > 0 ? (
             content.map((item, i) => (
               <Box key={item.id}>
-                <Typography component="h3" sx={{ fontWeight: 800, fontSize: i === 0 ? 19 : 17, color: 'var(--color-text-primary)', mb: 0.75 }}>
+                <Typography component="h3" sx={{ fontWeight: 800, fontSize: i === 0 ? 19 : 17, color: INK, mb: 0.75 }}>
                   {item.title}
                 </Typography>
                 <Typography
-                  sx={{ color: 'var(--color-text-secondary)', fontSize: i === 0 ? 16 : 15, lineHeight: 1.8, wordBreak: 'keep-all', ...clampSx(i === 0 ? 3 : 2) }}
+                  sx={{ color: INK_SUB, fontSize: i === 0 ? 16 : 15, lineHeight: 1.8, wordBreak: 'keep-all', ...clampSx(i === 0 ? 3 : 2) }}
                 >
                   {item.summary}
                 </Typography>
               </Box>
             ))
           ) : (
-            <Typography sx={{ color: 'var(--color-text-secondary)' }}>About Me 탭에서 홈에 보여줄 이야기를 골라 주세요.</Typography>
+            <Typography sx={{ color: INK_SUB }}>About Me 탭에서 홈에 보여줄 이야기를 골라 주세요.</Typography>
           )}
         </Stack>
       </Box>

@@ -33,8 +33,8 @@ function Navbar({ isVisible = true }) {
         bgcolor: NAV_BG,
         color: NAV_TEXT,
         transform: isVisible ? 'translateY(0)' : 'translateY(-100%)',
-        boxShadow: isVisible ? '0 6px 20px rgba(59, 36, 20, 0.18)' : 'none',
-        transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease',
+        boxShadow: 'none', // 메뉴 아래 그림자 없음
+        transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
         // 키보드(Tab)로 메뉴에 오면 숨겨져 있어도 바로 보이게
         '&:focus-within': { transform: 'translateY(0)' },
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },

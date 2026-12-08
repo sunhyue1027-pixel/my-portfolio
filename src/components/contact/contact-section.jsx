@@ -63,7 +63,7 @@ function ContactSection({ isTransparent = false }) {
               Contact
             </Box>
             <Box component="p" sx={{ m: 0, mt: 1.5, fontSize: { xs: 15, md: 17 }, lineHeight: 1.6, color: 'var(--contact-text-sub)', wordBreak: 'keep-all' }}>
-              포트폴리오를 봐 주셔서 감사합니다. 채용·협업 제안부터 피드백, 가벼운 인사까지 아래 방명록에 편하게 남겨 주세요.
+              포트폴리오를 봐 주셔서 감사합니다.
             </Box>
           </Box>
 

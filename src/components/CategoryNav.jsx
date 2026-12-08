@@ -1,24 +1,21 @@
 import { Link } from 'react-router'
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import FaceOutlinedIcon from '@mui/icons-material/FaceOutlined'
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
+import { BearIcon, LetterIcon, SproutIcon, StarIcon } from './category-icons'
 import { DISPLAY_FONT } from '../theme/theme'
 
 /**
- * 카테고리 목록 (레고트 'Shop by Category' 원형 메뉴)
+ * 카테고리 목록 (레고트 'Shop by Category' 메뉴)
  * - to: 다른 페이지(라우터 이동) / href: 같은 페이지 안 섹션(앵커 이동)
- * - circle: 원 배경색 / ink: 아이콘 색
+ * - Icon: 직접 그린 귀여운 일러스트 (category-icons.jsx) / tile: 둥근 사각형 배경색
  */
 const CATEGORIES = [
-  { label: 'About Me', description: '자기소개', to: '/about', Icon: FaceOutlinedIcon, circle: 'var(--pastel-sky)', ink: '#3B2414' },
-  { label: 'Skill Tree', description: '기술 스택', href: '#skills', Icon: AccountTreeOutlinedIcon, circle: 'var(--pastel-yellow)', ink: '#3B2414' },
-  { label: 'Projects', description: '프로젝트', to: '/projects', Icon: AutoAwesomeIcon, circle: 'var(--pastel-pink)', ink: '#3B2414' },
-  { label: 'Guestbook', description: '방명록', href: '#contact', Icon: ForumOutlinedIcon, circle: 'var(--brown)', ink: '#FBF5EF' },
+  { label: 'About Me', description: '자기소개', to: '/about', Icon: BearIcon, tile: 'var(--pastel-sky)' },
+  { label: 'Skill Tree', description: '기술 스택', href: '#skills', Icon: SproutIcon, tile: 'var(--pastel-yellow)' },
+  { label: 'Projects', description: '프로젝트', to: '/projects', Icon: StarIcon, tile: 'var(--pastel-pink)' },
+  { label: 'Guestbook', description: '방명록', href: '#contact', Icon: LetterIcon, tile: 'var(--brown)' },
 ]
 
 const itemSx = {
@@ -34,8 +31,8 @@ const itemSx = {
 }
 
 /**
- * 홈 화면 카테고리 원형 메뉴 (레고트 'Shop by Category' 스타일)
- * 원을 누르면 해당 페이지나 섹션으로 바로 이동합니다.
+ * 홈 화면 카테고리 메뉴: 둥근 사각형 타일 (레고트 'Shop by Category' 스타일)
+ * 타일을 누르면 해당 페이지나 섹션으로 바로 이동합니다.
  */
 function CategoryNav() {
   return (
@@ -54,21 +51,21 @@ function CategoryNav() {
           component="ul"
           sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: { xs: 1, sm: 3 }, m: 0, p: 0, listStyle: 'none' }}
         >
-          {CATEGORIES.map(({ label, description, to, href, Icon, circle, ink }) => (
+          {CATEGORIES.map(({ label, description, to, href, Icon, tile }) => (
             <li key={label}>
               <Box component={to ? Link : 'a'} {...(to ? { to } : { href })} sx={itemSx}>
+                {/* 모서리가 둥근 사각형 타일 + 귀여운 일러스트 */}
                 <Box
                   className="category-circle"
                   sx={{
-                    width: { xs: 64, sm: 96, md: 112 },
-                    height: { xs: 64, sm: 96, md: 112 },
-                    borderRadius: '50%',
-                    bgcolor: circle,
-                    color: ink,
+                    width: { xs: 68, sm: 100, md: 116 },
+                    height: { xs: 68, sm: 100, md: 116 },
+                    borderRadius: { xs: '20px', sm: '28px', md: '32px' },
+                    bgcolor: tile,
                     display: 'grid',
                     placeItems: 'center',
                     transition: 'transform 0.3s ease',
-                    '& svg': { fontSize: { xs: 28, sm: 38, md: 44 } },
+                    '& svg': { width: '68%', height: '68%' },
                     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
                   }}
                 >
