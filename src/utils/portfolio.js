@@ -5,20 +5,13 @@ export const HOME_SKILL_COUNT = 4
 const SUMMARY_LENGTH = 100
 
 /**
- * 숙련도 높은 순으로 정렬한 새 배열을 돌려줍니다. (원본 상태 배열은 건드리지 않습니다)
- * 숙련도가 같으면 이름순으로 정렬합니다.
- */
-export const sortSkillsByLevel = (skills) =>
-  [...skills].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name))
-
-/**
- * 숙련도 상위 N개 스킬
+ * 앞에서부터 N개 스킬 (등록 순서 기준, 원본 배열은 건드리지 않습니다)
  * @param {object[]} skills
  * @param {number} count - 몇 개를 고를지
  * @param {{ mainOnly?: boolean }} [options] - mainOnly: showInHome 이 true 인 스킬만 (기본값 true)
  */
 export const getTopSkills = (skills, count, { mainOnly = true } = {}) =>
-  sortSkillsByLevel(mainOnly ? skills.filter((skill) => skill.showInHome) : skills).slice(0, count)
+  (mainOnly ? skills.filter((skill) => skill.showInHome) : skills).slice(0, count)
 
 /** 글이 길면 앞부분만 잘라 '...'을 붙입니다. 줄바꿈은 공백으로 바꿉니다. */
 export const summarize = (text, maxLength = SUMMARY_LENGTH) => {
@@ -29,8 +22,8 @@ export const summarize = (text, maxLength = SUMMARY_LENGTH) => {
 /**
  * 홈 탭용 데이터 만들기
  * - content: showInHome 섹션의 제목 + 요약
- * - skills: 메인 스킬 중 숙련도 상위 N개 (About Me 섹션 하단 아이콘)
- * - mainSkills: 메인 스킬 전체, 숙련도순 (Skill 섹션)
+ * - skills: 메인 스킬 중 앞에서부터 N개
+ * - mainSkills: 메인 스킬 전체, 등록 순서 (홈 Main Skills)
  * - basicInfo: 프로필 기본 정보
  */
 export const buildHomeData = ({ basicInfo, sections, skills }, skillCount = HOME_SKILL_COUNT) => {

@@ -7,7 +7,6 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
-import Slider from '@mui/material/Slider'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
@@ -17,7 +16,7 @@ import Typography from '@mui/material/Typography'
 
 import { SKILL_CATEGORIES, SKILL_ICONS } from '../../data/skill-options'
 
-const EMPTY_SKILL = { icon: 'sparkles', name: '', level: 50, category: 'Frontend', showInHome: true }
+const EMPTY_SKILL = { icon: 'sparkles', name: '', category: 'Frontend', showInHome: true }
 
 /**
  * 스킬 추가 / 수정 다이얼로그
@@ -44,7 +43,7 @@ function SkillFormDialog({ open, skill, onClose, onSubmit, onDelete }) {
       setNameError('스킬 이름을 입력해 주세요.')
       return
     }
-    onSubmit({ icon: values.icon, name, level: values.level, category: values.category, showInHome: values.showInHome })
+    onSubmit({ icon: values.icon, name, category: values.category, showInHome: values.showInHome })
     onClose()
   }
 
@@ -100,21 +99,6 @@ function SkillFormDialog({ open, skill, onClose, onSubmit, onDelete }) {
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-          </Box>
-
-          <Box>
-            <Typography id="skill-level-label" sx={{ fontSize: 14, color: 'var(--color-text-secondary)' }}>
-              숙련도: <strong>{values.level}%</strong>
-            </Typography>
-            <Slider
-              value={values.level}
-              onChange={(_, level) => setField('level')(level)}
-              step={5}
-              min={0}
-              max={100}
-              valueLabelDisplay="auto"
-              aria-labelledby="skill-level-label"
-            />
           </Box>
 
           <FormControlLabel

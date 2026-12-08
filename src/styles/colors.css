@@ -1,11 +1,11 @@
 /* ============================================================
    컬러 팔레트 디자인 시스템 — 파스텔 + 브라운 (레고트 스타일)
-   참고: '30 Shades of Pastel' 컬러표의 01 · 10 · 16 번 + 브라운 계열
-   - 메인: 10 Sky Blue #B7D0E1
-   - 보조: 16 Butter Yellow #FBE3A6 · 01 Baby Pink #F5CEC9
+   참고: '30 Shades of Pastel' 01 · 10 · 16 번을 더 화사하게 + 브라운 계열
+   - 메인: 10 Sky Blue #A9D4F2
+   - 보조: 16 Butter Yellow #FFE38F · 01 Baby Pink #FFC4CC
    - 브라운: Coconut Shell #3B2414 (글자, 네비게이션)
             Rose Brown #AE736B (장식) · Taupe #D7B6A5 (테두리, 카테고리)
-   - 배경: 크림 #FBF5EF
+   - 배경: 크림 #FFF9F2
 
    ⚠️ 색을 바꿀 때는 src/theme/theme.js 의 palette 값도 같이 바꿔 주세요.
       (MUI는 색을 계산해야 해서 var() 대신 실제 hex 값이 필요합니다)
@@ -16,31 +16,36 @@
 
 :root {
   /* 팔레트 원색 (배경·장식용) */
-  --pastel-sky: #B7D0E1;
-  --pastel-sky-light: #EAF2F8;
-  --pastel-yellow: #FBE3A6;
-  --pastel-yellow-light: #FFF6DE;
-  --pastel-pink: #F5CEC9;
+  --pastel-sky: #A9D4F2;
+  --pastel-sky-light: #E8F4FD;
+  --pastel-yellow: #FFE38F;
+  --pastel-yellow-light: #FFF6D6;
+  --pastel-pink: #FFC4CC;
   --brown: #3B2414;                /* Coconut Shell: 본문 글자, 네비게이션 배경 */
   --brown-rose: #AE736B;           /* 컬러표 제목의 로즈 브라운: 장식 점·포인트 (글자로는 큰 제목에만) */
   --taupe: #D7B6A5;                /* 22 Taupe: 스킬 카테고리 '도구 & 기타', 장식 */
   --latte: #EFE3D8;                /* 연한 브라운 면 (칩·구분 배경) */
-  --cream: #FBF5EF;
+  --cream: #FFF9F2;
+
+  /* 홈 섹션 배경 (섹션마다 색을 섞어 쓰기: 핑크 · 옐로 · 브라운 · 크림) */
+  --section-pink: #FFDDE2;
+  --section-yellow: #FFEDB5;
+  --section-brown: #3B2414;
 
   /* Primary Colors (스카이 블루) */
-  --color-primary: #3E6A85;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.4:1) */
-  --color-primary-light: #EAF2F8;  /* 연한 하늘 배경 (선택 상태, 태그 배경) */
-  --color-primary-dark: #2E5268;   /* 눌림/hover 상태 글자 */
+  --color-primary: #2F6A8F;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.6:1) */
+  --color-primary-light: #E8F4FD;  /* 연한 하늘 배경 (선택 상태, 태그 배경) */
+  --color-primary-dark: #245372;   /* 눌림/hover 상태 글자 */
   --color-on-primary: #3B2414;     /* 하늘색 버튼 위 글씨 (브라운) */
 
   /* Point Colors (브라운) */
   --color-secondary: #3B2414;      /* 포인트: 배지, 로고 점, 포커스 링 */
-  --color-accent: #9A5A52;         /* 강조 텍스트 (진한 핑크) */
+  --color-accent: #A8485A;         /* 강조 텍스트 (진한 핑크) */
   --color-on-secondary: #FBF5EF;   /* 브라운 위 글씨 */
 
   /* Background Colors */
-  --color-bg-primary: #FBF5EF;     /* 기본 페이지 배경 (크림) */
-  --color-bg-secondary: #FFF6DE;   /* 연한 옐로 섹션 배경 */
+  --color-bg-primary: #FFF9F2;     /* 기본 페이지 배경 (크림) */
+  --color-bg-secondary: #FFF6D6;   /* 연한 옐로 섹션 배경 */
 
   /* Text Colors */
   --color-text-primary: #3B2414;   /* 제목, 본문 (Coconut Shell) */
@@ -48,13 +53,13 @@
   --color-text-muted: #A8968A;     /* 장식용 텍스트만 (대비 낮음) */
 
   /* Interactive Colors */
-  --color-button-primary: #B7D0E1; /* 버튼 채움은 파스텔 하늘 + 브라운 글씨 */
-  --color-button-hover: #A3C2D7;
-  --color-link: #3E6A85;
-  --color-link-hover: #9A5A52;
+  --color-button-primary: #A9D4F2; /* 버튼 채움은 파스텔 하늘 + 브라운 글씨 */
+  --color-button-hover: #8FC5EC;
+  --color-link: #2F6A8F;
+  --color-link-hover: #A8485A;
 
   /* 확장 변수 */
-  --color-bg-warm: #FBE3A6;
+  --color-bg-warm: #FFE38F;
   --color-bg-gray: #F4EDE5;
   --color-text-nav: #3B2414;
   --color-text-disabled: #C9BBAF;
@@ -65,24 +70,24 @@
   --color-shadow: rgba(59, 36, 20, 0.14);  /* 카드 hover 그림자 */
 
   /* Projects 탭 전용: 밝은 배경 + 하늘색 포인트 */
-  --projects-bg: #FBF5EF;
+  --projects-bg: #FFF9F2;
   --projects-surface: #FFFCF8;
-  --projects-point: #3E6A85;       /* 하늘 포인트 글자 (카드 배경 대비 5.7:1) */
-  --projects-point-soft: #EAF2F8;  /* 뱃지·프레임 배경 */
-  --projects-point-mid: #B7D0E1;   /* 장식선, 스크롤바 */
+  --projects-point: #2F6A8F;       /* 하늘 포인트 글자 (카드 배경 대비 5.7:1) */
+  --projects-point-soft: #E8F4FD;  /* 뱃지·프레임 배경 */
+  --projects-point-mid: #A9D4F2;   /* 장식선, 스크롤바 */
 
   /* Contact 섹션 전용 (변수 이름은 역할 기준: navy = 진한 잉크색, sky = 연한 채움색, pink = 포인트) */
-  --contact-bg: #FFF6DE;
+  --contact-bg: #FFF6D6;
   --contact-surface: #FFFCF8;
   --contact-border: #3B2414;
   --contact-navy: #3B2414;
   --contact-navy-hover: #5A3B26;
   --contact-navy-soft: #F2E9DF;
-  --contact-sky: #B7D0E1;
+  --contact-sky: #A9D4F2;
   --contact-on-navy: #FBF5EF;
-  --contact-pink: #F5CEC9;
-  --contact-pink-strong: #E8ABA6;
-  --contact-pink-ink: #9A5A52;
+  --contact-pink: #FFC4CC;
+  --contact-pink-strong: #FF9FAE;
+  --contact-pink-ink: #A8485A;
   --contact-text: #3B2414;
   --contact-text-sub: #7A5E50;
   --contact-text-on-sky: #3B2414;
@@ -94,14 +99,17 @@
     --pastel-sky-light: #1F2C33;
     --pastel-yellow-light: #2E2418;
     --cream: #1E1611;
+    --section-pink: #3A2328;
+    --section-yellow: #3A3020;
+    --section-brown: #140D08;
 
-    --color-primary: #B7D0E1;
+    --color-primary: #A9D4F2;
     --color-primary-light: #1F2C33;
-    --color-primary-dark: #DCE8F1;
+    --color-primary-dark: #DCEEFB;
     --color-on-primary: #2A1A10;
 
-    --color-secondary: #F5CEC9;
-    --color-accent: #F5CEC9;
+    --color-secondary: #FFC4CC;
+    --color-accent: #FFC4CC;
     --color-on-secondary: #2A1A10;
 
     --color-bg-primary: #1E1611;
@@ -111,10 +119,10 @@
     --color-text-secondary: #CDBFB2;
     --color-text-muted: #8F7F72;
 
-    --color-button-primary: #B7D0E1;
-    --color-button-hover: #CFDFEA;
-    --color-link: #B7D0E1;
-    --color-link-hover: #F5CEC9;
+    --color-button-primary: #A9D4F2;
+    --color-button-hover: #C6E3F7;
+    --color-link: #A9D4F2;
+    --color-link-hover: #FFC4CC;
 
     --color-bg-warm: #3A2C1F;
     --color-bg-gray: #251B15;
@@ -128,25 +136,25 @@
     /* Projects 탭 (다크) */
     --projects-bg: #1E1611;
     --projects-surface: #271D16;
-    --projects-point: #B7D0E1;
+    --projects-point: #A9D4F2;
     --projects-point-soft: #1F2C33;
-    --projects-point-mid: #7E9DB2;
+    --projects-point-mid: #6FA9CF;
 
     /* Contact 섹션 (다크) */
     --contact-bg: #241A14;
     --contact-surface: #2C211A;
     --contact-border: #DCC3B4;
-    --contact-navy: #B7D0E1;
-    --contact-navy-hover: #CFDFEA;
+    --contact-navy: #A9D4F2;
+    --contact-navy-hover: #C6E3F7;
     --contact-navy-soft: #2F3A40;
     --contact-sky: #2E3B42;
     --contact-on-navy: #2A1A10;
     --contact-pink: #3E2630;
     --contact-pink-strong: #A3566E;
-    --contact-pink-ink: #F5CEC9;
+    --contact-pink-ink: #FFC4CC;
     --contact-text: #F6EEE6;
     --contact-text-sub: #CDBFB2;
-    --contact-text-on-sky: #DCE8F1;
+    --contact-text-on-sky: #DCEEFB;
   }
 }
 
@@ -155,14 +163,17 @@
   --pastel-sky-light: #1F2C33;
   --pastel-yellow-light: #2E2418;
   --cream: #1E1611;
+  --section-pink: #3A2328;
+  --section-yellow: #3A3020;
+  --section-brown: #140D08;
 
-  --color-primary: #B7D0E1;
+  --color-primary: #A9D4F2;
   --color-primary-light: #1F2C33;
-  --color-primary-dark: #DCE8F1;
+  --color-primary-dark: #DCEEFB;
   --color-on-primary: #2A1A10;
 
-  --color-secondary: #F5CEC9;
-  --color-accent: #F5CEC9;
+  --color-secondary: #FFC4CC;
+  --color-accent: #FFC4CC;
   --color-on-secondary: #2A1A10;
 
   --color-bg-primary: #1E1611;
@@ -172,10 +183,10 @@
   --color-text-secondary: #CDBFB2;
   --color-text-muted: #8F7F72;
 
-  --color-button-primary: #B7D0E1;
-  --color-button-hover: #CFDFEA;
-  --color-link: #B7D0E1;
-  --color-link-hover: #F5CEC9;
+  --color-button-primary: #A9D4F2;
+  --color-button-hover: #C6E3F7;
+  --color-link: #A9D4F2;
+  --color-link-hover: #FFC4CC;
 
   --color-bg-warm: #3A2C1F;
   --color-bg-gray: #251B15;
@@ -189,23 +200,23 @@
   /* Projects 탭 (다크) */
   --projects-bg: #1E1611;
   --projects-surface: #271D16;
-  --projects-point: #B7D0E1;
+  --projects-point: #A9D4F2;
   --projects-point-soft: #1F2C33;
-  --projects-point-mid: #7E9DB2;
+  --projects-point-mid: #6FA9CF;
 
   /* Contact 섹션 (다크) */
   --contact-bg: #241A14;
   --contact-surface: #2C211A;
   --contact-border: #DCC3B4;
-  --contact-navy: #B7D0E1;
-  --contact-navy-hover: #CFDFEA;
+  --contact-navy: #A9D4F2;
+  --contact-navy-hover: #C6E3F7;
   --contact-navy-soft: #2F3A40;
   --contact-sky: #2E3B42;
   --contact-on-navy: #2A1A10;
   --contact-pink: #3E2630;
   --contact-pink-strong: #A3566E;
-  --contact-pink-ink: #F5CEC9;
+  --contact-pink-ink: #FFC4CC;
   --contact-text: #F6EEE6;
   --contact-text-sub: #CDBFB2;
-  --contact-text-on-sky: #DCE8F1;
+  --contact-text-on-sky: #DCEEFB;
 }

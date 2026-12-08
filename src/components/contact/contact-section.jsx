@@ -23,18 +23,7 @@ function ContactSection() {
 
   return (
     <Box component="section" id="contact" aria-labelledby="contact-title" sx={{ scrollMarginTop: 68 }}>
-      {/* 윗 섹션과 부드럽게 이어지는 물결 경계 */}
-      <Box sx={{ bgcolor: 'var(--color-bg-primary)', lineHeight: 0 }} aria-hidden="true">
-        <Box
-          component="svg"
-          viewBox="0 0 1440 60"
-          preserveAspectRatio="none"
-          sx={{ display: 'block', width: '100%', height: { xs: 28, md: 48 } }}
-        >
-          <path d="M0 40 C 240 0, 480 0, 720 30 S 1200 60, 1440 20 L1440 60 L0 60 Z" fill="var(--contact-bg)" />
-        </Box>
-      </Box>
-
+      {/* 윗 섹션과의 물결 경계는 HomePage 의 WaveDivider 가 그립니다 */}
       <Box sx={{ bgcolor: 'var(--contact-bg)', pt: { xs: 3, md: 5 }, pb: { xs: 8, md: 12 } }}>
         <Container maxWidth="md" sx={{ px: { xs: 2, md: 3 } }}>
           {/* 헤더 */}

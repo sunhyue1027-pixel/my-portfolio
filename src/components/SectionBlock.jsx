@@ -6,30 +6,7 @@ import CardContent from '@mui/material/CardContent'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
-/**
- * 섹션 배경 톤 (레고트 스타일: 크림·옐로를 번갈아 쓰고, Hero는 하늘색 배너)
- * - section: 섹션 바깥 배경 / card: 카드 배경 / text·sub: 카드 안 글자색
- */
-const TONES = {
-  accent: {
-    section: 'var(--color-bg-primary)',
-    card: 'var(--pastel-sky)',
-    text: '#3B2414',
-    sub: '#3B2414',
-  },
-  white: {
-    section: 'var(--color-bg-primary)',
-    card: 'var(--projects-surface)',
-    text: 'var(--color-text-primary)',
-    sub: 'var(--color-text-secondary)',
-  },
-  cream: {
-    section: 'var(--color-bg-secondary)',
-    card: 'var(--projects-surface)',
-    text: 'var(--color-text-primary)',
-    sub: 'var(--color-text-secondary)',
-  },
-}
+import { getSectionTone } from '../data/section-tones'
 
 /** Hero 배너 장식 점 (옐로 · 핑크 · 로즈 브라운 · 브라운) */
 const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown-rose)', 'var(--brown)']
@@ -42,14 +19,14 @@ const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown-ro
  * @param {string} id - 섹션 앵커 id (예: "hero")
  * @param {string} title - 섹션 제목
  * @param {string} [description] - 섹션 설명 문구 (선택)
- * @param {'accent'|'white'|'cream'} [tone] - 배경 톤
+ * @param {'sky'|'pink'|'yellow'|'brown'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
  * @param {{ label: string, to: string, variant?: 'contained'|'outlined' }[]} [actions] - 하단 버튼들 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, title, description, tone = 'white', actions = [], large = false, children }) {
+function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, children }) {
   const headingId = `${id}-title`
-  const colors = TONES[tone] ?? TONES.white
+  const colors = getSectionTone(tone)
 
   return (
     <Box
@@ -67,7 +44,7 @@ function SectionBlock({ id, title, description, tone = 'white', actions = [], la
           sx={{
             textAlign: 'center',
             bgcolor: colors.card,
-            border: large ? 'none' : '1px solid var(--color-border)',
+            border: large || tone === 'brown' ? 'none' : '1px solid var(--color-border)',
             borderRadius: large ? { xs: 6, md: 10 } : 6,
             transition: 'box-shadow 0.2s ease, transform 0.2s ease',
             '@media (hover: hover)': {
