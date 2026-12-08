@@ -3,41 +3,17 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
+import PageHeader from './PageHeader'
 
 /**
  * 아직 개발 전인 페이지의 공통 틀 (레고트 스타일)
- * - 위쪽: 연한 하늘 배경 + 브라운 알약 라벨 + 큰 영문 제목
+ * - 위쪽: PageHeader (연한 하늘 배경 + 브라운 알약 라벨 + 큰 영문 제목)
  * - 아래쪽: 연한 옐로 배경 위에 안내 문구 카드
  */
 function PagePlaceholder({ eyebrow, title, description, children }) {
   return (
     <>
-      <Box component="header" sx={{ bgcolor: 'var(--pastel-sky-light)', py: { xs: 7, md: 10 }, textAlign: 'center' }}>
-        <Container maxWidth="md">
-          <Box
-            sx={{
-              display: 'inline-block',
-              px: 1.75,
-              py: 0.5,
-              mb: 2,
-              borderRadius: 999,
-              bgcolor: 'var(--brown)',
-              color: '#FBF5EF',
-              fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: '0.12em',
-            }}
-          >
-            {eyebrow}
-          </Box>
-          <Typography
-            variant="h1"
-            sx={{ color: 'var(--color-text-primary)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}
-          >
-            {title}
-          </Typography>
-        </Container>
-      </Box>
+      <PageHeader eyebrow={eyebrow} title={title} />
 
       <Box sx={{ bgcolor: 'var(--color-bg-secondary)', py: { xs: 6, md: 10 } }}>
         <Container maxWidth="md">

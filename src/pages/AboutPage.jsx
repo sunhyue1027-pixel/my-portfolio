@@ -1,12 +1,39 @@
-import PagePlaceholder from '../components/PagePlaceholder'
+import Box from '@mui/material/Box'
+import Container from '@mui/material/Container'
+import Stack from '@mui/material/Stack'
+import PageHeader from '../components/PageHeader'
+import ProfileCard from '../components/about/profile-card'
+import AboutTabs from '../components/about/about-tabs'
+import SkillsSection from '../components/skills/skills-section'
 
+/**
+ * About Me 페이지
+ * - 상단: 기본 정보 카드 (프로필 사진 업로드 + 정보 수정)
+ * - 중간: 콘텐츠 섹션 탭 (나의 개발 스토리 / 개발 철학 / 개인적인 이야기)
+ * - 하단: 스킬 그리드 (#skills)
+ *
+ * 데이터는 모두 PortfolioContext 에 있어서, 여기서 수정하면 홈 탭에 바로 반영됩니다.
+ */
 function AboutPage() {
   return (
-    <PagePlaceholder
-      eyebrow="ABOUT ME"
-      title="About Me"
-      description="About Me 페이지가 개발될 공간입니다. 상세한 자기소개가 들어갈 예정입니다."
-    />
+    <>
+      <PageHeader eyebrow="ABOUT ME" title="About Me" />
+
+      <Box sx={{ bgcolor: 'var(--color-bg-secondary)', py: { xs: 5, md: 8 } }}>
+        <Container maxWidth="md">
+          <Stack spacing={{ xs: 3, md: 4 }}>
+            <ProfileCard />
+            <AboutTabs />
+          </Stack>
+        </Container>
+      </Box>
+
+      <Box sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 6, md: 9 } }}>
+        <Container maxWidth="lg">
+          <SkillsSection />
+        </Container>
+      </Box>
+    </>
   )
 }
 

@@ -9,6 +9,7 @@ import './styles/global.css'
 
 import theme from './theme/theme'
 import App from './App.jsx'
+import PortfolioProvider from './context/PortfolioProvider'
 
 // vite.config.js 의 base('/my-portfolio/')를 라우터에도 알려줍니다
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -20,7 +21,10 @@ createRoot(document.getElementById('root')).render(
       <StyledEngineProvider injectFirst>
         <ThemeProvider theme={theme}>
           <CssBaseline enableColorScheme />
-          <App />
+          {/* About Me 탭 ↔ 홈 탭이 같은 데이터를 쓰도록 앱 전체를 감쌉니다 */}
+          <PortfolioProvider>
+            <App />
+          </PortfolioProvider>
         </ThemeProvider>
       </StyledEngineProvider>
     </BrowserRouter>

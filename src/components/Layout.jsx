@@ -10,12 +10,14 @@ import Footer from './Footer'
  * 푸터가 항상 화면 아래에 붙도록 세로 flex 레이아웃을 사용합니다.
  */
 function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
-  // 페이지를 이동하면 맨 위로 스크롤
+  // 페이지를 이동하면 맨 위로 스크롤. 주소에 #id 가 있으면(예: /about#skills) 그 섹션으로 스크롤
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>

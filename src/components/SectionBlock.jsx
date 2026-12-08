@@ -43,12 +43,13 @@ const HERO_DOTS = ['var(--pastel-yellow)', 'var(--pastel-pink)', 'var(--brown)']
  * @param {number} index - 섹션 번호
  * @param {string} label - 영문 라벨 (예: "HERO")
  * @param {string} title - 섹션 제목
- * @param {string} description - 섹션 설명 문구
+ * @param {string} [description] - 섹션 설명 문구 (선택)
  * @param {'accent'|'white'|'cream'} [tone] - 배경 톤
  * @param {{ label: string, to: string }} [action] - 하단 버튼 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
+ * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, index, label, title, description, tone = 'white', action, large = false }) {
+function SectionBlock({ id, index, label, title, description, tone = 'white', action, large = false, children }) {
   const headingId = `${id}-title`
   const colors = TONES[tone] ?? TONES.white
 
@@ -120,7 +121,7 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
               {title}
             </Typography>
 
-            <Typography
+            {description && <Typography
               sx={{
                 color: colors.sub,
                 opacity: large ? 0.85 : 1,
@@ -132,7 +133,9 @@ function SectionBlock({ id, index, label, title, description, tone = 'white', ac
               }}
             >
               {description}
-            </Typography>
+            </Typography>}
+
+            {children}
 
             {action && (
               <Button component={Link} to={action.to} variant="contained" sx={{ mt: 4 }}>
