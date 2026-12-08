@@ -1,0 +1,60 @@
+import { useEffect, useRef } from 'react'
+import Box from '@mui/material/Box'
+
+/**
+ * 스크롤하면 배경색이 from → to 로 서서히 섞이는 영역 (레고트처럼 섹션 색이 자연스럽게 합쳐지는 느낌)
+ * - 안쪽에서 data-blend-to 속성이 붙은 요소(예: Contact)가 화면 아래에서 올라올수록 to 색에 가까워집니다.
+ *   (화면 맨 아래에 닿을 때 0% → 화면 위 30% 지점에 닿으면 100%)
+ * - 색 계산은 CSS color-mix 로 하므로 다크모드 색 변수도 그대로 따라갑니다.
+ * - 스크롤마다 React 를 다시 그리지 않고, CSS 변수(--blend)만 직접 바꿔서 가볍게 동작합니다.
+ *
+ * @param {string} from - 시작 배경색 (CSS 색 또는 var())
+ * @param {string} to - 끝 배경색
+ */
+function ScrollBlend({ from, to, children }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const wrapper = ref.current
+    const target = wrapper?.querySelector('[data-blend-to]')
+    if (!wrapper || !target) return undefined
+
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const viewport = window.innerHeight
+      const { top } = target.getBoundingClientRect()
+      const progress = Math.min(Math.max((viewport - top) / (viewport * 0.7), 0), 1)
+      wrapper.style.setProperty('--blend', `${Math.round(progress * 100)}%`)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <Box
+      ref={ref}
+      sx={{
+        '--blend': '0%',
+        backgroundColor: from, // color-mix 를 지원하지 않는 옛 브라우저는 시작색 그대로
+        '@supports (background-color: color-mix(in srgb, red 50%, blue))': {
+          backgroundColor: `color-mix(in srgb, ${to} var(--blend), ${from})`,
+        },
+      }}
+    >
+      {children}
+    </Box>
+  )
+}
+
+export default ScrollBlend

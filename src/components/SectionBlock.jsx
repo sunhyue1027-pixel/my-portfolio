@@ -16,12 +16,13 @@ import { getSectionTone } from '../data/section-tones'
  * @param {string} id - 섹션 앵커 id (예: "hero")
  * @param {string} title - 섹션 제목
  * @param {string} [description] - 섹션 설명 문구 (선택)
- * @param {'sky'|'pink'|'yellow'|'brown'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
+ * @param {'sky'|'pink'|'yellow'|'brown'|'navy'|'cream'} [tone] - 색 조합 (src/data/section-tones.js)
  * @param {{ label: string, to: string, variant?: 'contained'|'outlined' }[]} [actions] - 하단 버튼들 (선택)
  * @param {boolean} [large] - Hero처럼 크게 보여줄지
+ * @param {boolean} [isTransparent] - 섹션 배경을 투명하게 (ScrollBlend 안에서 사용)
  * @param {import('react').ReactNode} [children] - 설명 문구와 버튼 사이에 넣을 추가 내용 (선택)
  */
-function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, children }) {
+function SectionBlock({ id, title, description, tone = 'cream', actions = [], large = false, isTransparent = false, children }) {
   const headingId = `${id}-title`
   const colors = getSectionTone(tone)
 
@@ -31,7 +32,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
       id={id}
       aria-labelledby={headingId}
       sx={{
-        bgcolor: colors.section,
+        bgcolor: isTransparent ? 'transparent' : colors.section, // ScrollBlend 안에서는 배경을 감싸는 쪽이 칠합니다
         py: large ? { xs: 3, md: 5 } : { xs: 6, md: 10 },
         scrollMarginTop: 72, // 고정 네비게이션에 가려지지 않게
       }}
@@ -41,7 +42,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
           sx={{
             textAlign: 'center',
             bgcolor: colors.card,
-            border: large || tone === 'brown' ? 'none' : '1px solid var(--color-border)',
+            border: large || tone === 'brown' || tone === 'navy' ? 'none' : '1px solid var(--color-border)',
             borderRadius: large ? { xs: 6, md: 10 } : 6,
             transition: 'box-shadow 0.2s ease, transform 0.2s ease',
             '@media (hover: hover)': {

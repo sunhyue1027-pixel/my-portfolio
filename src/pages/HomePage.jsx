@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import CategoryNav from '../components/CategoryNav'
+import ScrollBlend from '../components/ScrollBlend'
 import SectionBlock from '../components/SectionBlock'
 import WaveDivider from '../components/WaveDivider'
 import ContactSection from '../components/contact/contact-section'
@@ -13,7 +14,7 @@ import { useHeroProps } from '../hooks/use-hero-props'
 /**
  * 홈 화면 섹션들 (위에서 아래 순서)
  * - tone: 섹션 색 조합 (src/data/section-tones.js). 섹션마다 색을 섞어 씁니다.
- *   크림+하늘(Hero) → 핑크(About Me) → 옐로(Main Skills) → 브라운(Projects) → 옐로(Contact)
+ *   크림+하늘(Hero) → 핑크(About Me) → 옐로(Main Skills) → 회색 화이트+네이비퍼플(Projects) → 옐로(Contact)
  * - 앞 섹션과 배경색이 다르면 사이에 물결 경계가 자동으로 들어가 자연스럽게 이어집니다.
  * - Content: 카드 안에 들어갈 컴포넌트 (PortfolioContext 데이터를 실시간으로 보여줍니다)
  */
@@ -42,17 +43,23 @@ const SECTIONS = [
     actions: [{ label: '전체 스킬 보기', to: '/about#skills', variant: 'outlined' }],
     Content: HomeSkillsContent,
   },
-  {
-    id: 'projects',
-    title: 'Projects 섹션',
-    description: "여기는 Projects 섹션입니다. 대표작 썸네일 3-4개와 '더 보기' 버튼이 들어갈 예정입니다.",
-    tone: 'brown',
-    actions: [{ label: '더 보기', to: '/projects' }],
-  },
 ]
+
+/**
+ * Projects 섹션: 회색기 화이트 배경 + 네이비퍼플 라운드 카드
+ * 아래 Contact 와 함께 ScrollBlend 로 감싸서, 스크롤하면 배경이 Contact 옐로로 서서히 섞입니다.
+ */
+const PROJECTS_SECTION = {
+  id: 'projects',
+  title: 'Projects 섹션',
+  description: "여기는 Projects 섹션입니다. 대표작 썸네일 3-4개와 '더 보기' 버튼이 들어갈 예정입니다.",
+  tone: 'navy',
+  actions: [{ label: '더 보기', to: '/projects' }],
+}
 
 /** Hero 아래 카테고리 메뉴 배경 (Hero 섹션과 같은 크림) */
 const CATEGORY_BG = 'var(--color-bg-primary)'
+const PROJECTS_BG = getSectionTone(PROJECTS_SECTION.tone).section
 const CONTACT_BG = 'var(--contact-bg)'
 
 function HomePage() {
@@ -79,9 +86,13 @@ function HomePage() {
         )
       })}
 
-      {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
-      <WaveDivider from={lastBg} to={CONTACT_BG} variant={SECTIONS.length} />
-      <ContactSection />
+      {/* Projects → Contact: 경계선 없이 스크롤에 따라 회색 화이트 → 옐로로 색이 합쳐집니다 */}
+      <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />
+      <ScrollBlend from={PROJECTS_BG} to={CONTACT_BG}>
+        <SectionBlock {...PROJECTS_SECTION} isTransparent />
+        {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
+        <ContactSection isTransparent />
+      </ScrollBlend>
 
       {/* Contact 아래: 큼직한 이메일 배너 (회색기 화이트 + 핑크 이메일) */}
       <WaveDivider from={CONTACT_BG} to="var(--email-bg)" variant={SECTIONS.length + 1} />

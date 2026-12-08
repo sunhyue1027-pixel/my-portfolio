@@ -11,7 +11,7 @@ import { TITLE_FONT } from './contact-styles';
 
 /**
  * Contact 아래 큼직한 이메일 배너 (레고트 하단 '@legodt.official' 블록 스타일)
- * - 회색기 있는 화이트 배경 + 핑크색 큰 이메일, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 회색기 있는 화이트 배경 + 베이비 핑크 큰 이메일 + 검정 설명 글씨, 아래에 '메일 보내기' / '주소 복사' 버튼
  * - 색은 colors.css 의 --email-bg / --email-ink (다크모드 자동 대응)
  * - 이메일을 누르면 메일 앱이 열립니다. (mailto)
  */
@@ -38,10 +38,10 @@ function EmailBanner() {
     <Box
       component="section"
       aria-labelledby="email-banner-title"
-      sx={{ bgcolor: 'var(--email-bg)', color: 'var(--color-text-primary)', py: { xs: 8, md: 12 }, textAlign: 'center' }}
+      sx={{ bgcolor: 'var(--email-bg)', color: 'var(--email-text)', py: { xs: 8, md: 12 }, textAlign: 'center' }}
     >
       <Container maxWidth="lg">
-        <Box sx={{ fontSize: { xs: 13, md: 14 }, fontWeight: 700, letterSpacing: '0.2em', color: 'var(--color-text-secondary)', mb: 2 }}>
+        <Box sx={{ fontSize: { xs: 13, md: 14 }, fontWeight: 700, letterSpacing: '0.2em', color: 'var(--email-text)', mb: 2 }}>
           LET&apos;S WORK TOGETHER
         </Box>
 
@@ -74,7 +74,7 @@ function EmailBanner() {
           </Box>
         </Box>
 
-        <Box component="p" sx={{ mt: 2.5, mb: 0, fontSize: { xs: 15, md: 17 }, color: 'var(--color-text-secondary)', wordBreak: 'keep-all' }}>
+        <Box component="p" sx={{ mt: 2.5, mb: 0, fontSize: { xs: 15, md: 17 }, color: 'var(--email-text)', wordBreak: 'keep-all' }}>
           채용 · 협업 제안이나 궁금한 점이 있다면 언제든 편하게 메일 주세요.
         </Box>
 
@@ -92,7 +92,7 @@ function EmailBanner() {
             variant="outlined"
             onClick={handleCopy}
             startIcon={isCopied ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />}
-            sx={{ color: 'var(--color-text-primary)', borderColor: 'var(--color-border-strong)', '&:hover': { borderColor: 'var(--color-text-primary)', bgcolor: 'rgba(59, 36, 20, 0.05)' } }}
+            sx={{ color: 'var(--email-text)', borderColor: 'var(--email-text)', '&:hover': { borderColor: 'var(--email-text)', bgcolor: 'rgba(0, 0, 0, 0.05)' } }}
           >
             <span aria-live="polite">{isCopied ? '복사됐어요!' : '주소 복사'}</span>
           </Button>

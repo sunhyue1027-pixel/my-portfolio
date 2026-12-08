@@ -14,17 +14,26 @@ import WavyLine from './wavy-line';
  * - 위: 연락처(아이콘 + 텍스트)
  * - 아래: 방명록 작성 폼 + 방명록 목록 (Supabase)
  *
+ * Props:
+ * @param {boolean} isTransparent - 배경을 투명하게 (ScrollBlend 안에서 색이 섞이도록) [Optional, 기본값: false]
+ *
  * Example usage:
  * <ContactSection />
  */
-function ContactSection() {
+function ContactSection({ isTransparent = false }) {
   const { entries, isLoading, loadError, isEnabled, addEntry } = useGuestbook();
   const isCountVisible = isEnabled && !isLoading && !loadError;
 
   return (
-    <Box component="section" id="contact" aria-labelledby="contact-title" sx={{ scrollMarginTop: 68 }}>
-      {/* 윗 섹션과의 물결 경계는 HomePage 의 WaveDivider 가 그립니다 */}
-      <Box sx={{ bgcolor: 'var(--contact-bg)', pt: { xs: 3, md: 5 }, pb: { xs: 8, md: 12 } }}>
+    // data-blend-to: ScrollBlend 가 이 섹션이 올라오는 정도로 배경색을 섞습니다
+    <Box component="section" id="contact" data-blend-to aria-labelledby="contact-title" sx={{ scrollMarginTop: 68 }}>
+      <Box
+        sx={{
+          bgcolor: isTransparent ? 'transparent' : 'var(--contact-bg)',
+          pt: isTransparent ? { xs: 4, md: 6 } : { xs: 3, md: 5 },
+          pb: { xs: 8, md: 12 },
+        }}
+      >
         <Container maxWidth="md" sx={{ px: { xs: 2, md: 3 } }}>
           {/* 헤더 */}
           <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 6 } }}>

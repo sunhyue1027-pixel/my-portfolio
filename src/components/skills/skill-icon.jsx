@@ -31,9 +31,39 @@ const circleSx = (size) => ({
  * @param {string} icon - SKILL_ICONS 키 (로고가 없을 때 이모지)
  * @param {string} category - SKILL_CATEGORIES 키
  * @param {number} [size] - 원 크기(px)
+ * @param {boolean} [isPlain] - true 면 배경 원 없이 아이콘 그 자체만 (로고는 브랜드 색, Ps/Ai 는 앱 아이콘 모양)
  */
-function SkillIcon({ name = '', icon, category, size = 48 }) {
+function SkillIcon({ name = '', icon, category, size = 48, isPlain = false }) {
   const tech = getTechIcon(name)
+  const letter = LETTER_ICONS[name.trim().toLowerCase()]
+
+  if (isPlain) {
+    if (tech) {
+      return (
+        <Box component="svg" aria-hidden="true" viewBox="0 0 24 24" sx={{ width: size * 0.8, height: size * 0.8, fill: tech.color, flexShrink: 0 }}>
+          <path d={tech.path} />
+        </Box>
+      )
+    }
+    if (letter) {
+      // Adobe 앱 아이콘은 '둥근 사각형 + 글자' 자체가 로고라서 모양을 유지합니다
+      const box = size * 0.8
+      return (
+        <Box
+          aria-hidden="true"
+          sx={{ width: box, height: box, borderRadius: '22%', display: 'grid', placeItems: 'center', flexShrink: 0, bgcolor: letter.background, color: letter.color, fontWeight: 800, fontSize: box * 0.46, fontFamily: 'Arial, sans-serif', lineHeight: 1 }}
+        >
+          {letter.text}
+        </Box>
+      )
+    }
+    return (
+      <Box aria-hidden="true" sx={{ fontSize: size * 0.7, lineHeight: 1 }}>
+        {getSkillIcon(icon)}
+      </Box>
+    )
+  }
+
   if (tech) {
     return (
       <Box aria-hidden="true" sx={{ ...circleSx(size), bgcolor: tech.background, border: '1px solid var(--color-border)' }}>
@@ -44,7 +74,6 @@ function SkillIcon({ name = '', icon, category, size = 48 }) {
     )
   }
 
-  const letter = LETTER_ICONS[name.trim().toLowerCase()]
   if (letter) {
     return (
       <Box

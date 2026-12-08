@@ -4,12 +4,10 @@ import Typography from '@mui/material/Typography'
 import SkillIcon from '../skills/skill-icon'
 import { usePortfolio } from '../../hooks/use-portfolio'
 
-/** 스킬 타일 배경: 핑크 · 옐로 · 하늘을 번갈아 써서 색이 자연스럽게 섞이도록 */
-const TILE_COLORS = ['var(--pastel-pink)', 'var(--pastel-yellow)', 'var(--pastel-sky)']
-
 /**
  * 홈 Main Skills 섹션 내용: 메인 스킬(⭐) 전체를 아이콘 + 이름으로 보여줍니다.
- * About Me 탭에서 스킬을 추가하거나 메인 스킬 여부를 바꾸면 즉시 반영됩니다.
+ * - 아이콘 뒤 배경(원·타일 색) 없이 로고 그 자체만 보여줍니다.
+ * - About Me 탭에서 스킬을 추가하거나 메인 스킬 여부를 바꾸면 즉시 반영됩니다.
  */
 function HomeSkillsContent() {
   const { mainSkills } = usePortfolio().homeData
@@ -24,7 +22,7 @@ function HomeSkillsContent() {
       aria-label="메인 스킬"
       sx={{ mt: 4, mb: 0, p: 0, listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: { xs: 1.5, sm: 2 } }}
     >
-      {mainSkills.map((skill, i) => (
+      {mainSkills.map((skill) => (
         <Box
           component="li"
           key={skill.id}
@@ -33,15 +31,14 @@ function HomeSkillsContent() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 1,
-            py: 2.5,
-            borderRadius: 5,
-            bgcolor: TILE_COLORS[i % TILE_COLORS.length],
+            gap: 1.25,
+            py: 2,
           }}
         >
-          <SkillIcon name={skill.name} icon={skill.icon} category={skill.category} size={52} />
-          {/* 파스텔 타일 위 글씨는 다크모드에서도 브라운 */}
-          <Typography sx={{ fontWeight: 800, fontSize: { xs: 13, sm: 14 }, color: '#3B2414', textAlign: 'center' }}>{skill.name}</Typography>
+          <Box sx={{ height: 52, display: 'grid', placeItems: 'center' }}>
+            <SkillIcon name={skill.name} icon={skill.icon} category={skill.category} size={56} isPlain />
+          </Box>
+          <Typography sx={{ fontWeight: 800, fontSize: { xs: 13, sm: 14 }, color: 'var(--color-text-primary)', textAlign: 'center' }}>{skill.name}</Typography>
         </Box>
       ))}
     </Box>

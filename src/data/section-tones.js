@@ -32,6 +32,13 @@ export const SECTION_TONES = {
     text: 'var(--color-text-primary)',
     sub: 'var(--color-text-secondary)',
   },
+  // 회색기 화이트 배경 + 네이비퍼플 카드 (Projects)
+  navy: {
+    section: 'var(--section-gray)',
+    card: 'var(--navy-purple)',
+    text: '#FFF9F2',
+    sub: 'rgba(255, 249, 242, 0.85)',
+  },
   // 크림 배경 + 크림 카드
   cream: {
     section: 'var(--color-bg-primary)',
