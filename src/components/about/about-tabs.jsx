@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
-import Chip from '@mui/material/Chip'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
@@ -45,14 +43,6 @@ function SectionPanel({ section, onSave }) {
           <Typography variant="h3" sx={{ fontSize: { xs: '1.5rem', sm: '1.75rem' }, color: 'var(--color-text-primary)' }}>
             {section.title}
           </Typography>
-          {section.showInHome && (
-            <Chip
-              size="small"
-              icon={<HomeOutlinedIcon />}
-              label="홈에도 소개돼요"
-              sx={{ bgcolor: 'var(--color-primary-light)', color: 'var(--color-primary)', fontWeight: 700, '& .MuiChip-icon': { color: 'inherit' } }}
-            />
-          )}
         </Stack>
         {!draft && (
           <Button variant="outlined" size="small" startIcon={<EditOutlinedIcon />} onClick={startEdit}>

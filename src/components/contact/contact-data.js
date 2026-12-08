@@ -11,5 +11,5 @@ export const CONTACT_EMAIL = 'sunhyue1027@gmail.com';
  */
 export const CONTACT_ITEMS = [
   { label: 'ID', value: '0545921', Icon: BadgeOutlinedIcon },
-  { label: 'Location', value: 'Seoul, Korea', Icon: LocationOnOutlinedIcon },
+  { label: 'Location', value: 'Korea', Icon: LocationOnOutlinedIcon },
 ];

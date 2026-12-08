@@ -31,6 +31,8 @@ const SECTIONS = [
     id: 'about',
     title: 'About Me',
     tone: 'pinkCard', // 회색기 화이트 배경 + 베이비 핑크 라운드 카드
+    isTitleOutside: true, // 제목은 카드 밖 위쪽에 따로
+    titleSx: { color: 'var(--heading-pink-strong)', textShadow: 'none', fontWeight: 700, letterSpacing: '-0.02em', fontSize: { xs: '2.2rem', md: '3rem' } }, // Explore by Category 와 같은 색·크기
     actions: [{ label: '더 알아보기', to: '/about' }],
     Content: HomeAboutContent,
   },
