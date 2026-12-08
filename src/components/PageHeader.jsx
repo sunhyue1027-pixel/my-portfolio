@@ -6,14 +6,14 @@ import Typography from '@mui/material/Typography'
  * 페이지 상단 머리글 (레고트 스타일)
  * - 연한 하늘 배경 + 브라운 알약 라벨 + 큰 영문 제목
  *
- * @param {string} eyebrow - 알약 라벨 (예: "ABOUT ME")
+ * @param {string} [eyebrow] - 알약 라벨 (예: "ABOUT ME"). 없으면 표시하지 않음
  * @param {string} title - 페이지 제목
  */
 function PageHeader({ eyebrow, title }) {
   return (
     <Box component="header" sx={{ bgcolor: 'var(--pastel-sky-light)', py: { xs: 7, md: 10 }, textAlign: 'center' }}>
       <Container maxWidth="md">
-        <Box
+        {eyebrow && <Box
           sx={{
             display: 'inline-block',
             px: 1.75,
@@ -28,10 +28,10 @@ function PageHeader({ eyebrow, title }) {
           }}
         >
           {eyebrow}
-        </Box>
+        </Box>}
         <Typography
           variant="h1"
-          sx={{ color: 'var(--heading-pink)', textShadow: 'var(--heading-shadow)', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}
+          sx={{ color: 'var(--heading-pink-strong)', textShadow: 'none', fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' } }}
         >
           {title}
         </Typography>

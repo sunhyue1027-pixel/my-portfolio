@@ -135,7 +135,7 @@ function ProfileCard() {
 
           {/* 기본 정보 */}
           <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--color-primary)', mb: 1 }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--color-text-primary)', mb: 1 }}>
               HELLO, I&apos;M
             </Typography>
             <Typography

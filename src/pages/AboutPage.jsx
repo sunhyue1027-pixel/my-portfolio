@@ -17,9 +17,10 @@ import SkillsSection from '../components/skills/skills-section'
 function AboutPage() {
   return (
     <>
-      <PageHeader eyebrow="ABOUT ME" title="About Me" />
+      <PageHeader title="About Me" />
 
-      <Box sx={{ bgcolor: 'var(--color-bg-secondary)', py: { xs: 5, md: 8 } }}>
+      {/* 프로필·탭 영역: 홈 About Me 카드와 같은 베이비 핑크 배경 */}
+      <Box sx={{ bgcolor: 'var(--baby-pink)', py: { xs: 5, md: 8 } }}>
         <Container maxWidth="md">
           <Stack spacing={{ xs: 3, md: 4 }}>
             <ProfileCard />
