@@ -4,7 +4,6 @@ import Container from '@mui/material/Container';
 import useGuestbook from '../../hooks/use-guestbook';
 import { CONTACT_ITEMS } from './contact-data';
 import ContactInfoList from './contact-info-list';
-import { HOME_TITLE_SX } from '../../theme/theme';
 import { outlinedCardSx } from './contact-styles';
 import GuestbookForm from './guestbook-form';
 import GuestbookList from './guestbook-list';
@@ -40,21 +39,13 @@ function ContactSection({ isTransparent = false }) {
       <Box
         sx={{
           bgcolor: isTransparent ? 'transparent' : 'var(--contact-bg)',
-          pt: isTransparent ? { xs: 12, md: 18 } : { xs: 3, md: 5 }, // 색이 섞일 때 Contact 제목 위로 노란 여백 넉넉히
-          pb: isTransparent ? { xs: 12, md: 18 } : { xs: 8, md: 12 }, // 아래쪽도 노란 여백 넉넉히
+          pt: isTransparent ? { xs: 12, md: 18 } : { xs: 3, md: 5 }, // 색이 섞일 때 위로 노란 여백 넉넉히
+          pb: isTransparent ? { xs: 4, md: 6 } : { xs: 8, md: 12 }, // 홈: 바로 아래 노란 배경에 스킬 줄이 지나가서 조금만
         }}
       >
         <Container maxWidth="md" sx={{ px: { xs: 2, md: 3 } }}>
-          {/* 헤더 */}
-          <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 6 } }}>
-            <Box
-              component="h2"
-              id="contact-title"
-              sx={{ m: 0, lineHeight: 1.2, ...HOME_TITLE_SX }} // Category · About Me · Main Skills 제목과 같은 크기
-            >
-              Contact
-            </Box>
-          </Box>
+          {/* 제목은 화면에서 지우고(사용자 요청) 화면 낭독기용으로만 남겨 둡니다 */}
+          <Box component="h2" id="contact-title" sx={visuallyHidden}>Contact</Box>
 
           {/* 연락처 (ID · Location): 브라운 라운드 카드 + 흰 글씨 */}
           <Box sx={{ bgcolor: 'var(--brown)', borderRadius: 4, p: { xs: 3, md: 4 } }}>

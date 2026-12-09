@@ -10,6 +10,7 @@ import ProfileCard from '../components/about/profile-card'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
 import HomeProjectsSection from '../components/home/home-projects-section'
+import SkillsMarquee from '../components/skills/skills-marquee'
 import SkillsSection from '../components/skills/skills-section'
 import { useHeroProps } from '../hooks/use-hero-props'
 import { IS_EDIT_MODE } from '../utils/edit-mode'
@@ -27,8 +28,8 @@ const EMAIL_BG = 'var(--email-bg)'
 
 /**
  * 홈 = 한 페이지 포트폴리오 (위에서 아래로 스크롤하며 모두 볼 수 있음)
- * Hero → About Me(소개 CD) → Main Skills(모였다 펼쳐지는 카드)
- * → Projects(네이비, 프로젝트 CD) → 이메일 배너 → Contact(옐로, 방명록) → 푸터
+ * Hero → About Me(소개 CD) → Projects(네이비, 프로젝트 CD) → 이메일 배너
+ * → Contact(옐로, 방명록) → Main Skills(같은 노란 배경, 이름이 기차처럼 흐르는 줄) → 푸터
  * - About Me · Projects 는 CD 캐러셀 (참고: a24.raviklaassens.com, src/components/disc)
  * - 예전 About Me · Projects 페이지 내용을 모두 홈으로 옮겼습니다. (/about, /projects 는 홈의 해당 섹션으로 이동)
  * - 상단 메뉴에는 Contact 바로가기만 있습니다.
@@ -50,17 +51,12 @@ function HomePage() {
             <Stack spacing={{ xs: 3, md: 4 }}>
               <ProfileCard />
               <AboutTabs />
+              {/* 스킬 추가 · 수정 (홈에는 이름만 흐르는 줄로 보임) */}
+              <SkillsSection />
             </Stack>
           </Container>
         </Box>
       )}
-
-      {/* Main Skills: 카드가 모여 있다가 마우스를 올리면(휴대폰은 탭) 펼쳐짐 */}
-      <Box sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 8, md: 12 } }}>
-        <Container maxWidth="lg">
-          <SkillsSection />
-        </Container>
-      </Box>
 
       {/* Projects: 네이비 배경 + 프로젝트 CD (About Me 와 같은 방식) */}
       <HomeProjectsSection />
@@ -68,9 +64,11 @@ function HomePage() {
       {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 스크롤하면 이메일이 위로 올라옴) */}
       <EmailBanner />
 
-      {/* Contact: 스크롤할수록 흰색 → 옐로로 섞입니다. 위아래 경계는 직선 */}
+      {/* Contact: 스크롤할수록 흰색 → 옐로로 섞입니다. 위아래 경계는 직선
+          Contact 아래로 노란 배경을 늘려서 Main Skills 이름이 기차처럼 지나감 (흰 외곽선 글씨) */}
       <ScrollBlend from={EMAIL_BG} to={CONTACT_BG} isEdgeFaded={false}>
         <ContactSection isTransparent />
+        <SkillsMarquee />
       </ScrollBlend>
     </>
   )
