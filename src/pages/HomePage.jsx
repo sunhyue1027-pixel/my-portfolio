@@ -1,112 +1,78 @@
-import { Fragment } from 'react'
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
+import Box from '@mui/material/Box'
+import Container from '@mui/material/Container'
+import Stack from '@mui/material/Stack'
+
 import CategoryNav from '../components/CategoryNav'
-import AboutCarousel from '../components/about/about-carousel'
 import ScrollBlend from '../components/ScrollBlend'
 import SectionBlock from '../components/SectionBlock'
-import WaveDivider from '../components/WaveDivider'
+import AboutCarousel from '../components/about/about-carousel'
+import AboutTabs from '../components/about/about-tabs'
+import ProfileCard from '../components/about/profile-card'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
-import HomeSkillsContent from '../components/home/home-skills-content'
-import { getSectionTone } from '../data/section-tones'
+import HomeProjectsSection from '../components/home/home-projects-section'
+import SkillsSection from '../components/skills/skills-section'
 import { useHeroProps } from '../hooks/use-hero-props'
-import { HOME_TITLE_SX } from '../theme/theme'
+import { IS_EDIT_MODE } from '../utils/edit-mode'
 
-/**
- * 홈 화면 섹션들 (위에서 아래 순서)
- * - tone: 섹션 색 조합 (src/data/section-tones.js). 섹션마다 색을 섞어 씁니다.
- *   회색 화이트+하늘 배너(Hero) → About Me 카드 캐러셀(AboutCarousel) → 흰색(Main Skills) → 회색 화이트+네이비퍼플(Projects) → 옐로(Contact)
- * - 앞 섹션과 배경색이 다르면 사이에 물결 경계가 자동으로 들어가 자연스럽게 이어집니다.
- * - Content: 카드 안에 들어갈 컴포넌트 (PortfolioContext 데이터를 실시간으로 보여줍니다)
- */
-const SECTIONS = [
-  {
-    // 제목·설명은 About Me 기본 정보로 채웁니다 (useHeroProps)
-    id: 'hero',
-    tone: 'sky',
-    large: true,
-    actions: [{ label: '프로젝트 보기', to: '/projects' }],
-  },
-  {
-    // 홈 카테고리 메뉴의 'Skill Tree'(#skills)가 여기로 이동합니다
-    id: 'skills',
-    title: 'Main Skills',
-    tone: 'white', // 섹션 배경 흰색
-    isFullWidth: true, // Hero·Projects 와 같은 넓이로, 스킬 아이콘도 옆까지 꽉 채움
-    isPlain: true, // 흰 라운드 카드 없이 아이콘만, 마우스 올려도 크기 변화 없음
-    isStraightEdge: true, // 위아래 경계를 물결 대신 직선으로
-    titleSx: HOME_TITLE_SX, // 그림자 없이 진한 핑크, 크게 (홈 공통 제목)
-    Content: HomeSkillsContent,
-  },
-]
-
-/**
- * Projects 섹션: 회색기 화이트 배경 + 네이비퍼플 라운드 카드
- * 배경은 전체와 같은 회색기 화이트. 아래 Contact 는 ScrollBlend 로 회색 화이트 → 옐로로 서서히 섞입니다.
- */
-const PROJECTS_SECTION = {
-  id: 'projects',
-  title: 'Projects',
-  description: 'What kind of design are you looking for?',
-  isWide: true, // 카드를 더 넓고 크게
-  titleSx: { color: 'var(--point-yellow)', mb: { xs: 2, sm: 3 }, fontSize: { xs: '2.9rem', sm: '3.9rem', md: '4.6rem' } }, // 화사한 노란 큰 제목
-  // 크게, 안은 비우고 흰 테두리만 (외곽선 글씨)
-  descriptionSx: { fontSize: { xs: 24, sm: 34, md: 40 }, fontWeight: 800, lineHeight: 1.25, maxWidth: 960, color: 'transparent', WebkitTextStroke: { xs: '1.5px #FFFFFF', sm: '2px #FFFFFF' } },
-  tone: 'navy',
-  to: '/projects', // 카드 전체를 누르면 Projects 페이지로 이동 (마우스 올림 효과)
+/** Hero: 제목·설명은 About Me 기본 정보로 채웁니다 (useHeroProps) */
+const HERO_SECTION = {
+  id: 'hero',
+  tone: 'sky',
+  large: true,
+  actions: [{ label: '프로젝트 보기', to: '/#projects' }],
 }
 
-/** Hero 아래 카테고리 메뉴 배경 (Hero 섹션과 같은 크림) */
-const CATEGORY_BG = 'var(--color-bg-primary)'
-const PROJECTS_BG = getSectionTone(PROJECTS_SECTION.tone).section
-const CONTACT_BG = 'var(--section-yellow)' // Contact 노란색 (조금 더 진하게)
+const CONTACT_BG = 'var(--section-yellow)' // Contact 노란색
 const EMAIL_BG = 'var(--email-bg)'
 
+/**
+ * 홈 = 한 페이지 포트폴리오 (위에서 아래로 스크롤하며 모두 볼 수 있음)
+ * Hero → 카테고리(CD) → About Me(반원 카드 캐러셀) → Main Skills(모였다 펼쳐지는 카드)
+ * → Projects(네이비, 프로젝트 슬라이더) → 이메일 배너 → Contact(옐로, 방명록) → 푸터
+ * - 예전 About Me · Projects 페이지 내용을 모두 홈으로 옮겼습니다. (/about, /projects 는 홈의 해당 섹션으로 이동)
+ * - 상단 메뉴에는 Contact 바로가기만 있습니다.
+ */
 function HomePage() {
-  // Context 데이터로 만드는 섹션별 props (About Me 탭에서 수정하면 즉시 반영)
-  const dynamicProps = { hero: useHeroProps() }
-  const lastBg = getSectionTone(SECTIONS.at(-1).tone).section
+  const heroProps = useHeroProps()
 
   return (
     <>
-      {SECTIONS.map(({ Content, ...section }, i) => {
-        const bg = getSectionTone(section.tone).section
-        // 바로 위 배경: Hero 다음은 카테고리 메뉴(크림), 그 밖에는 앞 섹션 배경
-        const prevBg = i === 0 ? null : i === 1 ? CATEGORY_BG : getSectionTone(SECTIONS[i - 1].tone).section
-        // 이 섹션이나 바로 앞 섹션이 직선 경계(isStraightEdge)면 물결을 넣지 않습니다
-        const isWaved = prevBg && prevBg !== bg && !section.isStraightEdge && !SECTIONS[i - 1]?.isStraightEdge
+      <SectionBlock {...HERO_SECTION} {...heroProps} />
 
-        return (
-          <Fragment key={section.id}>
-            {isWaved && <WaveDivider from={prevBg} to={bg} variant={i} />}
-            <SectionBlock {...section} {...dynamicProps[section.id]}>
-              {Content && <Content />}
-            </SectionBlock>
-            {/* Hero 바로 아래: 카테고리 원형 메뉴 (레고트 'Shop by Category' 스타일) */}
-            {section.id === 'hero' && (
-              <>
-                <CategoryNav />
-                {/* About Me: 스크롤하면 카드가 가로로 넘어가고, 가운데 온 카드가 살짝 커짐 */}
-                <AboutCarousel variant="home" />
-              </>
-            )}
-          </Fragment>
-        )
-      })}
+      {/* Hero 바로 아래: 카테고리 CD 메뉴 (About Me · Skill Tree · Projects · Guestbook → 홈의 각 섹션) */}
+      <CategoryNav />
 
-      {/* Projects: 회색기 화이트 배경 그대로 (색이 섞이지 않음) */}
-      {lastBg !== PROJECTS_BG && !SECTIONS.at(-1).isStraightEdge && <WaveDivider from={lastBg} to={PROJECTS_BG} variant={SECTIONS.length} />}
-      <SectionBlock {...PROJECTS_SECTION}>
-        {/* 카드를 누르면 이동한다는 표시: 배경 없는 흰 화살표 하나 (카드 전체가 링크라 장식으로만) */}
-        <ArrowForwardRoundedIcon aria-hidden sx={{ mt: { xs: 2, sm: 3 }, fontSize: { xs: 40, sm: 52 }, color: '#FFFFFF' }} />
-      </SectionBlock>
+      {/* About Me: 스크롤하면 카드가 반원 선을 따라 넘어가고, 설명은 카드 아래에 */}
+      <AboutCarousel />
 
-      {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 직선 경계, 스크롤하면 이메일이 위로 올라옴) */}
+      {/* 편집 도구: 기본 정보 · 소개 글 고치기 (내 컴퓨터 개발 서버에서만 보임) */}
+      {IS_EDIT_MODE && (
+        <Box sx={{ bgcolor: 'var(--baby-pink)', py: { xs: 5, md: 8 } }}>
+          <Container maxWidth="md">
+            <Stack spacing={{ xs: 3, md: 4 }}>
+              <ProfileCard />
+              <AboutTabs />
+            </Stack>
+          </Container>
+        </Box>
+      )}
+
+      {/* Main Skills: 카드가 모여 있다가 마우스를 올리면(휴대폰은 탭) 펼쳐짐 */}
+      <Box sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 8, md: 12 } }}>
+        <Container maxWidth="lg">
+          <SkillsSection />
+        </Container>
+      </Box>
+
+      {/* Projects: 네이비 배경 + 프로젝트 카드 슬라이더 */}
+      <HomeProjectsSection />
+
+      {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 스크롤하면 이메일이 위로 올라옴) */}
       <EmailBanner />
 
-      {/* Contact: 스크롤할수록 흰색 → 옐로로 섞입니다. 위아래 경계는 그라데이션 없이 직선 */}
+      {/* Contact: 스크롤할수록 흰색 → 옐로로 섞입니다. 위아래 경계는 직선 */}
       <ScrollBlend from={EMAIL_BG} to={CONTACT_BG} isEdgeFaded={false}>
-        {/* Contact 섹션: 연락처 + SNS + 방명록 (src/components/contact) */}
         <ContactSection isTransparent />
       </ScrollBlend>
     </>

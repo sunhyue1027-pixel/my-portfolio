@@ -9,14 +9,15 @@ import SkillCard from './skill-card'
 import SkillFormDialog from './skill-form-dialog'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { useStackSpread } from '../../hooks/use-stack-spread'
+import { HOME_TITLE_SX } from '../../theme/theme'
 import { IS_EDIT_MODE } from '../../utils/edit-mode'
 
 /**
- * About Me 탭의 스킬 섹션
+ * 홈 Main Skills 섹션 (한 페이지 포트폴리오)
  * - 세로형 카드: 모바일 2열 / 넓은 화면은 칸 수 자동 (데스크톱 한 줄 7개)
  * - 평소에는 카드가 가운데에 모여 있고, 마우스를 올리면 옆으로 펼쳐집니다. (휴대폰은 탭, 키보드는 포커스)
  *   ※ '마우스 올림 시 위치 변화 없음' 원칙의 예외: 사용자 요청 (카테고리 CD 회전과 같음)
- * - '스킬 추가' 버튼, 카드의 연필 버튼으로 추가·수정·삭제 → 홈 탭에 즉시 반영
+ * - 편집 모드(개발 서버)에서만 '스킬 추가' 버튼, 카드의 연필 버튼으로 추가·수정·삭제
  */
 function SkillsSection() {
   const { aboutMeData, addSkill, updateSkill, removeSkill } = usePortfolio()
@@ -41,18 +42,15 @@ function SkillsSection() {
   }
 
   return (
-    <Box component="section" id="skills" aria-labelledby="about-skills-title" sx={{ scrollMarginTop: 88 }}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        sx={{ alignItems: { xs: 'stretch', sm: 'flex-end' }, justifyContent: 'space-between', mb: 3 }}
-      >
+    <Box component="section" id="skills" aria-labelledby="skills-title" sx={{ scrollMarginTop: 72 }}>
+      <Stack spacing={2} sx={{ alignItems: 'center', textAlign: 'center', mb: { xs: 3, md: 4 } }}>
         <Box>
-          <Typography id="about-skills-title" variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, color: 'var(--heading-pink-strong)', textShadow: 'none' }}>
-            Skills
+          {/* 홈 다른 섹션 제목과 같은 크기 · 색 (가운데) */}
+          <Typography id="skills-title" variant="h2" sx={HOME_TITLE_SX}>
+            Main Skills
           </Typography>
           {/* 펼치는 방법 안내: 마우스가 있으면 Hover, 휴대폰이면 Tap */}
-          <Typography sx={{ mt: 0.5, fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+          <Typography sx={{ mt: 1, fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
             <Box component="span" sx={{ '@media (hover: none)': { display: 'none' } }}>Hover to spread</Box>
             <Box component="span" sx={{ '@media (hover: hover)': { display: 'none' } }}>Tap to spread</Box>
           </Typography>

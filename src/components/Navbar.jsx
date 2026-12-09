@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router'
+import { Link } from 'react-router'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
@@ -6,16 +6,13 @@ import Toolbar from '@mui/material/Toolbar'
 
 import { DISPLAY_FONT } from '../theme/theme'
 
-const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'About Me', to: '/about' },
-  { label: 'Projects', to: '/projects' },
-]
+/** 메뉴: 한 페이지 포트폴리오라 Contact 섹션 바로가기만 둡니다 (로고를 누르면 맨 위로) */
+const NAV_ITEMS = [{ label: 'Contact', to: '/#contact' }]
 
 /**
  * 상단 네비게이션 (레고트 쇼핑몰 GNB 스타일)
- * - 로고는 왼쪽, 탭 3개는 오른쪽 (flexbox space-between)
- * - 메뉴는 영문 대문자 + 넓은 자간. 현재 들어와 있는 페이지의 탭만 베이비 핑크 글씨 (누를 때·마우스 올림 때는 색 변화 없음)
+ * - 로고는 왼쪽, Contact 메뉴는 오른쪽 (flexbox space-between)
+ * - 메뉴는 영문 대문자 + 넓은 자간 (누를 때·마우스 올림 때는 색 변화 없음)
  * - 배경은 브라운(Coconut Shell) + 크림 글씨. 다크모드에서도 같은 색을 씁니다.
  */
 const NAV_BG = '#3B2414'
@@ -68,9 +65,8 @@ function Navbar({ isVisible = true }) {
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
                   <Box
-                    component={NavLink}
+                    component={Link}
                     to={item.to}
-                    end={item.to === '/'}
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
@@ -86,14 +82,10 @@ function Navbar({ isVisible = true }) {
                       textDecoration: 'none',
                       whiteSpace: 'nowrap',
                       WebkitTapHighlightColor: 'transparent', // 모바일에서 누를 때 생기는 파란 하이라이트 제거
-                      // 마우스를 올리거나 누를 때는 아무 변화 없이, 들어간 페이지의 탭만 베이비 핑크로 표시
+                      // 마우스를 올리거나 누를 때는 아무 변화 없이
                       // (global.css 의 a:hover 링크 색이 덮어쓰지 않도록 hover·active 색을 같은 값으로 고정)
                       '&:hover, &:active': { color: NAV_TEXT },
                       '&:focus-visible': { outline: '2px solid var(--pastel-pink)', outlineOffset: 2 },
-                      '&.active, &.active:hover, &.active:active': {
-                        color: 'var(--pastel-pink)',
-                        fontWeight: 800,
-                      },
                     }}
                   >
                     {item.label}

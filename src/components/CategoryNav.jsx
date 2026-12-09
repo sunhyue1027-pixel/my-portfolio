@@ -13,9 +13,9 @@ import { DISPLAY_FONT, HOME_TITLE_SX } from '../theme/theme'
  * - Icon: 직접 그린 깔끔한 아이콘 (category-icons.jsx)
  */
 const CATEGORIES = [
-  { label: 'About Me', to: '/about', Icon: PersonIcon },
+  { label: 'About Me', href: '#about', Icon: PersonIcon },
   { label: 'Skill Tree', href: '#skills', Icon: SproutIcon },
-  { label: 'Projects', to: '/projects', Icon: StarIcon },
+  { label: 'Projects', href: '#projects', Icon: StarIcon },
   { label: 'Guestbook', href: '#contact', Icon: LetterIcon },
 ]
 

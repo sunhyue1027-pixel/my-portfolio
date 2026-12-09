@@ -40,7 +40,7 @@ function ProjectDetailPage() {
   return (
     <Box sx={{ bgcolor: 'var(--projects-bg)', py: { xs: 4, md: 7 } }}>
       <Container maxWidth="md">
-        <Button component={Link} to="/projects" startIcon={<ArrowBackIcon />} sx={{ ...pressSx, mb: 2, color: 'var(--projects-point)' }}>
+        <Button component={Link} to="/#projects" startIcon={<ArrowBackIcon />} sx={{ ...pressSx, mb: 2, color: 'var(--projects-point)' }}>
           프로젝트 목록
         </Button>
 
