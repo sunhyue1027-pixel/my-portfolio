@@ -71,14 +71,6 @@ function DiscTitle({ children, top = '17%', color = INK }) {
   )
 }
 
-/** CD 판 아래쪽 작은 글씨 (참고 사이트의 감독 · 배우 이름 자리) */
-function DiscCaption({ children, color = INK }) {
-  return (
-    <Box sx={{ position: 'absolute', bottom: '13%', left: 0, right: 0, textAlign: 'center', fontFamily: DISPLAY_FONT, fontSize: { xs: 9, sm: 11 }, fontWeight: 700, letterSpacing: '0.24em', textTransform: 'uppercase', color, opacity: 0.65 }}>
-      {children}
-    </Box>
-  )
-}
 
 /** 설명 글 (CD 아래 배경) */
 function DescriptionText({ children }) {
@@ -105,17 +97,11 @@ function describe(text) {
  */
 function AboutCarousel() {
   const { basicInfo, sections } = usePortfolio().aboutMeData
-  const infoRows = [
-    { label: 'Name', value: basicInfo.name },
-    ...(basicInfo.major ? [{ label: 'Major', value: basicInfo.major }] : []),
-    ...(basicInfo.experience ? [{ label: 'Career', value: basicInfo.experience }] : []),
-  ]
 
   const items = [
     {
       key: 'profile',
       label: 'Profile',
-      rows: infoRows,
       art: {
         background: PROFILE.background,
         content: (
@@ -138,13 +124,11 @@ function AboutCarousel() {
       return {
         key: section.id,
         label: chapter.label,
-        rows: [{ label: 'Name', value: basicInfo.name }],
         art: {
           background: chapter.background,
           content: (
             <>
               <DiscTitle color={chapter.ink}>{chapter.label}</DiscTitle>
-              <DiscCaption color={chapter.ink}>SEOEUN · Web Designer</DiscCaption>
             </>
           ),
         },
@@ -160,7 +144,7 @@ function AboutCarousel() {
       titleSx={HOME_TITLE_SX}
       items={items}
       colors={{ bg: 'var(--color-bg-primary)', ink: 'var(--color-text-primary)', inkSub: 'var(--color-text-secondary)', line: 'var(--pastel-sky)', rule: 'var(--color-border-strong)', accent: 'var(--heading-pink-strong)' }}
-      panelFrom="lg" // 위 설명과 겹치지 않게 정보표는 넓은 화면부터
+      hasPanel={false} // 왼쪽 위 정보표(Profile · 번호 · 밑줄) 없음
     />
   )
 }

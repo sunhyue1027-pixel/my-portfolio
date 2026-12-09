@@ -36,8 +36,9 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {{ bg: string, ink: string, inkSub: string, line: string, rule: string, accent?: string }} colors - 배경 · 글씨 · 반원 선 · 정보표 줄 · 포인트(진행 점) 색
  * @param {number} [stepVh] - CD 한 장 넘기는 스크롤 길이(vh) [기본값: 65]
  * @param {'md' | 'lg'} [panelFrom] - 왼쪽 위 정보표가 보이기 시작하는 화면 너비 (제목이 길면 'lg') [기본값: 'md']
+ * @param {boolean} [hasPanel] - 왼쪽 위 정보표(제목 · 번호 · 밑줄) 표시 여부 [기본값: true]
  */
-function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFrom = 'md' }) {
+function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFrom = 'md', hasPanel = true }) {
   const count = items.length
   const { sectionRef, setCardRef, activeIndex, goTo } = useStickyCarousel(count)
   const [hoveredIndex, setHoveredIndex] = useState(null)
@@ -72,8 +73,8 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           {title}
         </Box>
 
-        {/* 왼쪽 위 정보표 (참고 사이트의 제목 + 가는 줄 표). 넓은 화면만 */}
-        <Box sx={{ display: { xs: 'none', [panelFrom]: 'block' }, position: 'absolute', zIndex: 20, top: 76, left: 32, width: 280, color: colors.ink }}>
+        {/* 왼쪽 위 정보표 (참고 사이트의 제목 + 가는 줄 표). 넓은 화면만, 가운데 CD 왼쪽 가까이 */}
+        {hasPanel && <Box sx={{ display: { xs: 'none', [panelFrom]: 'block' }, position: 'absolute', zIndex: 20, ...PANEL_POSITION_SX, width: PANEL_WIDTH, color: colors.ink }}>
           <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: 30, lineHeight: 1.1, letterSpacing: '-0.02em', mb: 1.25, textTransform: 'uppercase', wordBreak: 'keep-all' }}>
             {shown.label}
           </Box>
@@ -86,7 +87,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           <Box sx={{ borderTop: `1px solid ${colors.rule}` }} />
           {/* 정보표 아래 설명 (참고 사이트처럼 왼쪽에) */}
           {shown.details && <Box key={`details-${shown.key}`} sx={{ mt: 2, ...fadeInSx }}>{shown.details}</Box>}
-        </Box>
+        </Box>}
 
         {/* 설명 윗부분 (CD 위): 제목 바로 아래 */}
         {hasTopText && (
@@ -166,7 +167,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           sx={{ position: 'absolute', zIndex: 20, left: { xs: 20, sm: 32 }, right: { xs: 20, sm: 32 }, bottom: { xs: 84, sm: 100 }, textAlign: 'center', color: colors.ink, ...fadeInSx }}
         >
           {/* 설명이 왼쪽 정보표로 가는 섹션은 넓은 화면에서 여기서 숨기고 버튼만 */}
-          <Box sx={shown.details ? { display: { xs: 'block', [panelFrom]: 'none' } } : undefined}>
+          <Box sx={shown.details && hasPanel ? { display: { xs: 'block', [panelFrom]: 'none' } } : undefined}>
             {!hasTopText && <Box sx={labelSx}>{shown.label}</Box>}
             {shown.description}
           </Box>
@@ -190,6 +191,21 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
       </Box>
     </Box>
   )
+}
+
+/** 왼쪽 위 정보표 너비 */
+const PANEL_WIDTH = 280
+
+/**
+ * 정보표 위치
+ * - 기본: 왼쪽 위 구석 (제목이 두 줄로 꺾이는 좁은 화면은 CD 옆에 자리가 없음)
+ * - 1440px 이상: 제목(한 줄) 바로 아래, 가운데 CD 왼쪽 끝에서 56px 떨어진 곳 → CD 와 가깝게.
+ *   더 내리면 왼쪽 옆 CD 와 겹치므로 제목 바로 아래까지만
+ */
+const PANEL_POSITION_SX = {
+  top: 76,
+  left: 32,
+  '@media (min-width: 1440px)': { top: 112, left: `calc(50% - min(20vh, 200px) - ${PANEL_WIDTH}px - 56px)` },
 }
 
 /** 이전/다음 버튼: 흰 동그라미 (크기 변화 없이 색만) */
