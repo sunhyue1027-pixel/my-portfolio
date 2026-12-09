@@ -21,7 +21,7 @@ const HERO_SECTION = {
   large: true,
 }
 
-const CONTACT_BG = 'var(--contact-section)' // Contact 바깥 파스텔 옐로
+const CONTACT_BG = 'var(--contact-section)' // Contact 바깥 Sceptre Red (CD 빨간색)
 const EMAIL_BG = 'var(--email-bg)'
 
 /**
