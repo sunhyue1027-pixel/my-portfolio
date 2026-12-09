@@ -27,10 +27,10 @@ const linkButtonSx = {
   '&:hover': { borderColor: TEXT, bgcolor: 'var(--pastel-sky-light)' }, // 연한 Cerulean
 }
 
-/** 설명 글 (왼쪽 정보표 · 좁은 화면은 CD 아래) */
-function ProjectText({ children, isLeft }) {
+/** 설명 글: CD 아래 가운데, 잘 보이게 크고 조금 굵게 */
+function ProjectText({ children }) {
   return (
-    <Box component="p" sx={{ m: 0, mx: isLeft ? 0 : 'auto', maxWidth: 760, fontSize: isLeft ? 15 : { xs: 15, sm: 18 }, fontWeight: 500, lineHeight: 1.7, color: TEXT, textAlign: isLeft ? 'left' : 'center', wordBreak: 'keep-all' }}>
+    <Box component="p" sx={{ m: 0, mx: 'auto', maxWidth: 760, fontSize: { xs: 16, sm: 20 }, fontWeight: 600, lineHeight: 1.6, color: TEXT, textAlign: 'center', wordBreak: 'keep-all' }}>
       {children}
     </Box>
   )
@@ -55,7 +55,7 @@ function ProjectActions({ project }) {
 /**
  * 홈 Projects 탭의 프로젝트 CD (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
  * - CD: 팔레트 색 판 + 가는 홈, 가운데 동그란 라벨이 프로젝트 화면 미리보기
- * - 넓은 화면: 왼쪽 정보표에 프로젝트 이름 · 번호 · 기술 · 설명 (참고 사이트처럼). 좁은 화면: CD 아래에 설명
+ * - 넓은 화면: 옆(왼쪽) 정보표에 프로젝트 이름 · 번호 · 기술. 설명은 화면 크기와 상관없이 CD 아래에 크게
  * - CD 아래에는 항상 Demo · GitHub 버튼. 가운데 CD 를 누르면 상세 페이지
  * @returns {{ items: import('../disc/disc-carousel').DiscItem[], message: string }} 목록이 없을 때(준비 중 · 오류 · 불러오는 중 · 0개)는 message
  */
@@ -78,7 +78,6 @@ export function useProjectDiscItems() {
       imageAlt: `${project.title} 화면 미리보기`,
       isClear: true,
     },
-    details: <ProjectText isLeft>{project.description}</ProjectText>,
     description: <ProjectText>{project.description}</ProjectText>,
     actions: <ProjectActions project={project} />,
   }))
