@@ -1,25 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+/*
+ * 배치는 참고 사이트(a24.raviklaassens.com)를 화면 캡처로 재서 맞춤:
+ * 가운데 CD 가 크고, 다음 CD 는 오른쪽 위(화면 밖으로 반쯤), 지난 CD 는 왼쪽 아래.
+ * 완만하게(약 17°) 올라가며 살짝 휘는 선 위에 CD 가 거의 붙어서 놓임.
+ */
 /** 보고 있는(가운데) 카드 크기 배율 */
-const MAX_SCALE = 1.12
-/** 휴대폰은 화면이 좁아서 조금만 확대 */
-const MAX_SCALE_MOBILE = 1.05
-/** 지나갔거나 아직 안 본 카드 크기 배율 */
-const MIN_SCALE = 0.7
-/** 사선 위 카드 중심 사이 거리 (카드 너비 대비) — 옆 카드가 가운데 CD 의 설명 글과 겹치지 않을 만큼 */
-const SPACING_RATIO = 1.25
-/** 사선 기울기 (도): 다음 카드는 오른쪽 아래, 지나간 카드는 왼쪽 위 */
-export const DIAGONAL_DEG = 30
+const MAX_SCALE = 1.05
+/** 휴대폰 */
+const MAX_SCALE_MOBILE = 1.03
+/** 옆 카드 크기 배율 (참고 사이트처럼 가운데와 크게 차이 나지 않게) */
+const MIN_SCALE = 0.85
+/** 카드 중심 사이 거리 (카드 너비 대비) — 거의 붙어 보이게 */
+const SPACING_RATIO = 1.05
+/** 기울기 (도): 다음 카드는 오른쪽 위로 완만하게 */
+const SLOPE_DEG = 17
+/** 휘는 정도 (카드 간격 대비): 양쪽 끝이 조금씩 더 위로 → 다음 카드는 더 높이, 지난 카드는 덜 낮게 */
+const CURVE = 0.09
 /** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
 const EASE = 0.07
 
 /**
- * 세로 스크롤 → 사선을 따라 넘어가는 카드 캐러셀 (참고: a24.raviklaassens.com)
+ * 세로 스크롤 → 완만한 선을 따라 넘어가는 카드 캐러셀 (참고: a24.raviklaassens.com)
  * - 섹션은 화면보다 길고, 안쪽 무대(sticky)는 화면에 고정됩니다.
  *   섹션을 스크롤한 비율(0 → 1)을 카드 위치(0 → 카드 수 - 1)로 바꿔서, 카드가 넘어갑니다.
- * - 카드는 사선(DIAGONAL_DEG) 위에 놓입니다. 스크롤하면 다음 카드가 오른쪽 아래에서 가운데로 올라오고,
- *   보던 카드는 왼쪽 위로 빠져나갑니다.
- * - 보고 있는 카드는 크게, 지나갔거나 아직 안 본 카드는 작고 흐리게.
+ * - 카드는 완만하게 올라가는 선(SLOPE_DEG, 살짝 휨) 위에 놓입니다. 스크롤하면 다음 카드가 오른쪽 위에서 가운데로 내려오고,
+ *   보던 카드는 왼쪽 아래로 비켜납니다. (참고 사이트 배치)
+ * - 보고 있는 카드는 조금 크게, 옆 카드는 조금 작게.
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
  * - 스크롤 위치에 바로 붙지 않고 목표 위치를 부드럽게 따라가서(EASE) 미끄러지듯 넘어갑니다. (움직임 줄이기 설정이면 바로)
  * - 섹션이 화면에 고정된 동안은 휠 한 번(휴대폰은 한 번 밀기)에 CD 한 장씩 넘어가고, 설명도 함께 바로 바뀝니다.
@@ -58,21 +65,21 @@ export function useStickyCarousel(count) {
       const maxScale = isMobile ? MAX_SCALE_MOBILE : MAX_SCALE
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
       const spacing = cardW * SPACING_RATIO
-      const angle = (DIAGONAL_DEG * Math.PI) / 180
+      const angle = (SLOPE_DEG * Math.PI) / 180
       const dirX = Math.cos(angle)
       const dirY = Math.sin(angle)
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return
-        const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 위), 양수 = 다음 카드(오른쪽 아래)
+        const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
         const x = offset * spacing * dirX
-        const y = offset * spacing * dirY
+        const y = -offset * spacing * dirY - CURVE * spacing * offset * offset // 화면 y 는 아래가 + → 다음 카드는 위로
         const nearness = 1 - Math.min(distanceFromCenter, 1) // 가운데 1 → 한 칸 떨어지면 0
         const scale = MIN_SCALE + nearness * (maxScale - MIN_SCALE)
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`
-        // 가운데는 선명하게, 옆 카드는 조금 흐리게, 두 칸 넘게 떨어지면 안 보임
-        card.style.opacity = distanceFromCenter > 2 ? '0' : String(1 - Math.min(distanceFromCenter, 1) * 0.35 - Math.max(distanceFromCenter - 1, 0) * 0.65)
+        // 바로 옆 카드까지는 선명하게 (참고 사이트), 두 칸째부터 사라짐
+        card.style.opacity = String(Math.max(0, 1 - Math.max(distanceFromCenter - 1, 0)))
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
       })
     }

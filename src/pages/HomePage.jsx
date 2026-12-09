@@ -40,7 +40,7 @@ function HomePage() {
       <SectionBlock {...HERO_SECTION} {...heroProps} />
 
       {/* About Me · Projects: 제목 자리 탭으로 CD 묶음을 바꿈 (CD 가 뒤집히며 바뀜).
-          스크롤하면 사선을 따라 넘어가고 (가운데 CD 둘레에 흰 선 + 그 CD 설명) */}
+          스크롤하면 다음 CD 가 오른쪽 위에서 넘어오고 (가운데 CD 둘레에 흰 선 + 그 CD 설명) */}
       <HomeDiscSection />
 
       {/* 편집 도구: 기본 정보 · 소개 글 고치기 (내 컴퓨터 개발 서버에서만 보임) */}

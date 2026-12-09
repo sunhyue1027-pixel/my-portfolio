@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import Box from '@mui/material/Box'
 
 import CdDisc from './cd-disc'
-import { DIAGONAL_DEG, useStickyCarousel } from '../../hooks/use-sticky-carousel'
+import { useStickyCarousel } from '../../hooks/use-sticky-carousel'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /**
@@ -26,7 +26,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
 
 /**
  * CD 캐러셀 (참고 필수: a24.raviklaassens.com)
- * - 화면이 고정된 채 세로로 스크롤하면 CD 가 사선을 따라 넘어가고 (다음 CD 는 오른쪽 아래에서 올라옴), 가운데 CD 가 살짝 커집니다. (useStickyCarousel)
+ * - 화면이 고정된 채 세로로 스크롤하면 CD 가 완만한 선을 따라 넘어가고 (다음 CD 는 오른쪽 위에서 내려옴), 가운데 CD 가 살짝 커집니다. (useStickyCarousel)
  * - 스크롤해서 가운데 온 CD 의 설명이 CD 아래 배경에 써지고, 왼쪽 위 정보표도 바뀝니다.
  * - 스크롤해서 CD 차례(가운데)가 되면 둘레에 흰 손그림 선이 그려집니다. (마우스를 올려도 바뀌지 않음)
  * - 옆 CD 를 누르면 그 CD 로 넘어가고, 가운데 CD 에 주소(to)가 있으면 그 페이지로 이동합니다.
@@ -36,7 +36,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {string} title - 섹션 제목 (tabs 가 있으면 화면에는 안 보이고 화면 읽기 프로그램용)
  * @param {object} titleSx - 제목 · 탭 글씨 스타일
  * @param {DiscItem[]} items - CD 목록 (비어 있으면 emptyText)
- * @param {{ bg: string, ink: string, inkSub: string, line: string, rule: string, accent?: string }} colors - 배경 · 글씨 · 사선 · 정보표 줄 · 포인트(고른 탭) 색
+ * @param {{ bg: string, ink: string, inkSub: string, rule: string, accent?: string }} colors - 배경 · 글씨 · 정보표 줄 · 포인트(고른 탭) 색
  * @param {number} [stepVh] - CD 한 장 넘기는 스크롤 길이(vh) [기본값: 100 — 천천히 넘어가도록 길게]
  * @param {'md' | 'lg'} [panelFrom] - 왼쪽 위 정보표가 보이기 시작하는 화면 너비 [기본값: 'md']
  * @param {boolean} [hasPanel] - 왼쪽 위 정보표(제목 · 번호 · 밑줄) 표시 여부 [기본값: true]
@@ -81,7 +81,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
           {tabs && <DiscTabBar tabs={tabs} titleSx={titleSx} colors={colors} />}
         </Box>
 
-        {/* 오른쪽 위 정보표 (참고 사이트의 제목 + 가는 줄 표). 넓은 화면만, 가운데 CD 오른쪽 가까이 */}
+        {/* 왼쪽 위 정보표 (참고 사이트의 제목 + 가는 줄 표). 넓은 화면만, 가운데 CD 왼쪽 가까이 */}
         {hasPanel && shown && <Box sx={{ display: { xs: 'none', [panelFrom]: 'block' }, position: 'absolute', zIndex: 20, ...PANEL_POSITION_SX, width: PANEL_WIDTH, color: colors.ink }}>
           <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: 30, lineHeight: 1.1, letterSpacing: '-0.02em', mb: 1.25, textTransform: 'uppercase', wordBreak: 'keep-all' }}>
             {shown.label}
@@ -116,19 +116,6 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
         {/* CD 무대: 화면 전체, CD 중심은 CENTER_Y 높이 */}
         {count > 0 && (
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', inset: 0 }}>
-            {/* CD 가 따라 움직이는 사선 (왼쪽 위 ↔ 오른쪽 아래) */}
-            <Box
-              aria-hidden="true"
-              sx={{
-                position: 'absolute',
-                top: `${CENTER_Y}%`,
-                left: '50%',
-                width: '300vmax',
-                borderTop: `1.5px solid ${colors.line}`,
-                transform: `translate(-50%, -50%) rotate(${DIAGONAL_DEG}deg)`,
-                pointerEvents: 'none',
-              }}
-            />
             {items.map((item, i) => {
               const isActive = i === activeIndex
               const isLink = isActive && item.to
@@ -257,12 +244,12 @@ export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1
 
 /**
  * CD 지름: About Me · Projects 똑같이 (휴대폰은 화면 너비 기준)
- * - 화면이 낮으면 위 탭 · 위아래 설명 자리(약 280px)를 빼고 남는 높이에 맞춰 조금 작게
+ * - 화면이 낮으면 아래 설명 · 버튼(약 136px)이 화면 안에 들어오도록 작게: (화면 아래쪽 49% - 136px) ÷ 0.64
  */
-const DISC_SIZE = { xs: '72vw', sm: 'min(54vh, 580px, calc((100vh - 280px) * 0.82))' }
+const DISC_SIZE = { xs: '72vw', sm: 'min(54vh, 580px, calc(76.5vh - 212px))' }
 
-/** CD 중심 높이 (화면 높이 대비 %): 위 탭 자리만큼 살짝 아래 */
-const CENTER_Y = 53
+/** CD 중심 높이 (화면 높이 대비 %): 참고 사이트처럼 거의 가운데 */
+const CENTER_Y = 51
 
 /**
  * 가운데 CD 중심 → 위 · 아래 설명까지 거리 (CD 에 가깝게)
@@ -270,23 +257,23 @@ const CENTER_Y = 53
  * - 아래: 흰 둘레 선이 아래로 더 내려오므로 선 자리까지
  */
 const TEXT_OFFSET_TOP = 'var(--disc) * 0.56 + 4px'
-const TEXT_OFFSET_BOTTOM = 'var(--disc) * 0.66 + 4px'
+const TEXT_OFFSET_BOTTOM = 'var(--disc) * 0.64 + 4px'
 
-/** 위 · 아래 설명 너비: 사선 위 옆 CD 와 겹치지 않게 가운데에만 */
-const TEXT_MAX_WIDTH = { xs: '100%', sm: 640 }
+/** 위 · 아래 설명 너비: 오른쪽 위 · 왼쪽 아래 옆 CD 와 겹치지 않게 가운데에만 */
+const TEXT_MAX_WIDTH = { xs: '100%', sm: 600 }
 
 /** 왼쪽 위 정보표 너비 */
 const PANEL_WIDTH = 280
 
 /**
- * 정보표 위치: 오른쪽 위 (사선이라 지나간 CD 는 왼쪽 위, 다음 CD 는 오른쪽 아래에 있어서 비어 있는 자리)
- * - 기본: 오른쪽 위 구석
- * - 1440px 이상: 탭 바로 아래, 가운데 CD(확대 1.12 → 반지름 0.56 × 지름) 오른쪽 끝에서 40px 떨어진 곳 → CD 와 가깝게
+ * 정보표 위치: 왼쪽 위 (참고 사이트처럼. 다음 CD 는 오른쪽 위, 지난 CD 는 왼쪽 아래라 비어 있는 자리)
+ * - 기본: 왼쪽 위 구석
+ * - 1440px 이상: 탭 바로 아래, 가운데 CD 왼쪽 끝에서 40px 떨어진 곳 → CD 와 가깝게
  */
 const PANEL_POSITION_SX = {
   top: 76,
-  right: 32,
-  '@media (min-width: 1440px)': { top: 112, right: `max(32px, calc(50% - var(--disc) * 0.56 - ${PANEL_WIDTH}px - 40px))` },
+  left: 32,
+  '@media (min-width: 1440px)': { top: 112, left: `max(32px, calc(50% - var(--disc) * 0.56 - ${PANEL_WIDTH}px - 40px))` },
 }
 
 export default DiscCarousel
