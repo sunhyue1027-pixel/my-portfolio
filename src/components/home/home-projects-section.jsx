@@ -25,9 +25,11 @@ const TITLE_SX = {
   fontWeight: 800,
   fontSize: { xs: 20, sm: 28, lg: 34 },
   lineHeight: 1.2,
-  letterSpacing: '-0.01em',
-  color: 'transparent',
-  WebkitTextStroke: { xs: '1px #1C1F33', sm: '1.3px #1C1F33' },
+  letterSpacing: '0.02em', // 글자끼리 붙지 않게
+  // 테두리를 먼저 칠하고 배경색 글자를 위에 덮어 글자 안쪽 겹침 선을 가림 (깔끔한 외곽선)
+  color: SKY,
+  WebkitTextStroke: { xs: '2px #1C1F33', sm: '2.6px #1C1F33' },
+  paintOrder: 'stroke fill',
   mx: 'auto',
   px: 2,
   maxWidth: { lg: 'calc(100% - 680px)' },

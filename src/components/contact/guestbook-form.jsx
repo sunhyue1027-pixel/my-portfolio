@@ -107,7 +107,7 @@ function GuestbookForm({ onSubmit }) {
       component="form"
       noValidate
       onSubmit={handleSubmit}
-      sx={{ ...outlinedCardSx, bgcolor: 'var(--contact-sky)', p: { xs: 3, md: 4 } }}
+      sx={{ ...outlinedCardSx, bgcolor: 'var(--pastel-sky-light)', p: { xs: 3, md: 4 } }} // 하늘색 Contact 배경 위에서 구분되도록 연한 하늘색
     >
       <Grid container columnSpacing={4} rowSpacing={2.5}>
         <Grid size={{ xs: 12, sm: 6 }}>

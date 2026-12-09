@@ -18,7 +18,7 @@ const visuallyHidden = {
 }
 
 /**
- * 홈 Main Skills: 스킬 이름이 한 줄로 기차처럼 계속 지나갑니다 (Contact 아래 노란 배경 위)
+ * 홈 Main Skills: 스킬 이름이 한 줄로 기차처럼 계속 지나갑니다 (Contact 아래 하늘색 배경 위)
  * - 글씨는 흰 테두리 + 속이 빈 외곽선 글씨, 아이콘 · 분류 꼬리표 없이 이름만
  * - 같은 줄을 두 번 이어 붙이고 왼쪽으로 절반(-50%)만큼 움직여서 끊김 없이 반복됩니다.
  * - transform 으로만 움직여 가볍고, 마우스를 올리면 잠깐 멈춥니다. 움직임 줄이기 설정이면 멈춘 채로 보여요.
@@ -51,11 +51,13 @@ function SkillsMarquee() {
           fontWeight: 800,
           fontSize: 'clamp(52px, 9vw, 128px)',
           lineHeight: 1.1,
-          letterSpacing: '-0.01em',
+          letterSpacing: '0.03em', // 글자끼리 붙지 않게 살짝 띄움
           whiteSpace: 'nowrap',
-          // 흰 테두리 + 속이 빈 글씨
-          color: 'transparent',
-          WebkitTextStroke: { xs: '1.5px #FFFFFF', md: '2px #FFFFFF' },
+          // 흰 테두리 + 속이 빈 글씨: 테두리를 먼저 칠하고(paint-order) 배경과 같은 색 글자를 위에 덮어서
+          // 글자 안쪽에서 선이 겹쳐 보이던 부분을 가립니다. (테두리 절반이 가려지므로 두께는 두 배로)
+          color: 'var(--contact-section)',
+          WebkitTextStroke: { xs: '3px #FFFFFF', md: '4px #FFFFFF' },
+          paintOrder: 'stroke fill',
           animation: `skills-train ${LOOP_SECONDS}s linear infinite`,
           '@keyframes skills-train': { from: { transform: 'translate3d(0, 0, 0)' }, to: { transform: 'translate3d(-50%, 0, 0)' } },
           '&:hover': { animationPlayState: 'paused' },

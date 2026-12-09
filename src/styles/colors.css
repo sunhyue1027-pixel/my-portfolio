@@ -48,8 +48,9 @@
 
   /* Contact 아래 이메일 배너: 회색기 있는 화이트 + 베이비 핑크 이메일 + 검정 설명 */
   --email-bg: #FFFFFF;
-  --email-ink: #FFC4CC;            /* 베이비 핑크 */
-  --email-ink-hover: #FF9FAE;
+  --email-ink: #6CB8E8;            /* 하늘색 (흰 배경 위 큰 이메일이 잘 보이도록 파스텔보다 조금 진하게) */
+  --email-ink-hover: #3F9FDB;
+  --contact-section: #A9D4F2;      /* 홈 Contact · 흐르는 스킬 줄 배경 (하늘색) */
   --email-text: #1A1A1A;           /* 배너 안 설명 글씨 (검정) */
 
   /* Primary Colors (스카이 블루) */
@@ -127,8 +128,9 @@
     --navy-purple: #4459A3;
     --point-yellow: #FFE45C;
     --email-bg: #2A2522;
-    --email-ink: #FF9FAE;
-    --email-ink-hover: #FFC4CC;
+    --email-ink: #8CCAF2;
+    --email-ink-hover: #A9D4F2;
+    --contact-section: #24343D;
     --email-text: #F6EEE6;
     --heading-pink-strong: #FFB3C0;
     --masthead-ink: #F6EEE6;
@@ -201,8 +203,9 @@
   --navy-purple: #4459A3;
   --point-yellow: #FFE45C;
   --email-bg: #2A2522;
-  --email-ink: #FF9FAE;
-  --email-ink-hover: #FFC4CC;
+  --email-ink: #8CCAF2;
+  --email-ink-hover: #A9D4F2;
+  --contact-section: #24343D;
   --email-text: #F6EEE6;
   --heading-pink-strong: #FFB3C0;
   --masthead-ink: #F6EEE6;
