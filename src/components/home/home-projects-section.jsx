@@ -9,17 +9,16 @@ import { useProjects } from '../../hooks/use-projects'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /**
- * Projects 팔레트 (사용자 지정 Pinterest 팔레트에서 4가지, 하늘색 밑 연한 브라운 Potting Soil 은 제외)
- * - 프로젝트 CD 판 색은 순서대로 돌려 씁니다.
+ * 프로젝트 CD 판 색: Pinterest 팔레트에서 배경색(Transparent Yellow)을 뺀 나머지 4색을 위에서부터 한 장씩
+ * Sceptre Red → Cerulean Blue → Potting Soil → Java Brown (5번째 CD 부터는 다시 처음 색)
  */
 const PALETTE = {
-  yellow: '#F5EFC6', // Transparent Yellow
   red: '#4D0E12', // Sceptre Red
   blue: '#A5BCD6', // Cerulean Blue
+  soil: '#4A2E27', // Potting Soil
   brown: '#231815', // Java Brown
 }
-// 배경이 Transparent Yellow 라 옐로 CD 는 묻혀서, 진한 색과 하늘색을 번갈아 씀
-const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.brown, PALETTE.blue]
+const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.soil, PALETTE.brown]
 
 /** 섹션 문구 (예전 홈 Projects 문구) */
 const TITLE_TEXT = 'What kind of design are you looking for?'

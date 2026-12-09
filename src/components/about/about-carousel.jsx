@@ -16,17 +16,22 @@ const CREAM = '#F5EFC6' // Transparent Yellow: 어두운 CD 위 글씨
 const cdGradient = ([light, mid, deep, glint]) =>
   `conic-gradient(from 25deg, ${mid}, ${light} 12%, ${deep} 24%, ${glint} 36%, ${mid} 48%, ${light} 60%, ${deep} 72%, ${glint} 86%, ${mid})`
 
-/** 팔레트 CD: Cerulean Blue · Sceptre Red · Java Brown (밝은 / 중간 / 진한 / 반짝이는 색) */
-const BLUE_CD = cdGradient(['#EEF3F9', '#C9D7E7', '#A5BCD6', '#FFFFFF'])
+/**
+ * 팔레트 CD 4가지 (Pinterest 팔레트에서 배경색 Transparent Yellow 를 뺀 나머지 4색, 위에서부터 차례로 한 장씩)
+ * Sceptre Red → Cerulean Blue → Potting Soil → Java Brown (밝은 / 중간 / 진한 / 반짝이는 색)
+ */
 const RED_CD = cdGradient(['#7A2A30', '#5E1419', '#4D0E12', '#B8737A'])
+const BLUE_CD = cdGradient(['#EEF3F9', '#C9D7E7', '#A5BCD6', '#FFFFFF'])
+const SOIL_CD = cdGradient(['#6A4A42', '#573A32', '#4A2E27', '#A68A7E'])
 const BROWN_CD = cdGradient(['#3A2C28', '#2B1F1B', '#231815', '#8C7B6E'])
-/** 프로필 CD: Cerulean · Transparent Yellow · 흰빛이 섞인 무지갯빛 */
-const PROFILE_CD = 'conic-gradient(from 10deg, #DCE5EF, #FFFFFF 12%, #A5BCD6 25%, #F5EFC6 38%, #FFFFFF 50%, #C9D7E7 62%, #FAF6DE 75%, #A5BCD6 88%, #DCE5EF)'
 
-/** 소개 섹션 id → 영문 제목 · CD 판 색 · 판 위 글씨 색 (어두운 CD 는 밝은 글씨) */
+/** 1번 Profile CD: Sceptre Red */
+const PROFILE = { background: RED_CD, ink: CREAM }
+
+/** 소개 섹션 id → 영문 제목 · CD 판 색 · 판 위 글씨 색 (어두운 CD 는 밝은 글씨) — 2 · 3 · 4번 CD */
 const CHAPTERS = {
   'dev-story': { label: 'Design Story', background: BLUE_CD, ink: INK },
-  philosophy: { label: 'Philosophy', background: RED_CD, ink: CREAM },
+  philosophy: { label: 'Philosophy', background: SOIL_CD, ink: CREAM },
   personal: { label: 'Personal', background: BROWN_CD, ink: CREAM },
 }
 
@@ -93,7 +98,7 @@ function describe(text) {
 /**
  * 홈 About Me 섹션: 소개 CD 4장 (참고: a24.raviklaassens.com)
  * - Profile(사진 · 이름) → Design Story → Philosophy → Personal
- * - CD 판은 진짜 CD 처럼 무지갯빛 그라데이션 (Pinterest 팔레트: Cerulean · Sceptre Red · Java Brown, 프로필은 섞인 빛)
+ * - CD 판은 진짜 CD 처럼 빛이 도는 그라데이션, 한 장에 한 색 (Sceptre Red · Cerulean Blue · Potting Soil · Java Brown)
  * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다.
  *   마우스를 올리면 둘레에 흰 선이 그려지고 그 CD 의 설명으로 바뀝니다.
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
@@ -112,10 +117,10 @@ function AboutCarousel() {
       label: 'Profile',
       rows: infoRows,
       art: {
-        background: PROFILE_CD,
+        background: PROFILE.background,
         content: (
           <>
-            <DiscTitle top="14%">{basicInfo.name}</DiscTitle>
+            <DiscTitle top="14%" color={PROFILE.ink}>{basicInfo.name}</DiscTitle>
             {/* 캐릭터(또는 사진)는 구멍 아래쪽에 둥근 스티커처럼 (얼굴이 구멍에 가리지 않게) */}
             <Box
               component="img"
