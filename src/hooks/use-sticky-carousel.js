@@ -30,7 +30,7 @@ const EASE = 0.07
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
  * - 스크롤 위치에 바로 붙지 않고 목표 위치를 부드럽게 따라가서(EASE) 미끄러지듯 넘어갑니다. (움직임 줄이기 설정이면 바로)
  * - 섹션이 화면에 고정된 동안은 휠 한 번(휴대폰은 한 번 밀기)에 CD 한 장씩 넘어가고, 설명도 함께 바로 바뀝니다.
- *   첫 장에서 위로 · 마지막 장에서 아래로 스크롤하면 평소처럼 섹션 밖으로 나갑니다.
+ *   마지막 장에 도착한 스크롤은 거기서 멈추고, 다 본 뒤 한 번 더 스크롤해야 섹션 밖으로 내려갑니다. (첫 장에서 위로도 같음)
  *
  * @param {number} count - 카드 수
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
@@ -146,9 +146,16 @@ export function useStickyCarousel(count) {
     const onWheel = (event) => {
       if (count < 2 || !isPinned() || Math.abs(event.deltaY) < 2) return
       const direction = Math.sign(event.deltaY)
-      if (stepTarget(direction) === null) return // 섹션 끝: 평소처럼 스크롤해서 나감
+      // 방금 한 장 넘긴 스크롤의 남은 신호(트랙패드 관성 등)는 섹션 끝이라도 막음
+      // → 마지막 CD 를 다 본 뒤 새로 한 번 더 스크롤해야 아래로 내려감 (첫 CD 에서 위로도 같음)
+      if (isLocked) {
+        event.preventDefault()
+        scheduleUnlock()
+        return
+      }
+      if (stepTarget(direction) === null) return // 섹션 끝 + 새 스크롤: 평소처럼 스크롤해서 나감
       event.preventDefault()
-      if (!isLocked) step(direction)
+      step(direction)
       scheduleUnlock()
     }
     const onTouchStart = (event) => {
@@ -157,7 +164,8 @@ export function useStickyCarousel(count) {
     const onTouchMove = (event) => {
       if (touchStartY === null || count < 2 || !isPinned()) return
       const direction = Math.sign(touchStartY - event.touches[0].clientY)
-      if (direction !== 0 && stepTarget(direction) !== null) event.preventDefault() // 섹션 안에서는 손가락으로 끌어도 화면이 안 밀림
+      // 섹션 안에서는 손가락으로 끌어도 화면이 안 밀림. 방금 한 장 넘긴 직후에는 섹션 끝에서도 막음
+      if (direction !== 0 && (isLocked || stepTarget(direction) !== null)) event.preventDefault()
     }
     const onTouchEnd = (event) => {
       if (touchStartY === null) return
