@@ -10,20 +10,38 @@ import { useProjects } from '../../hooks/use-projects'
 import { getSectionTone } from '../../data/section-tones'
 import { DISPLAY_FONT } from '../../theme/theme'
 
-/** 홈 Projects 배경: 밝은 블루 네이비 (section-tones 'navy') */
-const NAVY = getSectionTone('navy').card
+/** 홈 Projects 배경: 위 Hero 카드와 같은 연한 하늘색 (section-tones 'sky') */
+const SKY = getSectionTone('sky').card
 
-/** 화사한 노란 큰 제목 (예전 홈 Projects 제목) */
-const TITLE_SX = { fontFamily: DISPLAY_FONT, color: 'var(--point-yellow)', fontWeight: 800, letterSpacing: '-0.02em', fontSize: { xs: '2.6rem', sm: '3.4rem' }, lineHeight: 1.1 }
+/** 섹션 문구 (예전 홈 Projects 문구) */
+const TITLE_TEXT = 'What kind of design are you looking for?'
 
-/** 네이비 위 글씨 · 선 색 */
-const COLORS = { bg: NAVY, ink: '#FFFFFF', inkSub: 'rgba(255, 255, 255, 0.72)', line: 'rgba(255, 255, 255, 0.3)', rule: 'rgba(255, 255, 255, 0.35)' }
+/**
+ * 문구 스타일: 예전처럼 속이 빈 외곽선 글씨. 연한 하늘색 위라 테두리는 흰색 대신 진한 네이비
+ * - 넓은 화면에서는 왼쪽 위 정보표와 겹치지 않게 가운데 폭을 제한
+ */
+const TITLE_SX = {
+  fontFamily: DISPLAY_FONT,
+  fontWeight: 800,
+  fontSize: { xs: 20, sm: 28, lg: 34 },
+  lineHeight: 1.2,
+  letterSpacing: '-0.01em',
+  color: 'transparent',
+  WebkitTextStroke: { xs: '1px #1C1F33', sm: '1.3px #1C1F33' },
+  mx: 'auto',
+  px: 2,
+  maxWidth: { lg: 'calc(100% - 680px)' },
+  wordBreak: 'keep-all',
+}
 
-/** 네이비 위 흰 외곽 버튼 (크기 변화 없이 색만) */
+/** 하늘색 위 글씨 · 선 색 */
+const COLORS = { bg: SKY, ink: '#1C1F33', inkSub: '#4B5066', line: 'rgba(47, 106, 143, 0.3)', rule: 'rgba(28, 31, 51, 0.3)' }
+
+/** 하늘색 위 네이비 외곽 버튼 (크기 변화 없이 색만) */
 const linkButtonSx = {
-  color: '#FFFFFF',
-  borderColor: 'rgba(255, 255, 255, 0.7)',
-  '&:hover': { borderColor: '#FFFFFF', bgcolor: 'rgba(255, 255, 255, 0.12)' },
+  color: '#1C1F33',
+  borderColor: 'rgba(28, 31, 51, 0.5)',
+  '&:hover': { borderColor: '#1C1F33', bgcolor: 'rgba(255, 255, 255, 0.5)' },
 }
 
 /** CD 아래 설명: 한 줄 소개 + 기술 뱃지 + Demo / GitHub / 자세히 */
@@ -50,6 +68,7 @@ function ProjectDescription({ project }) {
 
 /**
  * 홈 Projects 섹션: 프로젝트 CD (참고: a24.raviklaassens.com)
+ * - 연한 하늘색 배경 + 'What kind of design are you looking for?' 외곽선 문구
  * - 프로젝트 화면 미리보기(썸네일)가 CD 판 그림이 되고, 위에 제목이 써집니다.
  * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 마우스를 올리면 둘레에 선이 그려지며 그 프로젝트 설명이 아래에 나옵니다.
  * - 가운데 CD 를 누르면 프로젝트 상세 페이지로, 아래 Demo · GitHub 버튼은 새 창으로
@@ -63,8 +82,8 @@ function HomeProjectsSection() {
     : errorText || (isLoading ? '프로젝트를 불러오는 중이에요…' : projects.length === 0 ? '아직 공개된 프로젝트가 없어요.' : '')
   if (message) {
     return (
-      <Box component="section" id="projects" aria-labelledby="projects-title" sx={{ bgcolor: NAVY, py: { xs: 10, md: 14 }, textAlign: 'center' }}>
-        <Box component="h2" id="projects-title" sx={{ m: 0, ...TITLE_SX }}>Projects</Box>
+      <Box component="section" id="projects" aria-labelledby="projects-title" sx={{ bgcolor: SKY, py: { xs: 10, md: 14 }, textAlign: 'center' }}>
+        <Box component="h2" id="projects-title" sx={{ m: 0, ...TITLE_SX }}>{TITLE_TEXT}</Box>
         <Typography role={errorText ? 'alert' : undefined} sx={{ mt: 3, color: COLORS.inkSub }}>{message}</Typography>
       </Box>
     )
@@ -86,16 +105,13 @@ function HomeProjectsSection() {
           <Box sx={{ position: 'absolute', top: '15%', left: '14%', right: '14%', textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 'clamp(20px, 3.2vh, 30px)' }, lineHeight: 1.1, letterSpacing: '-0.02em', color: '#FFFFFF', wordBreak: 'keep-all' }}>
             {project.title}
           </Box>
-          <Box sx={{ position: 'absolute', bottom: '12%', left: 0, right: 0, textAlign: 'center', fontFamily: DISPLAY_FONT, fontSize: { xs: 9, sm: 11 }, fontWeight: 700, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(255, 255, 255, 0.85)' }}>
-            SEOEUN · Project
-          </Box>
         </>
       ),
     },
     description: <ProjectDescription project={project} />,
   }))
 
-  return <DiscCarousel id="projects" title="Projects" titleSx={TITLE_SX} items={items} colors={COLORS} />
+  return <DiscCarousel id="projects" title={TITLE_TEXT} titleSx={TITLE_SX} items={items} colors={COLORS} panelFrom="lg" />
 }
 
 export default HomeProjectsSection

@@ -32,8 +32,9 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {DiscItem[]} items - CD 목록
  * @param {{ bg: string, ink: string, inkSub: string, line: string, rule: string }} colors - 배경 · 글씨 · 반원 선 · 정보표 줄 색
  * @param {number} [stepVh] - CD 한 장 넘기는 스크롤 길이(vh) [기본값: 65]
+ * @param {'md' | 'lg'} [panelFrom] - 왼쪽 위 정보표가 보이기 시작하는 화면 너비 (제목이 길면 'lg') [기본값: 'md']
  */
-function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65 }) {
+function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFrom = 'md' }) {
   const count = items.length
   const { sectionRef, setCardRef, activeIndex, goTo } = useStickyCarousel(count)
   const [hoveredIndex, setHoveredIndex] = useState(null)
@@ -60,7 +61,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65 }) {
         </Box>
 
         {/* 왼쪽 위 정보표 (참고 사이트의 제목 + 가는 줄 표). 넓은 화면만 */}
-        <Box sx={{ display: { xs: 'none', md: 'block' }, position: 'absolute', zIndex: 20, top: 76, left: 32, width: 280, color: colors.ink }}>
+        <Box sx={{ display: { xs: 'none', [panelFrom]: 'block' }, position: 'absolute', zIndex: 20, top: 76, left: 32, width: 280, color: colors.ink }}>
           <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: 30, lineHeight: 1.1, letterSpacing: '-0.02em', mb: 1.25, textTransform: 'uppercase', wordBreak: 'keep-all' }}>
             {shown.label}
           </Box>
