@@ -2,7 +2,6 @@ import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 
-import CategoryNav from '../components/CategoryNav'
 import ScrollBlend from '../components/ScrollBlend'
 import SectionBlock from '../components/SectionBlock'
 import AboutCarousel from '../components/about/about-carousel'
@@ -28,8 +27,9 @@ const EMAIL_BG = 'var(--email-bg)'
 
 /**
  * 홈 = 한 페이지 포트폴리오 (위에서 아래로 스크롤하며 모두 볼 수 있음)
- * Hero → 카테고리(CD) → About Me(반원 카드 캐러셀) → Main Skills(모였다 펼쳐지는 카드)
- * → Projects(네이비, 프로젝트 슬라이더) → 이메일 배너 → Contact(옐로, 방명록) → 푸터
+ * Hero → About Me(소개 CD) → Main Skills(모였다 펼쳐지는 카드)
+ * → Projects(네이비, 프로젝트 CD) → 이메일 배너 → Contact(옐로, 방명록) → 푸터
+ * - About Me · Projects 는 CD 캐러셀 (참고: a24.raviklaassens.com, src/components/disc)
  * - 예전 About Me · Projects 페이지 내용을 모두 홈으로 옮겼습니다. (/about, /projects 는 홈의 해당 섹션으로 이동)
  * - 상단 메뉴에는 Contact 바로가기만 있습니다.
  */
@@ -40,10 +40,7 @@ function HomePage() {
     <>
       <SectionBlock {...HERO_SECTION} {...heroProps} />
 
-      {/* Hero 바로 아래: 카테고리 CD 메뉴 (About Me · Skill Tree · Projects · Guestbook → 홈의 각 섹션) */}
-      <CategoryNav />
-
-      {/* About Me: 스크롤하면 카드가 반원 선을 따라 넘어가고, 설명은 카드 아래에 */}
+      {/* About Me: 소개 CD. 스크롤하면 반원 선을 따라 넘어가고, 마우스를 올리면 둘레에 선 + 그 CD 설명 */}
       <AboutCarousel />
 
       {/* 편집 도구: 기본 정보 · 소개 글 고치기 (내 컴퓨터 개발 서버에서만 보임) */}
@@ -65,7 +62,7 @@ function HomePage() {
         </Container>
       </Box>
 
-      {/* Projects: 네이비 배경 + 프로젝트 카드 슬라이더 */}
+      {/* Projects: 네이비 배경 + 프로젝트 CD (About Me 와 같은 방식) */}
       <HomeProjectsSection />
 
       {/* Projects 바로 아래: 큼직한 이메일 배너 (흰 배경, 스크롤하면 이메일이 위로 올라옴) */}

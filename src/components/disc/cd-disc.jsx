@@ -1,0 +1,119 @@
+import Box from '@mui/material/Box'
+
+/**
+ * 손으로 그린 듯한 두 바퀴 원 (참고 사이트에서 CD 에 마우스를 올리면 둘레에 그려지는 검은 선)
+ * - 반지름을 조금씩 흔들어서 사람이 펜으로 두 번 돌려 그린 느낌을 냅니다. (한 번만 계산)
+ */
+const SCRIBBLE_PATH = (() => {
+  const points = []
+  const turns = 2.15 // 두 바퀴 조금 넘게
+  const steps = 140
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * Math.PI * 2 * turns
+    const wobble = 3.2 * Math.sin(t * 3 + 0.6) + 2.4 * Math.sin(t * 5 + 1.7) + (i / steps) * 5
+    const rx = 92 + wobble
+    const ry = 90 + wobble * 0.8
+    points.push(`${(100 + rx * Math.cos(t - 0.9)).toFixed(1)},${(100 + ry * Math.sin(t - 0.9)).toFixed(1)}`)
+  }
+  return `M${points.join(' L')}`
+})()
+
+/** CD 가운데 구멍 크기 (지름 대비 반지름 %) */
+const HOLE = 8
+
+/**
+ * CD 모양 (참고: a24.raviklaassens.com 의 디스크)
+ * - 둥근 판 위에 그림(image) 또는 색(background) + 글씨(children), 가운데 은색 고리와 뚫린 구멍, 은은한 무지갯빛 반사
+ * - 비스듬히 기울어진 입체(perspective)로 보여줍니다.
+ * - isHighlighted 이면 둘레에 손으로 그린 검은 선이 그려집니다. (마우스 올림 · 키보드 포커스)
+ *
+ * @param {string} [background] - 판 배경 (CSS 색 · 그라데이션)
+ * @param {string} [image] - 판 전체를 덮는 그림 주소
+ * @param {string} [imageAlt] - 그림 대체 텍스트
+ * @param {boolean} [isHighlighted] - 둘레 선 표시
+ * @param {string} [scribbleColor] - 둘레 선 색 [기본값: 진한 네이비]
+ * @param {import('react').ReactNode} [children] - 판 위 글씨 (제목 등)
+ */
+function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = '#1C1F33', children }) {
+  return (
+    // 비스듬히 기울인 입체 (참고 사이트처럼 타원으로 보이게)
+    <Box sx={{ position: 'relative', width: '100%', aspectRatio: '1', transform: 'perspective(1100px) rotateX(24deg) rotateY(-14deg) rotateZ(-6deg)', transformStyle: 'preserve-3d' }}>
+      {/* 판: 그림 · 글씨 · 반사. 가운데는 mask 로 뚫어서 뒤 배경이 보임 */}
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: '50%',
+          overflow: 'hidden',
+          background,
+          boxShadow: '0 34px 60px rgba(28, 31, 51, 0.28)',
+          WebkitMask: `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`,
+          mask: `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`,
+        }}
+      >
+        {image && (
+          <Box component="img" src={image} alt={imageAlt} decoding="async" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+        )}
+        {children}
+        {/* 은은한 무지갯빛 반사 + 가는 홈(트랙) */}
+        <Box
+          aria-hidden="true"
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            background: [
+              'repeating-radial-gradient(circle, rgba(255,255,255,0) 0 3px, rgba(255,255,255,0.05) 3px 4px)',
+              'conic-gradient(from 30deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.28) 40deg, rgba(255,255,255,0) 80deg, rgba(255,214,224,0.2) 150deg, rgba(255,255,255,0) 200deg, rgba(215,236,251,0.25) 260deg, rgba(255,255,255,0) 320deg)',
+            ].join(', '),
+            pointerEvents: 'none',
+          }}
+        />
+        {/* 바깥 테두리: 은색 림 */}
+        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: 'inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 0 4px rgba(28, 31, 51, 0.12)', pointerEvents: 'none' }} />
+      </Box>
+
+      {/* 가운데 은색 고리 (구멍 둘레) */}
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          width: `${HOLE * 3.2}%`,
+          height: `${HOLE * 3.2}%`,
+          transform: 'translate(-50%, -50%)',
+          borderRadius: '50%',
+          background: `radial-gradient(circle closest-side, transparent 0 ${(HOLE / (HOLE * 1.6)) * 100}%, rgba(236, 239, 245, 0.96) ${(HOLE / (HOLE * 1.6)) * 100 + 1}% 86%, rgba(190, 196, 208, 0.96) 87% 100%)`,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* 마우스를 올리면: 손으로 그린 듯한 둘레 선이 그려짐 */}
+      <Box
+        component="svg"
+        aria-hidden="true"
+        viewBox="0 0 200 200"
+        sx={{ position: 'absolute', inset: '-9%', width: '118%', height: '118%', overflow: 'visible', pointerEvents: 'none' }}
+      >
+        <Box
+          component="path"
+          d={SCRIBBLE_PATH}
+          pathLength="1"
+          sx={{
+            fill: 'none',
+            stroke: scribbleColor,
+            strokeWidth: 1.3,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            strokeDasharray: 1,
+            strokeDashoffset: isHighlighted ? 0 : 1,
+            transition: 'stroke-dashoffset 0.7s cubic-bezier(0.45, 0, 0.2, 1)',
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+          }}
+        />
+      </Box>
+    </Box>
+  )
+}
+
+export default CdDisc
