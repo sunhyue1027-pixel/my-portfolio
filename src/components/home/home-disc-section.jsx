@@ -18,7 +18,7 @@ const COLORS = {
   bg: 'var(--color-bg-primary)',
   ink: 'var(--color-text-primary)',
   inkSub: 'var(--color-text-secondary)',
-  line: 'var(--pastel-sky)', // 반원 선 (Cerulean)
+  line: 'var(--pastel-sky)', // 사선 (Cerulean)
   rule: 'var(--color-border-strong)',
   accent: 'var(--heading-pink-strong)', // 고른 탭 · 진행 점 (라이트 Sceptre Red)
 }
