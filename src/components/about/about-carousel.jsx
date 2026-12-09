@@ -49,16 +49,11 @@ const cardSx = {
   willChange: 'transform, opacity',
 }
 
-/** 카드 위 작은 영문 라벨 + 큰 번호 */
-function CardEyebrow({ index, label }) {
+/** 카드 위 작은 영문 라벨 (카드 제목 역할, 번호 · 한글 제목은 사용자 요청으로 뺌) */
+function CardEyebrow({ label }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: { xs: 2.5, sm: 3 } }}>
-      <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: INK_SUB }}>
-        {label}
-      </Box>
-      <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 40, sm: 52 }, lineHeight: 1, color: 'var(--heading-pink-strong)' }}>
-        {String(index + 1).padStart(2, '0')}
-      </Box>
+    <Box component="h3" sx={{ m: 0, mb: { xs: 2.5, sm: 3 }, fontFamily: DISPLAY_FONT, fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: INK_SUB }}>
+      {label}
     </Box>
   )
 }
@@ -67,7 +62,7 @@ function CardEyebrow({ index, label }) {
 function ProfileSlide({ basicInfo, infoItems }) {
   return (
     <>
-      <CardEyebrow index={0} label="Profile" />
+      <CardEyebrow label="Profile" />
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 2 }}>
         <Box
           component="img"
@@ -75,7 +70,7 @@ function ProfileSlide({ basicInfo, infoItems }) {
           alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
           sx={{ width: { xs: 128, sm: 156 }, height: { xs: 128, sm: 156 }, borderRadius: '50%', objectFit: 'cover', bgcolor: 'var(--pastel-sky)', border: '4px solid var(--pastel-sky-light)' }}
         />
-        <Typography component="h3" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 32, sm: 40 }, letterSpacing: '-0.02em', color: INK }}>
+        <Typography component="p" sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 32, sm: 40 }, letterSpacing: '-0.02em', color: INK }}>
           {basicInfo.name}
         </Typography>
         <Box component="dl" sx={{ m: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
@@ -91,14 +86,11 @@ function ProfileSlide({ basicInfo, infoItems }) {
   )
 }
 
-/** 2~4번 카드: 소개 글 (나의 디자인 스토리 / 디자인 철학 / 개인적인 이야기) */
-function StorySlide({ index, section }) {
+/** 2~4번 카드: 소개 글만 (한글 제목 없이 영문 라벨 + 본문) */
+function StorySlide({ section }) {
   return (
     <>
-      <CardEyebrow index={index} label={CHAPTER_LABELS[section.id] ?? 'Story'} />
-      <Typography component="h3" sx={{ fontWeight: 800, fontSize: { xs: 22, sm: 26 }, letterSpacing: '-0.02em', color: INK, mb: 2, wordBreak: 'keep-all' }}>
-        {section.title}
-      </Typography>
+      <CardEyebrow label={CHAPTER_LABELS[section.id] ?? 'Story'} />
       <Typography sx={{ fontSize: { xs: 15, sm: 16 }, lineHeight: 1.9, color: INK_SUB, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
         {section.content}
       </Typography>
@@ -129,12 +121,11 @@ function AboutCarousel() {
   const infoItems = INFO_FIELDS.filter(({ key }) => basicInfo[key])
 
   const slides = [
-    { key: 'profile', chapter: 'Profile', title: '프로필', content: <ProfileSlide basicInfo={basicInfo} infoItems={infoItems} /> },
-    ...sections.map((section, i) => ({
+    { key: 'profile', chapter: 'Profile', content: <ProfileSlide basicInfo={basicInfo} infoItems={infoItems} /> },
+    ...sections.map((section) => ({
       key: section.id,
       chapter: CHAPTER_LABELS[section.id] ?? 'Story',
-      title: section.title,
-      content: <StorySlide index={i + 1} section={section} />,
+      content: <StorySlide section={section} />,
     })),
   ]
   const count = slides.length
@@ -170,7 +161,6 @@ function AboutCarousel() {
           </Box>
           <InfoRow label="No." value={counter} />
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-            <InfoRow label="Chapter" value={active.title} />
             <InfoRow label="Name" value={basicInfo.name} />
           </Box>
           <Box sx={{ borderTop: '1px solid rgba(28, 31, 51, 0.35)' }} />
