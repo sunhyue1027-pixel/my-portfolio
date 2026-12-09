@@ -6,8 +6,8 @@ const MAX_SCALE = 1.12
 const MAX_SCALE_MOBILE = 1.05
 /** 지나갔거나 아직 안 본 카드 크기 배율 */
 const MIN_SCALE = 0.62
-/** 카드 사이 여유 (카드 너비 대비, 손그림 둘레 선 자리 포함) */
-const GAP_RATIO = 0.3
+/** 카드 사이 여유 (카드 너비 대비, 손그림 둘레 선 자리 포함) — CD 를 조금 더 붙여서 */
+const GAP_RATIO = 0.14
 /** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
 const EASE = 0.12
 

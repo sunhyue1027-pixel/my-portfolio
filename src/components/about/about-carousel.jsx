@@ -1,9 +1,8 @@
 import Box from '@mui/material/Box'
 
-import DiscCarousel from '../disc/disc-carousel'
 import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
-import { DISPLAY_FONT, HOME_TITLE_SX } from '../../theme/theme'
+import { DISPLAY_FONT } from '../../theme/theme'
 
 /** Pinterest 팔레트 (colors.css 와 같은 값) */
 const INK = '#231815' // Java Brown: 글씨
@@ -88,17 +87,17 @@ function describe(text) {
 }
 
 /**
- * 홈 About Me 섹션: 소개 CD 4장 (참고: a24.raviklaassens.com)
+ * 홈 About Me 탭의 소개 CD 4장 (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
  * - Profile(사진 · 이름) → Design Story → Philosophy → Personal
  * - CD 판은 진짜 CD 처럼 빛이 도는 그라데이션, 한 장에 한 색 (Sceptre Red · Cerulean Blue · Potting Soil · Java Brown)
- * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다.
- *   마우스를 올리면 둘레에 흰 선이 그려지고 그 CD 의 설명으로 바뀝니다.
+ * - 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다. (descriptionTop · description)
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
+ * @returns {import('../disc/disc-carousel').DiscItem[]}
  */
-function AboutCarousel() {
+export function useAboutDiscItems() {
   const { basicInfo, sections } = usePortfolio().aboutMeData
 
-  const items = [
+  return [
     {
       key: 'profile',
       label: 'Profile',
@@ -126,27 +125,10 @@ function AboutCarousel() {
         label: chapter.label,
         art: {
           background: chapter.background,
-          content: (
-            <>
-              <DiscTitle color={chapter.ink}>{chapter.label}</DiscTitle>
-            </>
-          ),
+          content: <DiscTitle color={chapter.ink}>{chapter.label}</DiscTitle>,
         },
         ...describe(section.content),
       }
     }),
   ]
-
-  return (
-    <DiscCarousel
-      id="about"
-      title="About Me"
-      titleSx={HOME_TITLE_SX}
-      items={items}
-      colors={{ bg: 'var(--color-bg-primary)', ink: 'var(--color-text-primary)', inkSub: 'var(--color-text-secondary)', line: 'var(--pastel-sky)', rule: 'var(--color-border-strong)', accent: 'var(--heading-pink-strong)' }}
-      hasPanel={false} // 왼쪽 위 정보표(Profile · 번호 · 밑줄) 없음
-    />
-  )
 }
-
-export default AboutCarousel
