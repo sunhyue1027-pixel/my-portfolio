@@ -13,7 +13,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @typedef {object} DiscItem
  * @property {string} key - 고유 키
  * @property {string} label - 짧은 영문/한글 이름 (정보표 큰 제목 · 설명 위 작은 라벨)
- * @property {{ background?: string, image?: string, imageAlt?: string, content?: import('react').ReactNode }} art - CD 판 그림
+ * @property {{ background?: string, image?: string, imageAlt?: string, content?: import('react').ReactNode, isClear?: boolean }} art - CD 판 그림 (isClear: 구멍 · 반사 없이 그림이 잘 보이게)
  * @property {import('react').ReactNode} description - CD 아래 배경에 써질 설명 (참고 사이트의 리뷰 문구 자리)
  * @property {{ label: string, value: import('react').ReactNode }[]} [rows] - 왼쪽 위 정보표 줄 (No. 는 자동)
  * @property {string} [to] - 있으면 가운데 CD 를 누를 때 이 주소로 이동 (예: 프로젝트 상세)
@@ -112,7 +112,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
                   onBlur={() => setHoveredIndex(null)}
                   sx={{ display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: 'pointer', color: 'inherit', textDecoration: 'none', borderRadius: '50%', WebkitTapHighlightColor: 'transparent', '&:focus-visible': { outline: 'none' } }}
                 >
-                  <CdDisc background={item.art.background} image={item.art.image} imageAlt={item.art.imageAlt} isHighlighted={hoveredIndex === i} scribbleColor={colors.ink}>
+                  <CdDisc background={item.art.background} image={item.art.image} imageAlt={item.art.imageAlt} isClear={item.art.isClear} isHighlighted={hoveredIndex === i} scribbleColor={colors.ink}>
                     {item.art.content}
                   </CdDisc>
                 </Box>

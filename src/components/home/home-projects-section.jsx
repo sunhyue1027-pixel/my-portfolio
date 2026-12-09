@@ -71,7 +71,7 @@ function ProjectDescription({ project }) {
 /**
  * 홈 Projects 섹션: 프로젝트 CD (참고: a24.raviklaassens.com)
  * - 연한 하늘색 배경 + 'What kind of design are you looking for?' 외곽선 문구
- * - 프로젝트 화면 미리보기(썸네일)가 CD 판 그림이 되고, 위에 제목이 써집니다.
+ * - 프로젝트 화면 미리보기(썸네일)가 그대로 CD 판이 됩니다. (글씨 · 구멍 없이 화면이 잘 보이게, 이름은 아래 설명에)
  * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 마우스를 올리면 둘레에 선이 그려지며 그 프로젝트 설명이 아래에 나옵니다.
  * - 가운데 CD 를 누르면 프로젝트 상세 페이지로, 아래 Demo · GitHub 버튼은 새 창으로
  */
@@ -96,19 +96,12 @@ function HomeProjectsSection() {
     label: project.title,
     to: `/projects/${project.id}`,
     rows: [{ label: 'Stack', value: (project.tech_stack ?? []).slice(0, 3).join(', ') }],
+    // CD 판 = 프로젝트 화면 미리보기 그대로 (글씨 · 어두운 막 · 구멍 없이, 살짝만 기울여 화면이 잘 보이게)
     art: {
-      background: '#1C1F33',
+      background: '#FFFFFF',
       image: project.thumbnail_url,
       imageAlt: `${project.title} 화면 미리보기`,
-      content: (
-        <>
-          {/* 그림 위 글씨가 잘 보이도록 위쪽을 살짝 어둡게 */}
-          <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(28, 31, 51, 0.78) 0%, rgba(28, 31, 51, 0.15) 45%, rgba(28, 31, 51, 0.45) 100%)' }} />
-          <Box sx={{ position: 'absolute', top: '15%', left: '14%', right: '14%', textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 'clamp(20px, 3.2vh, 30px)' }, lineHeight: 1.1, letterSpacing: '-0.02em', color: '#FFFFFF', wordBreak: 'keep-all' }}>
-            {project.title}
-          </Box>
-        </>
-      ),
+      isClear: true,
     },
     description: <ProjectDescription project={project} />,
   }))

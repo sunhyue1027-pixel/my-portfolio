@@ -33,11 +33,23 @@ const HOLE = 8
  * @param {boolean} [isHighlighted] - 둘레 선 표시
  * @param {string} [scribbleColor] - 둘레 선 색 [기본값: 진한 네이비]
  * @param {import('react').ReactNode} [children] - 판 위 글씨 (제목 등)
+ * @param {boolean} [isClear] - 그림이 잘 보이는 CD: 가운데 구멍 · 은색 고리 · 반사 무늬 없이, 기울기도 약하게 (프로젝트 화면용)
  */
-function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = '#1C1F33', children }) {
+function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = '#1C1F33', isClear = false, children }) {
+  // 판 가운데 구멍 (isClear 면 구멍 없음)
+  const holeMask = isClear ? 'none' : `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`
+
   return (
-    // 비스듬히 기울인 입체 (참고 사이트처럼 타원으로 보이게)
-    <Box sx={{ position: 'relative', width: '100%', aspectRatio: '1', transform: 'perspective(1100px) rotateX(24deg) rotateY(-14deg) rotateZ(-6deg)', transformStyle: 'preserve-3d' }}>
+    // 비스듬히 기울인 입체 (참고 사이트처럼 타원으로 보이게). 그림이 잘 보여야 하는 CD 는 살짝만 기울임
+    <Box
+      sx={{
+        position: 'relative',
+        width: '100%',
+        aspectRatio: '1',
+        transform: isClear ? 'perspective(1100px) rotateX(10deg) rotateY(-6deg) rotateZ(-3deg)' : 'perspective(1100px) rotateX(24deg) rotateY(-14deg) rotateZ(-6deg)',
+        transformStyle: 'preserve-3d',
+      }}
+    >
       {/* 판: 그림 · 글씨 · 반사. 가운데는 mask 로 뚫어서 뒤 배경이 보임 */}
       <Box
         sx={{
@@ -47,16 +59,30 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           overflow: 'hidden',
           background,
           boxShadow: '0 34px 60px rgba(28, 31, 51, 0.28)',
-          WebkitMask: `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`,
-          mask: `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`,
+          WebkitMask: holeMask,
+          mask: holeMask,
         }}
       >
-        {image && (
+        {image && isClear && (
+          <>
+            {/* 그림이 잘 보이는 CD: 은은한 CD 홈(동심원) 위에, 화면 미리보기(4:3)를 원 안에 꼭 맞게 통째로
+                (원 안에 들어가는 가장 큰 4:3 사각형 = 지름의 80% × 60%) */}
+            <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'repeating-radial-gradient(circle, rgba(28, 31, 51, 0) 0 5px, rgba(28, 31, 51, 0.045) 5px 6px), radial-gradient(circle, #FFFFFF 0%, #EEF6FC 100%)' }} />
+            <Box
+              component="img"
+              src={image}
+              alt={imageAlt}
+              decoding="async"
+              sx={{ position: 'absolute', left: '10%', top: '20%', width: '80%', height: '60%', objectFit: 'cover', objectPosition: 'top', borderRadius: '6px', boxShadow: '0 6px 18px rgba(28, 31, 51, 0.18)', bgcolor: '#FFFFFF' }}
+            />
+          </>
+        )}
+        {image && !isClear && (
           <Box component="img" src={image} alt={imageAlt} decoding="async" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
         )}
         {children}
-        {/* 은은한 무지갯빛 반사 + 가는 홈(트랙) */}
-        <Box
+        {/* 은은한 무지갯빛 반사 + 가는 홈(트랙). 그림이 잘 보여야 하는 CD 는 생략 */}
+        {!isClear && <Box
           aria-hidden="true"
           sx={{
             position: 'absolute',
@@ -67,13 +93,13 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
             ].join(', '),
             pointerEvents: 'none',
           }}
-        />
+        />}
         {/* 바깥 테두리: 은색 림 */}
         <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: 'inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 0 4px rgba(28, 31, 51, 0.12)', pointerEvents: 'none' }} />
       </Box>
 
-      {/* 가운데 은색 고리 (구멍 둘레) */}
-      <Box
+      {/* 가운데 은색 고리 (구멍 둘레). 구멍 없는 CD 는 생략 */}
+      {!isClear && <Box
         aria-hidden="true"
         sx={{
           position: 'absolute',
@@ -86,7 +112,7 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           background: `radial-gradient(circle closest-side, transparent 0 ${(HOLE / (HOLE * 1.6)) * 100}%, rgba(236, 239, 245, 0.96) ${(HOLE / (HOLE * 1.6)) * 100 + 1}% 86%, rgba(190, 196, 208, 0.96) 87% 100%)`,
           pointerEvents: 'none',
         }}
-      />
+      />}
 
       {/* 마우스를 올리면: 손으로 그린 듯한 둘레 선이 그려짐 */}
       <Box
