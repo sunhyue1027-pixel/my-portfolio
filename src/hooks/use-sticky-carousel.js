@@ -8,10 +8,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다.
  *   (보이는 카드 번호가 바뀔 때만 state 갱신)
  *
- * - layout 'horizontal'(홈): 기울기 없이 가로로만 넘어가고, 가운데 온 카드가 살짝 커집니다.
+ * - layout 'horizontal': 기울기 없이 가로로만 넘어가고, 가운데 온 카드가 살짝 커집니다.
+ * - layout 'arc'(홈): 반원 선을 따라 넘어가고(가운데 카드가 맨 위), 가운데 카드가 살짝 커집니다.
+ *   반원 크기는 섹션의 CSS 변수 --arc-r 로 넘겨줍니다.
  *
  * @param {number} count - 카드 수
- * @param {'diagonal' | 'horizontal'} [layout] - 카드 배치 [기본값: 'diagonal']
+ * @param {'diagonal' | 'horizontal' | 'arc'} [layout] - 카드 배치 [기본값: 'diagonal']
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
  */
 export function useStickyCarousel(count, layout = 'diagonal') {
@@ -37,6 +39,30 @@ export function useStickyCarousel(count, layout = 'diagonal') {
       const position = ratio * (count - 1)
       const isMobile = viewportW < 600
       const isHorizontal = layout === 'horizontal'
+
+      // 반원(arc): 큰 원의 윗부분 선을 따라 카드가 돌아가듯 넘어감. 가운데 카드가 맨 위, 옆 카드는 선을 따라 내려가며 기울어짐
+      if (layout === 'arc') {
+        const radius = isMobile ? viewportW * 1.5 : Math.min(viewportW * 0.85, 1200)
+        const step = (isMobile ? viewportW * 0.86 : Math.min(viewportW * 0.36, 500)) / radius // 카드 한 칸 = 원 위 호의 각도(라디안)
+        section.style.setProperty('--arc-r', `${radius.toFixed(1)}px`) // 반원 선 크기 (CSS 에서 사용)
+        cardRefs.current.forEach((card, i) => {
+          if (!card) return
+          const offset = i - position
+          const distanceFromCenter = Math.abs(offset)
+          const angle = offset * step
+          const x = radius * Math.sin(angle)
+          const y = radius * (1 - Math.cos(angle)) // 가운데에서 멀수록 선을 따라 아래로
+          const nearness = 1 - Math.min(distanceFromCenter, 1)
+          const scale = (isMobile ? 0.9 : 0.86) + nearness * (isMobile ? 0.12 : 0.19) // 가운데 카드 살짝 확대
+          card.style.transform =
+            `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${((angle * 180) / Math.PI).toFixed(2)}deg) scale(${scale.toFixed(3)})`
+          card.style.opacity = distanceFromCenter > 2.2 ? '0' : String(1 - Math.max(distanceFromCenter - 1.2, 0) * 0.5) // 가까운 카드는 불투명 (뒤 반원 선이 비치지 않게)
+          card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
+        })
+        const nextIndex = Math.min(Math.max(Math.round(position), 0), count - 1)
+        setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex))
+        return
+      }
 
       // 카드 사이 간격: 사선은 옆으로 많이 + 위로 조금, 가로는 옆으로만
       const gapX = isMobile ? viewportW * 0.84 : Math.min(viewportW * (isHorizontal ? 0.38 : 0.34), isHorizontal ? 540 : 500)
