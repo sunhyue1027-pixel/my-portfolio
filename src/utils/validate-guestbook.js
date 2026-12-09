@@ -18,12 +18,8 @@ const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
  */
 export function validateGuestbook(values) {
   const errors = {};
-  const nickname = values.nickname.trim();
   const email = values.email.trim();
   const message = values.message.trim();
-
-  if (!nickname) errors.nickname = '아이디 또는 닉네임을 입력해 주세요.';
-  else if (nickname.length > GUESTBOOK_LIMITS.nickname) errors.nickname = `${GUESTBOOK_LIMITS.nickname}자 이내로 입력해 주세요.`;
 
   if (email && !EMAIL_PATTERN.test(email)) errors.email = '이메일 형식을 확인해 주세요.';
 

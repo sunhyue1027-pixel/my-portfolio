@@ -4,7 +4,8 @@ import Container from '@mui/material/Container';
 import useGuestbook from '../../hooks/use-guestbook';
 import { CONTACT_ITEMS } from './contact-data';
 import ContactInfoList from './contact-info-list';
-import { outlinedCardSx, TITLE_FONT } from './contact-styles';
+import { HOME_TITLE_SX } from '../../theme/theme';
+import { outlinedCardSx } from './contact-styles';
 import GuestbookForm from './guestbook-form';
 import GuestbookList from './guestbook-list';
 
@@ -49,16 +50,7 @@ function ContactSection({ isTransparent = false }) {
             <Box
               component="h2"
               id="contact-title"
-              sx={{
-                m: 0,
-                fontFamily: TITLE_FONT,
-                fontWeight: 800,
-                letterSpacing: '-0.02em',
-                fontSize: { xs: '2.8rem', md: '3.75rem' },
-                lineHeight: 1.2,
-                color: 'var(--heading-pink-strong)',
-                textShadow: 'none',
-              }}
+              sx={{ m: 0, lineHeight: 1.2, ...HOME_TITLE_SX }} // Category · About Me · Main Skills 제목과 같은 크기
             >
               Contact
             </Box>

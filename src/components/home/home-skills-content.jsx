@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
+import Reveal from '../Reveal'
 import SkillIcon from '../skills/skill-icon'
 import { usePortfolio } from '../../hooks/use-portfolio'
 
@@ -22,9 +23,11 @@ function HomeSkillsContent() {
       aria-label="메인 스킬"
       sx={{ mt: 4, mb: 0, mx: 'auto', p: 0, width: '100%', listStyle: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', rowGap: { xs: 2, sm: 3 } }}
     >
-      {mainSkills.map((skill) => (
-        <Box
+      {mainSkills.map((skill, i) => (
+        // 스크롤 등장: 스킬 아이콘이 차례로 떠오름
+        <Reveal
           component="li"
+          delay={i * 70}
           key={skill.id}
           sx={{
             width: '25%', // 한 줄에 4개씩: 4개·4개로 반듯하게 (마지막 줄은 가운데 정렬)
@@ -39,7 +42,7 @@ function HomeSkillsContent() {
             <SkillIcon name={skill.name} icon={skill.icon} category={skill.category} size={56} isPlain />
           </Box>
           <Typography sx={{ fontWeight: 800, fontSize: { xs: 13, sm: 14 }, color: 'var(--color-text-primary)', textAlign: 'center' }}>{skill.name}</Typography>
-        </Box>
+        </Reveal>
       ))}
     </Box>
   )

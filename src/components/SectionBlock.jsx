@@ -6,6 +6,7 @@ import CardContent from '@mui/material/CardContent'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
+import Reveal from './Reveal'
 import { getSectionTone } from '../data/section-tones'
 
 /**
@@ -68,73 +69,76 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
       }}
     >
       <Container maxWidth={large || isWide || isFullWidth ? 'lg' : 'md'}>
-        {isTitleOutside && heading}
-        <Card
-          {...(isLink ? { component: Link, to } : {})}
-          sx={{
-            display: 'block',
-            textAlign: 'center',
-            textDecoration: 'none',
-            bgcolor: isPlain ? 'transparent' : colors.card,
-            border: isPlain || large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
-            borderRadius: isPlain ? 0 : large ? { xs: '20px', md: '28px' } : 6, // Hero: 거의 사각형, 모서리만 살짝 둥글게
-            cursor: isLink ? 'pointer' : 'default',
-            transition: 'box-shadow 0.3s ease',
-            '@media (hover: hover)': { '&:hover': hoverSx },
-            '&:focus-visible': { outline: '3px solid var(--pastel-pink)', outlineOffset: 4, ...hoverSx },
-            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-          }}
-        >
-          {/* Hero 배너 맨 위 도톰한 브라운 띠 (홈페이지 상단 메뉴처럼, 모서리 둥근 부분의 위~아래 높이만큼)
-              data-nav-reveal: 이 띠가 화면 맨 위에 닿는 순간 상단 메뉴가 나타납니다 (use-masthead-scroll) */}
-          {large && <Box data-nav-reveal aria-hidden="true" sx={{ height: { xs: '20px', md: '28px' }, bgcolor: 'var(--brown)' }} />}
-          <CardContent
+        {/* 스크롤 등장: 제목 → 카드 순서로 떠오름 (첫 화면 Hero 는 바로 보임) */}
+        {isTitleOutside && <Reveal>{heading}</Reveal>}
+        <Reveal delay={isTitleOutside ? 120 : 0} isDisabled={large}>
+          <Card
+            {...(isLink ? { component: Link, to } : {})}
             sx={{
-              px: { xs: 3, sm: 6 },
-              py: large ? { xs: 8, sm: 12 } : isWide ? undefined : { xs: 4, sm: 6 },
-              // 넓은 카드(isWide): 더 높게, 글씨는 가운데보다 살짝 위 (아래 여백 > 위 여백)
-              ...(isWide && {
-                minHeight: { xs: 300, sm: 380, md: 440 },
-                // 위아래 여백을 같게 → 제목·문구·화살표 묶음이 카드 세로 가운데 (MUI CardContent 의 :last-child 아래 여백도 덮어씀)
-                pt: { xs: 5, sm: 7 },
-                '&, &:last-child': { pb: { xs: 5, sm: 7 } },
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }),
+              display: 'block',
+              textAlign: 'center',
+              textDecoration: 'none',
+              bgcolor: isPlain ? 'transparent' : colors.card,
+              border: isPlain || large || ['brown', 'navy', 'pinkCard'].includes(tone) ? 'none' : '1px solid var(--color-border)',
+              borderRadius: isPlain ? 0 : large ? { xs: '20px', md: '28px' } : 6, // Hero: 거의 사각형, 모서리만 살짝 둥글게
+              cursor: isLink ? 'pointer' : 'default',
+              transition: 'box-shadow 0.3s ease',
+              '@media (hover: hover)': { '&:hover': hoverSx },
+              '&:focus-visible': { outline: '3px solid var(--pastel-pink)', outlineOffset: 4, ...hoverSx },
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}
           >
-            {!isTitleOutside && heading}
-
-            {description && <Typography
+            {/* Hero 배너 맨 위 도톰한 브라운 띠 (홈페이지 상단 메뉴처럼, 모서리 둥근 부분의 위~아래 높이만큼)
+                data-nav-reveal: 이 띠가 화면 맨 위에 닿는 순간 상단 메뉴가 나타납니다 (use-masthead-scroll) */}
+            {large && <Box data-nav-reveal aria-hidden="true" sx={{ height: { xs: '20px', md: '28px' }, bgcolor: 'var(--brown)' }} />}
+            <CardContent
               sx={{
-                color: colors.sub,
-                opacity: large ? 0.85 : 1,
-                fontSize: { xs: 16, sm: large ? 19 : 17 },
-                lineHeight: 1.8,
-                maxWidth: 560,
-                mx: 'auto',
-                wordBreak: 'keep-all', // 한글 단어 중간에서 줄바꿈되지 않게
-                ...descriptionSx,
+                px: { xs: 3, sm: 6 },
+                py: large ? { xs: 8, sm: 12 } : isWide ? undefined : { xs: 4, sm: 6 },
+                // 넓은 카드(isWide): 더 높게, 글씨는 가운데보다 살짝 위 (아래 여백 > 위 여백)
+                ...(isWide && {
+                  minHeight: { xs: 300, sm: 380, md: 440 },
+                  // 위아래 여백을 같게 → 제목·문구·화살표 묶음이 카드 세로 가운데 (MUI CardContent 의 :last-child 아래 여백도 덮어씀)
+                  pt: { xs: 5, sm: 7 },
+                  '&, &:last-child': { pb: { xs: 5, sm: 7 } },
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }),
               }}
             >
-              {description}
-            </Typography>}
+              {!isTitleOutside && heading}
 
-            {children}
+              {description && <Typography
+                sx={{
+                  color: colors.sub,
+                  opacity: large ? 0.85 : 1,
+                  fontSize: { xs: 16, sm: large ? 19 : 17 },
+                  lineHeight: 1.8,
+                  maxWidth: 560,
+                  mx: 'auto',
+                  wordBreak: 'keep-all', // 한글 단어 중간에서 줄바꿈되지 않게
+                  ...descriptionSx,
+                }}
+              >
+                {description}
+              </Typography>}
 
-            {actions.length > 0 && (
-              <Box sx={{ mt: 4, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
-                {actions.map((action) => (
-                  <Button key={action.to} component={Link} to={action.to} variant={action.variant ?? 'contained'}>
-                    {action.label}
-                  </Button>
-                ))}
-              </Box>
-            )}
-          </CardContent>
-        </Card>
+              {children}
+
+              {actions.length > 0 && (
+                <Box sx={{ mt: 4, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
+                  {actions.map((action) => (
+                    <Button key={action.to} component={Link} to={action.to} variant={action.variant ?? 'contained'}>
+                      {action.label}
+                    </Button>
+                  ))}
+                </Box>
+              )}
+            </CardContent>
+          </Card>
+        </Reveal>
       </Container>
     </Box>
   )

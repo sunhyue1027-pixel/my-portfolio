@@ -7,7 +7,6 @@ import WaveDivider from '../components/WaveDivider'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
 import HomeAboutContent from '../components/home/home-about-content'
-import HomeHeroContent from '../components/home/home-hero-content'
 import HomeSkillsContent from '../components/home/home-skills-content'
 import { getSectionTone } from '../data/section-tones'
 import { useHeroProps } from '../hooks/use-hero-props'
@@ -27,7 +26,6 @@ const SECTIONS = [
     tone: 'sky',
     large: true,
     actions: [{ label: '프로젝트 보기', to: '/projects' }],
-    Content: HomeHeroContent,
   },
   {
     id: 'about',

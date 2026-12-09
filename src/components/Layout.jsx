@@ -4,6 +4,8 @@ import Box from '@mui/material/Box'
 import BrandMasthead from './BrandMasthead'
 import Navbar from './Navbar'
 import Footer from './Footer'
+import ScrollProgress from './ScrollProgress'
+import { useHideOnScroll } from '../hooks/use-hide-on-scroll'
 import { useMastheadScroll } from '../hooks/use-masthead-scroll'
 
 /**
@@ -16,6 +18,8 @@ function Layout() {
   const [mastheadRef, isNavVisible] = useMastheadScroll(pathname)
   // 큰 SEOEUN 로고는 홈에서만. 다른 페이지(About Me · Projects …)는 브라운 상단 메뉴가 처음부터 맨 위에 고정
   const isHome = pathname === '/'
+  // 아래로 스크롤하면 메뉴를 숨기고, 위로 스크롤하면 다시 보여줍니다
+  const isHiddenByScroll = useHideOnScroll()
 
   // 페이지를 이동하면 맨 위로 스크롤. 주소에 #id 가 있으면(예: /about#skills) 그 섹션으로 스크롤
   useEffect(() => {
@@ -26,7 +30,9 @@ function Layout() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <Navbar isVisible={!isHome || isNavVisible} />
+      {/* 맨 위 읽기 진행률 바 */}
+      <ScrollProgress />
+      <Navbar isVisible={(!isHome || isNavVisible) && !isHiddenByScroll} />
       {isHome ? (
         // 맨 위 큰 이름 로고 (아랫부분이 살짝 가려진 느낌, 스크롤하면 작아지며 상단 메뉴로 합쳐짐)
         <BrandMasthead ref={mastheadRef} />

@@ -12,7 +12,7 @@ import { GUESTBOOK_LIMITS, validateGuestbook, validatePhoto } from '../../utils/
 import { outlinedCardSx } from './contact-styles';
 import PhotoUploadField from './photo-upload-field';
 
-const INITIAL_VALUES = { nickname: '', email: '', affiliation: '', message: '' };
+const INITIAL_VALUES = { email: '', affiliation: '', message: '' };
 
 /** 밑줄형 입력창 (참고 이미지 "Enter your name" 스타일) */
 const underlineFieldSx = {
@@ -43,7 +43,7 @@ const noteFieldSx = {
 
 /**
  * 방명록 작성 폼
- * - 아이디/닉네임은 공개되고, 이메일은 DB에만 저장됩니다(비공개).
+ * - 아이디/닉네임 입력칸은 없음 (익명으로 저장). 이메일은 DB에만 저장됩니다(비공개).
  *
  * Props:
  * @param {function} onSubmit - (values, photo) => Promise, 저장 실패 시 throw [Required]
@@ -112,22 +112,13 @@ function GuestbookForm({ onSubmit }) {
       <Grid container columnSpacing={4} rowSpacing={2.5}>
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
-            {...fieldProps('nickname', '아이디 / 닉네임', GUESTBOOK_LIMITS.nickname)}
-            variant="standard"
-            required
-            sx={underlineFieldSx}
-            helperText={errors.nickname || '방명록에 표시돼요. 아이디나 닉네임 중 편한 걸로 적어 주세요.'}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
             {...fieldProps('affiliation', '소속 / 직업 (선택)', GUESTBOOK_LIMITS.affiliation)}
             variant="standard"
             sx={underlineFieldSx}
             helperText={errors.affiliation || '예: OO대학교, 프론트엔드 개발자'}
           />
         </Grid>
-        <Grid size={12}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             {...fieldProps('email', '이메일 (선택)', 254)}
             variant="standard"

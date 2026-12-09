@@ -8,11 +8,13 @@ import Typography from '@mui/material/Typography'
 import SkillCard from './skill-card'
 import SkillFormDialog from './skill-form-dialog'
 import { usePortfolio } from '../../hooks/use-portfolio'
+import { useSpreadOnScroll } from '../../hooks/use-spread-on-scroll'
 import { IS_EDIT_MODE } from '../../utils/edit-mode'
 
 /**
  * About Me 탭의 스킬 섹션
- * - 반응형 그리드: 모바일 1열 / 태블릿 2열 / 데스크탑 3열 (등록 순서대로)
+ * - 세로형 카드: 모바일 2열 / 넓은 화면은 칸 수 자동 (데스크톱 한 줄 7개)
+ * - 스크롤하면 가운데에 겹쳐 있던 카드들이 옆으로 펼쳐집니다 (useSpreadOnScroll)
  * - '스킬 추가' 버튼, 카드의 연필 버튼으로 추가·수정·삭제 → 홈 탭에 즉시 반영
  */
 function SkillsSection() {
@@ -20,6 +22,8 @@ function SkillsSection() {
   const { skills } = aboutMeData
   // dialog: null(닫힘) | { skill: null }(추가) | { skill }(수정)
   const [dialog, setDialog] = useState(null)
+  // 스크롤하면 카드가 가운데에서 옆으로 펼쳐지는 효과
+  const listRef = useSpreadOnScroll(skills.length)
 
   // 모든 카드에 같은 함수를 넘겨야 SkillCard 의 memo 가 동작합니다
   const handleEdit = useCallback((skill) => setDialog({ skill }), [])
@@ -57,20 +61,37 @@ function SkillsSection() {
 
       {skills.length > 0 ? (
         <Box
+          ref={listRef}
           component="ul"
           sx={{
+            '--spread': 1,
+            position: 'relative', // 카드 위치(offsetLeft/Top)를 목록 기준으로 재기 위해
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-            gap: 2.5,
+            // 모바일 2열 → 넓어지면 칸 수가 자동으로 늘어남 (데스크톱은 한 줄에 7개)
+            gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(auto-fill, minmax(140px, 1fr))' },
+            gap: { xs: 1.5, sm: 2 },
             listStyle: 'none',
             p: 0,
             m: 0,
           }}
         >
-          {skills.map((skill) => (
-            <li key={skill.id}>
+          {skills.map((skill, i) => (
+            <Box
+              component="li"
+              key={skill.id}
+              // 겹쳐 있을 때: 앞 카드가 위, 카드마다 살짝 다른 기울기 (카드 더미처럼)
+              style={{ '--tilt': `${(i % 2 ? 1 : -1) * (3 + (i % 3) * 2)}deg`, zIndex: skills.length - i }}
+              sx={{
+                position: 'relative',
+                // 가운데에 겹쳐 있다가(--spread 0) 스크롤하면 옆으로 펼쳐져 제자리(--spread 1)
+                transform:
+                  'translate3d(calc(var(--dx, 0px) * (1 - var(--spread))), calc(var(--dy, 0px) * (1 - var(--spread))), 0) rotate(calc(var(--tilt) * (1 - var(--spread))))',
+                willChange: 'transform',
+                '@media (prefers-reduced-motion: reduce)': { transform: 'none' },
+              }}
+            >
               <SkillCard skill={skill} onEdit={handleEdit} />
-            </li>
+            </Box>
           ))}
         </Box>
       ) : (

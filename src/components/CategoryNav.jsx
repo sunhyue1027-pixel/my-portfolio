@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
+import Reveal from './Reveal'
 import { LetterIcon, PersonIcon, SproutIcon, StarIcon } from './category-icons'
 import { DISPLAY_FONT, HOME_TITLE_SX } from '../theme/theme'
 
@@ -87,19 +88,20 @@ function CategoryNav() {
   return (
     <Box component="nav" aria-labelledby="category-title" sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 6, md: 9 } }}>
       <Container maxWidth="md">
-        <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 5 } }}>
+        <Reveal sx={{ textAlign: 'center', mb: { xs: 4, md: 5 } }}>
           <Typography id="category-title" variant="h2" sx={HOME_TITLE_SX}>
             Explore by Category
           </Typography>
-        </Box>
+        </Reveal>
 
         <Box
           component="ul"
           sx={{ display: 'grid', gridTemplateColumns: `repeat(${CATEGORIES.length}, 1fr)`, gap: { xs: 1, sm: 3 }, m: 0, p: 0, listStyle: 'none' }}
         >
-          {CATEGORIES.map(({ label, to, href, Icon }) => {
+          {CATEGORIES.map(({ label, to, href, Icon }, i) => {
             return (
-              <li key={label}>
+              // 스크롤 등장: CD 가 왼쪽부터 차례로 떠오름
+              <Reveal component="li" key={label} delay={120 + i * 90}>
                 <Box
                   component={to ? Link : 'a'}
                   {...(to ? { to } : { href })}
@@ -115,7 +117,7 @@ function CategoryNav() {
                   {/* 영문 이름만 (한글 설명은 사용자 요청으로 뺌) */}
                   <Box sx={{ textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: 13, sm: 16 }, whiteSpace: 'nowrap' }}>{label}</Box>
                 </Box>
-              </li>
+              </Reveal>
             )
           })}
         </Box>
