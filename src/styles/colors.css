@@ -1,117 +1,114 @@
 /* ============================================================
-   컬러 팔레트 디자인 시스템 — 파스텔 + 브라운 (레고트 스타일)
-   참고: '30 Shades of Pastel' 01 · 10 · 16 번을 더 화사하게 + 브라운 계열
-   - 메인: 10 Sky Blue #A9D4F2
-   - 보조: 16 Butter Yellow #FFE38F · 01 Baby Pink #FFC4CC
-   - 브라운: Coconut Shell #3B2414 (글자, 네비게이션)
-            Rose Brown #AE736B (장식) · Taupe #D7B6A5 (테두리, 카테고리)
-   - 기본 배경: 화이트 #FFFFFF (섹션마다 핑크·옐로·네이비퍼플을 섞어 씀)
+   컬러 팔레트 디자인 시스템 — Pinterest 팔레트 (https://kr.pinterest.com/pin/575616396148675494/)
+   - 배경: Transparent Yellow #F5EFC6 (팔레트 맨 위 색)
+   - 포인트: Sceptre Red #4D0E12 (제목 · 강조) + Cerulean Blue #A5BCD6 (하늘 포인트 · 면)
+   - 글씨 · 메뉴: Java Brown #231815
+   - Potting Soil(#4A2E27, 하늘색 밑 연한 브라운)은 사용자 요청으로 쓰지 않습니다.
+   - 변수 이름(pastel-pink, baby-pink 등)은 예전 이름 그대로 두고 값만 새 팔레트로 바꿨습니다.
+     (각 줄 끝 주석은 예전 색 설명일 수 있어요. 실제 색은 값 기준)
 
    ⚠️ 색을 바꿀 때는 src/theme/theme.js 의 palette 값도 같이 바꿔 주세요.
       (MUI는 색을 계산해야 해서 var() 대신 실제 hex 값이 필요합니다)
-   ⚠️ 파스텔 색은 글자색으로 쓰면 잘 안 보입니다.
-      글자·링크에는 진한 톤(--color-primary, --color-link)을 쓰고,
-      파스텔은 배경·버튼 채움·장식에만 씁니다.
    ============================================================ */
 
 :root {
   /* 팔레트 원색 (배경·장식용) */
-  --pastel-sky: #A9D4F2;
-  --pastel-sky-light: #E8F4FD;
-  --pastel-yellow: #FFE38F;
-  --pastel-yellow-light: #FFF6D6;
-  --pastel-pink: #FFC4CC;
-  --baby-pink: #FFD6E0;            /* 홈 About Me 카드: 맑은 베이비 핑크 */
-  --brown: #3B2414;                /* Coconut Shell: 본문 글자, 네비게이션 배경 */
-  --brown-rose: #AE736B;           /* 컬러표 제목의 로즈 브라운: 장식 점·포인트 (글자로는 큰 제목에만) */
+  --pastel-sky: #A5BCD6;
+  --pastel-sky-light: #DCE5EF;
+  --pastel-yellow: #F5EFC6;
+  --pastel-yellow-light: #FAF6DE;
+  --pastel-pink: #A5BCD6;
+  --baby-pink: #DCE5EF;            /* 연한 Cerulean 면 (개발 서버 편집 영역 등) */
+  --brown: #231815;                /* Java Brown: 상단 메뉴 · Hero 띠 · 연락처 카드 */
+  --brown-rose: #4D0E12;           /* Sceptre Red: 장식 점 · 포인트 */
   --taupe: #D7B6A5;                /* 22 Taupe: 스킬 카테고리 '도구 & 기타', 장식 */
   --latte: #EFE3D8;                /* 연한 브라운 면 (칩·구분 배경) */
   --cream: #FFF9F2;               /* 크림 (카드·글씨용 포인트) */
 
   /* 홈 섹션 배경 (섹션마다 색을 섞어 쓰기: 핑크 · 옐로 · 브라운 · 크림) */
-  --section-pink: #FFDDE2;
-  --section-yellow: #FFEDB5;
-  --section-brown: #3B2414;
-  --section-gray: #FFFFFF;         /* 화이트 (Projects) */
-  --section-white: #FFFFFF;        /* 흰 섹션 배경 (Main Skills) */
+  --section-pink: #DCE5EF;
+  --section-yellow: #F5EFC6;
+  --section-brown: #231815;
+  --section-gray: #F5EFC6;         /* 기본 배경과 같은 Transparent Yellow */
+  --section-white: #F5EFC6;        /* 기본 배경과 같은 Transparent Yellow */
   --navy-purple: #3D539A;          /* Projects 라운드 카드: 한 단계 밝은 블루 네이비 (노랑 제목 대비 5.7:1, 크림 글씨 6.9:1) */
   --point-yellow: #FFE45C;         /* 화사한 포인트 옐로 (Projects 제목) */
 
   /* 굵은 섹션 제목 (About Me · Main Skills · Projects · Contact …): 베이비 핑크 + 얇은 브라운 그림자
      (베이비 핑크만으로는 밝은 배경에서 흐릿해서, 스티커처럼 그림자로 윤곽을 잡아 줍니다) */
-  --heading-pink: #FFC4CC;
-  --heading-shadow: 2px 2px 0 #3B2414;
-  --heading-pink-strong: #FF9EB1;   /* 그림자 없는 제목용 조금 진한 베이비 핑크 (About Me · Category · Main Skills · Contact) */
+  --heading-pink: #4D0E12;
+  --heading-shadow: 2px 2px 0 #A5BCD6;
+  --heading-pink-strong: #4D0E12;   /* 그림자 없는 제목용 조금 진한 베이비 핑크 (About Me · Category · Main Skills · Contact) */
 
   /* 상단 메뉴 아래 큰 이름 로고 (SEOEUN) */
-  --masthead-ink: #111111;
+  --masthead-ink: #231815;
 
   /* Contact 아래 이메일 배너: 회색기 있는 화이트 + 베이비 핑크 이메일 + 검정 설명 */
-  --email-bg: #FFFFFF;
-  --email-ink: #FFC4CC;            /* 베이비 핑크 */
-  --email-ink-hover: #FF9FAE;
-  --contact-section: #FFE38F;      /* 홈 Contact 바깥 · 흐르는 스킬 줄 배경 (파스텔 옐로) */
-  --email-text: #1A1A1A;           /* 배너 안 설명 글씨 (검정) */
+  --email-bg: #F5EFC6;
+  --email-ink: #4D0E12;            /* 베이비 핑크 */
+  --email-ink-hover: #7A1F26;
+  --contact-section: #A5BCD6;      /* 홈 Contact 바깥 · 흐르는 스킬 줄 배경 (파스텔 옐로) */
+  --email-text: #231815;           /* 배너 안 설명 글씨 (검정) */
 
   /* Primary Colors (스카이 블루) */
-  --color-primary: #2F6A8F;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.6:1) */
-  --color-primary-light: #E8F4FD;  /* 연한 하늘 배경 (선택 상태, 태그 배경) */
-  --color-primary-dark: #245372;   /* 눌림/hover 상태 글자 */
-  --color-on-primary: #1C1F33;     /* 하늘색 버튼 위 글씨 (진한 네이비) */
+  --color-primary: #4D0E12;        /* 글자로 쓰는 진한 하늘색: 활성 메뉴, outlined 버튼 (크림 배경 대비 5.6:1) */
+  --color-primary-light: #DCE5EF;  /* 연한 하늘 배경 (선택 상태, 태그 배경) */
+  --color-primary-dark: #33090C;   /* 눌림/hover 상태 글자 */
+  --color-on-primary: #231815;     /* 하늘색 버튼 위 글씨 (진한 네이비) */
 
   /* Point Colors (브라운) */
-  --color-secondary: #3B2414;      /* 포인트: 배지, 로고 점, 포커스 링 */
-  --color-accent: #A8485A;         /* 강조 텍스트 (진한 핑크) */
-  --color-on-secondary: #FBF5EF;   /* 브라운 위 글씨 */
+  --color-secondary: #231815;      /* 포인트: 배지, 로고 점, 포커스 링 */
+  --color-accent: #4D0E12;         /* 강조 텍스트 (진한 핑크) */
+  --color-on-secondary: #F5EFC6;   /* 브라운 위 글씨 */
 
   /* Background Colors */
-  --color-bg-primary: #FFFFFF;     /* 기본 페이지 배경 (화이트) */
-  --color-bg-secondary: #FFF6D6;   /* 연한 옐로 섹션 배경 */
+  --color-bg-primary: #F5EFC6;     /* 기본 페이지 배경 (화이트) */
+  --color-bg-secondary: #FAF6DE;   /* 연한 옐로 섹션 배경 */
 
   /* Text Colors */
-  --color-text-primary: #1C1F33;   /* 제목, 본문 (진한 네이비, 거의 검정) */
-  --color-text-secondary: #4B5066; /* 보조 설명 (슬레이트 네이비) */
-  --color-text-muted: #A8968A;     /* 장식용 텍스트만 (대비 낮음) */
+  --color-text-primary: #231815;   /* 제목, 본문 (진한 네이비, 거의 검정) */
+  --color-text-secondary: #5C4F49; /* 보조 설명 (슬레이트 네이비) */
+  --color-text-muted: #9A8C7E;     /* 장식용 텍스트만 (대비 낮음) */
 
   /* Interactive Colors */
-  --color-button-primary: #A9D4F2; /* 버튼 채움은 파스텔 하늘 + 진한 네이비 글씨 */
-  --color-button-hover: #8FC5EC;
-  --color-link: #2F6A8F;
-  --color-link-hover: #A8485A;
+  --color-button-primary: #A5BCD6; /* 버튼 채움은 파스텔 하늘 + 진한 네이비 글씨 */
+  --color-button-hover: #8FAACA;
+  --color-link: #4D0E12;
+  --color-link-hover: #231815;
 
   /* 확장 변수 */
-  --color-bg-warm: #FFE38F;
-  --color-bg-gray: #F4EDE5;
-  --color-text-nav: #1C1F33;
+  --color-bg-warm: #F5EFC6;
+  --color-bg-gray: #ECE4BC;
+  --color-text-nav: #231815;
   --color-text-disabled: #C9BBAF;
-  --color-border-light: #F2E9DF;
-  --color-border: #EADFD3;
-  --color-border-strong: #DCC3B4;
-  --color-overlay: rgba(59, 36, 20, 0.45);
-  --color-shadow: rgba(59, 36, 20, 0.14);  /* 카드 hover 그림자 */
+  --color-border-light: #ECE4BC;
+  --color-border: #E0D6A8;
+  --color-border-strong: #CFC38E;
+  --color-overlay: rgba(35, 24, 21, 0.45);
+  --color-shadow: rgba(35, 24, 21, 0.14);  /* 카드 hover 그림자 */
 
   /* Projects 탭 전용: 밝은 배경 + 하늘색 포인트 */
-  --projects-bg: #FFFFFF;
-  --projects-surface: #FFFCF8;
-  --projects-point: #2F6A8F;       /* 하늘 포인트 글자 (카드 배경 대비 5.7:1) */
-  --projects-point-soft: #E8F4FD;  /* 뱃지·프레임 배경 */
-  --projects-point-mid: #A9D4F2;   /* 장식선, 스크롤바 */
+  --projects-bg: #F5EFC6;
+  --projects-surface: #FBF8E4;
+  --projects-point: #4D0E12;       /* 하늘 포인트 글자 (카드 배경 대비 5.7:1) */
+  --projects-point-soft: #DCE5EF;  /* 뱃지·프레임 배경 */
+  --projects-point-mid: #A5BCD6;   /* 장식선, 스크롤바 */
 
   /* Contact 섹션 전용 (변수 이름은 역할 기준: navy = 진한 잉크색, sky = 연한 채움색, pink = 포인트) */
-  --contact-bg: #FFF6D6;
-  --contact-surface: #FFFCF8;
-  --contact-border: #3B2414;
-  --contact-navy: #3B2414;
-  --contact-navy-hover: #5A3B26;
-  --contact-navy-soft: #F2E9DF;
-  --contact-sky: #A9D4F2;
-  --contact-on-navy: #FBF5EF;
-  --contact-pink: #FFC4CC;
-  --contact-pink-strong: #FF9FAE;
-  --contact-pink-ink: #A8485A;
-  --contact-text: #1C1F33;
-  --contact-text-sub: #4B5066;
-  --contact-text-on-sky: #3B2414;
+  --contact-bg: #F5EFC6;
+  --contact-surface: #FBF8E4;
+  --contact-border: #231815;
+  --contact-navy: #4D0E12;
+  --contact-navy-hover: #6B1A20;
+  --contact-navy-soft: #ECE4BC;
+  --contact-sky: #A5BCD6;
+  --contact-on-navy: #F5EFC6;
+  --contact-pink: #A5BCD6;
+  --contact-pink-strong: #8FAACA;
+  --contact-pink-ink: #4D0E12;
+  --contact-text: #231815;
+  --contact-text-sub: #5C4F49;
+  --contact-text-on-sky: #231815;
 }
 
 /* 다크모드: 브라운 배경 위에 파스텔 하늘·핑크를 포인트로 */

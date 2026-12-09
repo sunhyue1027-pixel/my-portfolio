@@ -5,7 +5,9 @@ import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT, HOME_TITLE_SX } from '../../theme/theme'
 
-const INK = '#1C1F33'
+/** Pinterest 팔레트 (colors.css 와 같은 값) */
+const INK = '#231815' // Java Brown: 글씨
+const CREAM = '#F5EFC6' // Transparent Yellow: 어두운 CD 위 글씨
 
 /**
  * CD 느낌 그라데이션: 진짜 CD 처럼 빛을 받아 결이 빙 도는 무지갯빛 (conic-gradient)
@@ -14,18 +16,18 @@ const INK = '#1C1F33'
 const cdGradient = ([light, mid, deep, glint]) =>
   `conic-gradient(from 25deg, ${mid}, ${light} 12%, ${deep} 24%, ${glint} 36%, ${mid} 48%, ${light} 60%, ${deep} 72%, ${glint} 86%, ${mid})`
 
-/** 핑크 · 블루 · 옐로 CD (밝은 / 중간 / 진한 / 반짝이는 색) */
-const PINK_CD = cdGradient(['#FFF1F4', '#FFD6E0', '#FFB3C2', '#FFFFFF'])
-const BLUE_CD = cdGradient(['#F1F8FE', '#CFE7F9', '#8EC5EC', '#FFFFFF'])
-const YELLOW_CD = cdGradient(['#FFFBEA', '#FFEBB0', '#FFD66B', '#FFFFFF'])
-/** 프로필 CD: 핑크 · 블루 · 옐로가 섞인 무지갯빛 */
-const PROFILE_CD = 'conic-gradient(from 10deg, #FFD6E0, #FFFFFF 12%, #CFE7F9 25%, #FFF1C2 38%, #FFFFFF 50%, #FFC4CC 62%, #A9D4F2 75%, #FFE38F 88%, #FFD6E0)'
+/** 팔레트 CD: Cerulean Blue · Sceptre Red · Java Brown (밝은 / 중간 / 진한 / 반짝이는 색) */
+const BLUE_CD = cdGradient(['#EEF3F9', '#C9D7E7', '#A5BCD6', '#FFFFFF'])
+const RED_CD = cdGradient(['#7A2A30', '#5E1419', '#4D0E12', '#B8737A'])
+const BROWN_CD = cdGradient(['#3A2C28', '#2B1F1B', '#231815', '#8C7B6E'])
+/** 프로필 CD: Cerulean · Transparent Yellow · 흰빛이 섞인 무지갯빛 */
+const PROFILE_CD = 'conic-gradient(from 10deg, #DCE5EF, #FFFFFF 12%, #A5BCD6 25%, #F5EFC6 38%, #FFFFFF 50%, #C9D7E7 62%, #FAF6DE 75%, #A5BCD6 88%, #DCE5EF)'
 
-/** 소개 섹션 id → 영문 제목 · CD 판 색 */
+/** 소개 섹션 id → 영문 제목 · CD 판 색 · 판 위 글씨 색 (어두운 CD 는 밝은 글씨) */
 const CHAPTERS = {
-  'dev-story': { label: 'Design Story', background: PINK_CD },
-  philosophy: { label: 'Philosophy', background: BLUE_CD },
-  personal: { label: 'Personal', background: YELLOW_CD },
+  'dev-story': { label: 'Design Story', background: BLUE_CD, ink: INK },
+  philosophy: { label: 'Philosophy', background: RED_CD, ink: CREAM },
+  personal: { label: 'Personal', background: BROWN_CD, ink: CREAM },
 }
 
 /**
@@ -56,18 +58,18 @@ function splitDescription(text = '') {
 }
 
 /** CD 판 위 큰 제목 (구멍 위쪽, 참고 사이트의 'Backrooms' 글씨 자리) */
-function DiscTitle({ children, top = '17%' }) {
+function DiscTitle({ children, top = '17%', color = INK }) {
   return (
-    <Box sx={{ position: 'absolute', top, left: '12%', right: '12%', textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 22, sm: 'clamp(22px, 3.6vh, 34px)' }, lineHeight: 1.05, letterSpacing: '-0.02em', color: INK }}>
+    <Box sx={{ position: 'absolute', top, left: '12%', right: '12%', textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 22, sm: 'clamp(22px, 3.6vh, 34px)' }, lineHeight: 1.05, letterSpacing: '-0.02em', color }}>
       {children}
     </Box>
   )
 }
 
 /** CD 판 아래쪽 작은 글씨 (참고 사이트의 감독 · 배우 이름 자리) */
-function DiscCaption({ children }) {
+function DiscCaption({ children, color = INK }) {
   return (
-    <Box sx={{ position: 'absolute', bottom: '13%', left: 0, right: 0, textAlign: 'center', fontFamily: DISPLAY_FONT, fontSize: { xs: 9, sm: 11 }, fontWeight: 700, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(28, 31, 51, 0.6)' }}>
+    <Box sx={{ position: 'absolute', bottom: '13%', left: 0, right: 0, textAlign: 'center', fontFamily: DISPLAY_FONT, fontSize: { xs: 9, sm: 11 }, fontWeight: 700, letterSpacing: '0.24em', textTransform: 'uppercase', color, opacity: 0.65 }}>
       {children}
     </Box>
   )
@@ -82,20 +84,20 @@ function DescriptionText({ children }) {
   )
 }
 
-/**
- * 홈 About Me 섹션: 소개 CD 4장 (참고: a24.raviklaassens.com)
- * - Profile(사진 · 이름) → Design Story → Philosophy → Personal
- * - CD 판은 진짜 CD 처럼 무지갯빛 그라데이션 (핑크 · 블루 · 옐로, 프로필은 세 색이 섞인 빛)
- * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다.
- *   마우스를 올리면 둘레에 흰 선이 그려지고 그 CD 의 설명으로 바뀝니다.
- * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
- */
 /** 설명을 CD 위 · 아래 두 부분으로 (DiscCarousel 의 descriptionTop · description) */
 function describe(text) {
   const [top, bottom] = splitDescription(text)
   return { descriptionTop: <DescriptionText>{top}</DescriptionText>, description: bottom ? <DescriptionText>{bottom}</DescriptionText> : null }
 }
 
+/**
+ * 홈 About Me 섹션: 소개 CD 4장 (참고: a24.raviklaassens.com)
+ * - Profile(사진 · 이름) → Design Story → Philosophy → Personal
+ * - CD 판은 진짜 CD 처럼 무지갯빛 그라데이션 (Pinterest 팔레트: Cerulean · Sceptre Red · Java Brown, 프로필은 섞인 빛)
+ * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다.
+ *   마우스를 올리면 둘레에 흰 선이 그려지고 그 CD 의 설명으로 바뀝니다.
+ * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
+ */
 function AboutCarousel() {
   const { basicInfo, sections } = usePortfolio().aboutMeData
   const infoRows = [
@@ -127,7 +129,7 @@ function AboutCarousel() {
       ...describe(basicInfo.tagline),
     },
     ...sections.map((section) => {
-      const chapter = CHAPTERS[section.id] ?? { label: 'Story', background: 'linear-gradient(150deg, #FFFFFF, #F2F0EE)' }
+      const chapter = CHAPTERS[section.id] ?? { label: 'Story', background: BLUE_CD, ink: INK }
       return {
         key: section.id,
         label: chapter.label,
@@ -136,8 +138,8 @@ function AboutCarousel() {
           background: chapter.background,
           content: (
             <>
-              <DiscTitle>{chapter.label}</DiscTitle>
-              <DiscCaption>SEOEUN · Web Designer</DiscCaption>
+              <DiscTitle color={chapter.ink}>{chapter.label}</DiscTitle>
+              <DiscCaption color={chapter.ink}>SEOEUN · Web Designer</DiscCaption>
             </>
           ),
         },
@@ -152,7 +154,7 @@ function AboutCarousel() {
       title="About Me"
       titleSx={HOME_TITLE_SX}
       items={items}
-      colors={{ bg: 'var(--color-bg-primary)', ink: INK, inkSub: '#4B5066', line: 'rgba(255, 158, 177, 0.7)', rule: 'rgba(28, 31, 51, 0.3)' }}
+      colors={{ bg: 'var(--color-bg-primary)', ink: INK, inkSub: '#5C4F49', line: '#A5BCD6', rule: 'rgba(35, 24, 21, 0.25)', accent: '#4D0E12' }}
       panelFrom="lg" // 위 설명과 겹치지 않게 정보표는 넓은 화면부터
     />
   )

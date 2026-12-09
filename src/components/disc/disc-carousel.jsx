@@ -197,7 +197,7 @@ const navButtonSx = {
   width: 44,
   height: 44,
   bgcolor: '#FFFFFF',
-  color: '#1C1F33',
+  color: '#231815',
   border: '1px solid rgba(59, 36, 20, 0.12)',
   '&:hover': { bgcolor: 'var(--pastel-sky-light)' },
   '&.Mui-disabled': { bgcolor: 'rgba(255, 255, 255, 0.5)', color: 'rgba(28, 31, 51, 0.3)' },

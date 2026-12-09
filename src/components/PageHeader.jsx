@@ -21,7 +21,7 @@ function PageHeader({ eyebrow, title }) {
             mb: 2,
             borderRadius: 999,
             bgcolor: 'var(--brown)',
-            color: '#FBF5EF',
+            color: '#F5EFC6',
             fontWeight: 700,
             fontSize: 13,
             letterSpacing: '0.12em',

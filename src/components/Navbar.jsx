@@ -15,8 +15,8 @@ const NAV_ITEMS = [{ label: 'Contact', to: '/#contact' }]
  * - 메뉴는 영문 대문자 + 넓은 자간 (누를 때·마우스 올림 때는 색 변화 없음)
  * - 배경은 브라운(Coconut Shell) + 크림 글씨. 다크모드에서도 같은 색을 씁니다.
  */
-const NAV_BG = '#3B2414'
-const NAV_TEXT = '#FBF5EF'
+const NAV_BG = '#231815' // Java Brown
+const NAV_TEXT = '#F5EFC6' // Transparent Yellow
 
 /**
  * @param {boolean} [isVisible] - false 면 화면 위로 숨김 (맨 위에서 큰 로고만 보일 때). 스크롤하면 내려옵니다.

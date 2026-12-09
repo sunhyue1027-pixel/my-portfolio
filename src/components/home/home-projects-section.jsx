@@ -18,13 +18,14 @@ const PALETTE = {
   blue: '#A5BCD6', // Cerulean Blue
   brown: '#231815', // Java Brown
 }
-const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.brown, PALETTE.yellow]
+// 배경이 Transparent Yellow 라 옐로 CD 는 묻혀서, 진한 색과 하늘색을 번갈아 씀
+const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.brown, PALETTE.blue]
 
 /** 섹션 문구 (예전 홈 Projects 문구) */
 const TITLE_TEXT = 'What kind of design are you looking for?'
 
-/** 흰 배경 */
-const BG = '#FFFFFF'
+/** 배경: 사이트 전체와 같은 Transparent Yellow */
+const BG = PALETTE.yellow
 
 /**
  * 문구 스타일: 속이 빈 외곽선 글씨 (Java Brown 테두리)
@@ -60,7 +61,7 @@ const COLORS = {
 const linkButtonSx = {
   color: PALETTE.brown,
   borderColor: PALETTE.brown,
-  '&:hover': { borderColor: PALETTE.brown, bgcolor: PALETTE.yellow },
+  '&:hover': { borderColor: PALETTE.brown, bgcolor: '#DCE5EF' }, // 연한 Cerulean
 }
 
 /** 설명 글 (왼쪽 정보표 · 좁은 화면은 CD 아래) */
@@ -90,7 +91,7 @@ function ProjectActions({ project }) {
 
 /**
  * 홈 Projects 섹션: 프로젝트 CD (참고: a24.raviklaassens.com)
- * - 흰 배경 + 'What kind of design are you looking for?' 외곽선 문구, 색은 Pinterest 팔레트 4가지
+ * - Transparent Yellow 배경 + 'What kind of design are you looking for?' 외곽선 문구, 색은 Pinterest 팔레트 4가지
  * - CD: 팔레트 색 판 + 가는 홈, 가운데 동그란 라벨이 프로젝트 화면 미리보기
  * - 넓은 화면: 왼쪽 정보표에 프로젝트 이름 · 번호 · 기술 · 설명 (참고 사이트처럼). 좁은 화면: CD 아래에 설명
  * - CD 아래에는 항상 Demo · GitHub 버튼. 가운데 CD 를 누르면 상세 페이지

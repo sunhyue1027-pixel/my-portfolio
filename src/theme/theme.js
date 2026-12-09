@@ -28,11 +28,12 @@ const theme = createTheme({
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#2F6A8F', light: '#E8F4FD', dark: '#245372', contrastText: '#FFFFFF' },
-        secondary: { main: '#3B2414', contrastText: '#FBF5EF' },
-        background: { default: '#FFFFFF', paper: '#FFFCF8' },
-        text: { primary: '#1C1F33', secondary: '#4B5066', disabled: '#C9BBAF' },
-        divider: '#EADFD3',
+        // Pinterest 팔레트: Sceptre Red · Cerulean Blue 포인트, Transparent Yellow 배경, Java Brown 글씨
+        primary: { main: '#4D0E12', light: '#DCE5EF', dark: '#33090C', contrastText: '#F5EFC6' },
+        secondary: { main: '#231815', contrastText: '#F5EFC6' },
+        background: { default: '#F5EFC6', paper: '#FBF8E4' },
+        text: { primary: '#231815', secondary: '#5C4F49', disabled: '#B8AE90' },
+        divider: '#E0D6A8',
       },
     },
     dark: {
