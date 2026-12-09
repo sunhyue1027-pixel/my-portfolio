@@ -117,8 +117,8 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
             pointerEvents: 'none',
           }}
         />}
-        {/* 바깥 테두리: 은색 림 */}
-        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: 'inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 0 4px rgba(28, 31, 51, 0.12)', pointerEvents: 'none' }} />
+        {/* 바깥 테두리: 얇고 살짝 투명한 흰 림 */}
+        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: 'inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), inset 0 0 0 2.5px rgba(28, 31, 51, 0.08)', pointerEvents: 'none' }} />
       </Box>
 
       {/* 가운데 은색 고리 (구멍 둘레). 구멍 없는 CD 는 생략 */}
