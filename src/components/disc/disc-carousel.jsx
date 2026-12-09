@@ -71,8 +71,8 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
       aria-labelledby={titleId}
       sx={{ position: 'relative', height: `calc(100svh + ${Math.max(count - 1, 0) * stepVh}vh)`, bgcolor: colors.bg }}
     >
-      {/* 화면에 고정되는 무대 */}
-      <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden' }}>
+      {/* 화면에 고정되는 무대 (--disc: CD 지름, 설명 · 정보표 위치도 이 값에 맞춤) */}
+      <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE }}>
         {/* 위 가운데: 섹션 제목, 또는 나란한 탭 */}
         <Box sx={{ position: 'absolute', zIndex: 20, top: { xs: 56, sm: 64 }, left: 0, right: 0, textAlign: 'center' }}>
           <Box component="h2" id={titleId} sx={tabs ? SR_ONLY_SX : { m: 0, ...titleSx }}>
@@ -102,39 +102,26 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           </Box>
         )}
 
-        {/* 설명 윗부분 (CD 위): 제목 바로 아래 */}
+        {/* 설명 윗부분: 가운데 CD 바로 위에 붙여서 */}
         {hasTopText && shown && (
           <Box
             key={`top-${shown.key}`}
             aria-live="polite"
-            sx={{ position: 'absolute', zIndex: 20, top: { xs: 112, sm: 140 }, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: { xs: '100%', lg: 'min(760px, calc(100% - 680px))' }, textAlign: 'center', color: colors.ink, ...fadeInSx }}
+            sx={{ position: 'absolute', zIndex: 20, bottom: `calc(${100 - CENTER_Y}% + ${TEXT_OFFSET_TOP})`, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: { xs: '100%', lg: 'min(760px, calc(100% - 680px))' }, textAlign: 'center', color: colors.ink, ...fadeInSx }}
           >
-            <Box sx={labelSx}>{shown.label}</Box>
             {shown.descriptionTop}
           </Box>
         )}
 
-        {/* CD 무대: 제목(+ 위 설명) 아래 ~ 아래 설명 위 */}
+        {/* CD 무대: 화면 전체, CD 중심은 CENTER_Y 높이 */}
         {count > 0 && (
-          <Box
-            component="ol"
-            sx={{
-              m: 0,
-              p: 0,
-              listStyle: 'none',
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: hasTopText ? { xs: '25%', sm: 'max(27%, 236px)' } : '12%', // 위 설명 자리 확보 (낮은 화면에서도 최소 236px)
-              bottom: hasTopText ? { xs: '30%', sm: '27%' } : { xs: '36%', sm: '32%' },
-            }}
-          >
+          <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', inset: 0 }}>
             {/* CD 가 따라 움직이는 반원 선 */}
             <Box
               aria-hidden="true"
               sx={{
                 position: 'absolute',
-                top: '50%',
+                top: `${CENTER_Y}%`,
                 left: '50%',
                 width: 'calc(var(--arc-r, 900px) * 2)',
                 height: 'calc(var(--arc-r, 900px) * 2)',
@@ -154,10 +141,10 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
                   ref={setCardRef(i)}
                   aria-roledescription="slide"
                   aria-label={`${i + 1} / ${count} ${item.label}`}
-                  sx={{ position: 'absolute', top: '50%', left: '50%', width: hasTopText ? DISC_WIDTH_WITH_TOP_TEXT : DISC_WIDTH, transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
+                  sx={{ position: 'absolute', top: `${CENTER_Y}%`, left: '50%', width: 'var(--disc)', transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
                 >
-                  {/* 뒤집기 효과 (li 의 위치 transform 과 따로) */}
-                  <Box sx={flipPhase ? FLIP_SX[flipPhase] : undefined}>
+                  {/* 탭 전환 효과 (li 의 위치 transform 과 따로): 가운데(시작) CD 만 대각선으로 뒤집히고, 나머지는 살짝 흐려졌다 나타남 */}
+                  <Box sx={flipPhase ? (isActive ? FLIP_SX : FADE_SX)[flipPhase] : undefined}>
                     <Box
                       {...(isLink ? { component: Link, to: item.to } : { component: 'button', type: 'button', onClick: () => goTo(i) })}
                       aria-label={isLink ? `${item.label} 자세히 보기` : `${item.label} 보기`}
@@ -180,7 +167,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           <Box
             key={shown.key}
             aria-live={hasTopText ? undefined : 'polite'}
-            sx={{ position: 'absolute', zIndex: 20, left: { xs: 20, sm: 32 }, right: { xs: 20, sm: 32 }, bottom: { xs: 32, sm: 48 }, textAlign: 'center', color: colors.ink, ...fadeInSx }}
+            sx={{ position: 'absolute', zIndex: 20, left: { xs: 20, sm: 32 }, right: { xs: 20, sm: 32 }, top: `calc(${CENTER_Y}% + ${TEXT_OFFSET_BOTTOM})`, textAlign: 'center', color: colors.ink, ...fadeInSx }}
           >
             {/* 작은 이름 라벨: 정보표에 이름이 있는 넓은 화면에서는 숨김 */}
             {!hasTopText && <Box sx={{ ...labelSx, ...(hasPanel ? { display: { xs: 'block', [panelFrom]: 'none' } } : null) }}>{shown.label}</Box>}
@@ -241,26 +228,48 @@ const TAB_FONT_SX = { fontSize: { xs: '1.6rem', sm: '2.2rem' }, lineHeight: 1.15
 /** 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글씨 */
 const SR_ONLY_SX = { position: 'absolute', width: 1, height: 1, p: 0, m: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }
 
-/** CD 뒤집기: 세로축(rotateY)으로 반 바퀴 돌아 옆으로 사라졌다가, 반대쪽에서 돌아 나타남 */
-const FLIP_DURATION = { out: 0.28, in: 0.36 }
+/**
+ * 탭 전환 효과
+ * - 가운데(시작) CD: 오른쪽 위 ↔ 왼쪽 아래 대각선 축(rotate3d(1, 1, 0))으로 돌아 사라졌다가, 반대쪽에서 돌아 나타남 (참고 사이트처럼)
+ * - 나머지 CD: 뒤집히지 않고 살짝 흐려졌다 나타남
+ */
+const FLIP_DURATION = { out: 0.32, in: 0.42 }
 const FLIP_SX = {
   out: {
     animation: `disc-flip-out ${FLIP_DURATION.out}s cubic-bezier(0.55, 0, 1, 0.45) both`,
-    '@keyframes disc-flip-out': { from: { transform: 'perspective(900px) rotateY(0deg)', opacity: 1 }, to: { transform: 'perspective(900px) rotateY(90deg)', opacity: 0.4 } },
+    '@keyframes disc-flip-out': { from: { transform: 'perspective(1000px) rotate3d(1, 1, 0, 0deg)' }, to: { transform: 'perspective(1000px) rotate3d(1, 1, 0, 90deg)' } },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
   in: {
     animation: `disc-flip-in ${FLIP_DURATION.in}s cubic-bezier(0, 0.55, 0.45, 1) both`,
-    '@keyframes disc-flip-in': { from: { transform: 'perspective(900px) rotateY(-90deg)', opacity: 0.4 }, to: { transform: 'perspective(900px) rotateY(0deg)', opacity: 1 } },
+    '@keyframes disc-flip-in': { from: { transform: 'perspective(1000px) rotate3d(1, 1, 0, -90deg)' }, to: { transform: 'perspective(1000px) rotate3d(1, 1, 0, 0deg)' } },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
 }
-/** 뒤집기 단계 길이(ms): 탭을 바꾸는 쪽(HomeDiscSection)에서 단계를 넘길 때 사용 */
+const FADE_SX = {
+  out: { opacity: 0.25, transition: `opacity ${FLIP_DURATION.out}s ease` },
+  in: {
+    animation: `disc-fade-in ${FLIP_DURATION.in}s ease both`,
+    '@keyframes disc-fade-in': { from: { opacity: 0.25 }, to: { opacity: 1 } },
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
+}
+/** 전환 단계 길이(ms): 탭을 바꾸는 쪽(HomeDiscSection)에서 단계를 넘길 때 사용 */
 export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1000 }
 
-/** CD 크기: 위 · 아래 설명이 있는 묶음(About Me)은 설명 자리만큼 조금 작게 */
-const DISC_WIDTH_WITH_TOP_TEXT = { xs: '66vw', sm: 'min(40vh, 420px)' }
-const DISC_WIDTH = { xs: '72vw', sm: 'min(46vh, 460px)' }
+/** CD 지름: About Me · Projects 똑같이 (휴대폰은 화면 너비 기준) */
+const DISC_SIZE = { xs: '72vw', sm: 'min(48vh, 500px)' }
+
+/** CD 중심 높이 (화면 높이 대비 %): 위 탭 자리만큼 살짝 아래 */
+const CENTER_Y = 53
+
+/**
+ * 가운데 CD 중심 → 위 · 아래 설명까지 거리 (CD 에 가깝게)
+ * - 위: 비스듬한 CD 의 윗부분은 실제로 낮아 보여서 확대된 반지름(0.56) 정도
+ * - 아래: 흰 둘레 선이 아래로 더 내려오므로 선 자리까지
+ */
+const TEXT_OFFSET_TOP = 'var(--disc) * 0.56 + 4px'
+const TEXT_OFFSET_BOTTOM = 'var(--disc) * 0.68 + 4px'
 
 /** 왼쪽 위 정보표 너비 */
 const PANEL_WIDTH = 280
@@ -268,14 +277,12 @@ const PANEL_WIDTH = 280
 /**
  * 정보표 위치
  * - 기본: 왼쪽 위 구석
- * - 1440px 이상: 제목 바로 아래, 가운데 CD(지름 min(46vh, 460px) × 확대 1.12) 왼쪽 끝에서 40px 떨어진 곳 → CD 와 가깝게.
- *   더 내리면 왼쪽 옆 CD 와 겹치므로 제목 바로 아래까지만
+ * - 1440px 이상: 탭 바로 아래, 가운데 CD(확대 1.12 → 반지름 0.56 × 지름) 왼쪽 끝에서 40px 떨어진 곳 → CD 와 가깝게
  */
 const PANEL_POSITION_SX = {
   top: 76,
   left: 32,
-  '@media (min-width: 1440px)': { top: 112, left: `max(32px, calc(50% - min(25.8vh, 258px) - ${PANEL_WIDTH}px - 40px))` },
+  '@media (min-width: 1440px)': { top: 112, left: `max(32px, calc(50% - var(--disc) * 0.56 - ${PANEL_WIDTH}px - 40px))` },
 }
-
 
 export default DiscCarousel
