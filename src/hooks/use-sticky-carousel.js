@@ -1,0 +1,87 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+/**
+ * 세로 스크롤 → 옆으로 넘어가는 카드 캐러셀 (참고: a24.raviklaassens.com)
+ * - 섹션은 화면보다 길고, 안쪽 무대(sticky)는 화면에 고정됩니다.
+ *   섹션을 스크롤한 비율(0 → 1)을 카드 위치(0 → 카드 수 - 1)로 바꿔서, 카드가 옆으로 넘어갑니다.
+ * - 카드는 '왼쪽 아래 → 오른쪽 위' 대각선 위에 놓이고, 가운데 카드가 가장 크고 앞뒤 카드는 작아지며 기울어집니다.
+ * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다.
+ *   (보이는 카드 번호가 바뀔 때만 state 갱신)
+ *
+ * @param {number} count - 카드 수
+ * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
+ */
+export function useStickyCarousel(count) {
+  const sectionRef = useRef(null)
+  const cardRefs = useRef([])
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  const setCardRef = useCallback((i) => (element) => {
+    cardRefs.current[i] = element
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return undefined
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const viewportW = window.innerWidth
+      const viewportH = window.innerHeight
+      const distance = section.offsetHeight - viewportH // 카드를 넘기는 데 쓰는 스크롤 길이
+      const ratio = distance > 0 ? Math.min(Math.max(-section.getBoundingClientRect().top / distance, 0), 1) : 0
+      const position = ratio * (count - 1)
+      const isMobile = viewportW < 600
+
+      // 카드 사이 간격: 옆으로 많이, 위로 조금 (대각선)
+      const gapX = isMobile ? viewportW * 0.84 : Math.min(viewportW * 0.34, 500)
+      const gapY = isMobile ? viewportH * 0.03 : Math.min(viewportH * 0.13, 120)
+
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return
+        const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
+        const distanceFromCenter = Math.abs(offset)
+        const scale = 1 - Math.min(distanceFromCenter, 2) * (isMobile ? 0.08 : 0.17)
+        const x = offset * gapX
+        const y = -offset * gapY
+        card.style.transform =
+          `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) ` +
+          `rotateY(${(-offset * 16).toFixed(2)}deg) rotateZ(${(offset * 3).toFixed(2)}deg) scale(${scale.toFixed(3)})`
+        card.style.opacity = distanceFromCenter > 2.2 ? '0' : String(Math.max(1 - Math.max(distanceFromCenter - 1, 0) * 0.6, 0))
+        card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
+      })
+
+      const nextIndex = Math.min(Math.max(Math.round(position), 0), count - 1)
+      setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [count])
+
+  /** i 번째 카드가 가운데 오는 스크롤 위치로 이동 (이전/다음 버튼) */
+  const goTo = useCallback(
+    (i) => {
+      const section = sectionRef.current
+      if (!section || count < 2) return
+      const target = Math.min(Math.max(i, 0), count - 1)
+      const distance = section.offsetHeight - window.innerHeight
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY
+      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: sectionTop + (distance * target) / (count - 1), behavior: isReduced ? 'auto' : 'smooth' })
+    },
+    [count],
+  )
+
+  return { sectionRef, setCardRef, activeIndex, goTo }
+}
