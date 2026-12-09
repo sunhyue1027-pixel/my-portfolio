@@ -15,8 +15,11 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @property {string} label - 짧은 영문/한글 이름 (정보표 큰 제목 · 설명 위 작은 라벨)
  * @property {{ background?: string, image?: string, imageAlt?: string, content?: import('react').ReactNode, isClear?: boolean }} art - CD 판 그림 (isClear: 구멍 · 반사 없이 그림이 잘 보이게)
  * @property {import('react').ReactNode} description - CD 아래 배경에 써질 설명 (참고 사이트의 리뷰 문구 자리)
+ * @property {import('react').ReactNode} [descriptionTop] - 있으면 설명을 CD 위 · 아래로 나눠서, 이 부분은 CD 위에
  * @property {{ label: string, value: import('react').ReactNode }[]} [rows] - 왼쪽 위 정보표 줄 (No. 는 자동)
  * @property {string} [to] - 있으면 가운데 CD 를 누를 때 이 주소로 이동 (예: 프로젝트 상세)
+ * @property {import('react').ReactNode} [details] - 있으면 넓은 화면에서 설명을 왼쪽 정보표 안에 (참고 사이트처럼), 좁은 화면은 CD 아래에
+ * @property {import('react').ReactNode} [actions] - CD 아래 버튼 (예: Demo · GitHub) — 화면 크기와 상관없이 항상 CD 아래
  */
 
 /**
@@ -30,7 +33,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {string} title - 위 가운데 섹션 제목
  * @param {object} titleSx - 제목 스타일
  * @param {DiscItem[]} items - CD 목록
- * @param {{ bg: string, ink: string, inkSub: string, line: string, rule: string }} colors - 배경 · 글씨 · 반원 선 · 정보표 줄 색
+ * @param {{ bg: string, ink: string, inkSub: string, line: string, rule: string, accent?: string }} colors - 배경 · 글씨 · 반원 선 · 정보표 줄 · 포인트(진행 점) 색
  * @param {number} [stepVh] - CD 한 장 넘기는 스크롤 길이(vh) [기본값: 65]
  * @param {'md' | 'lg'} [panelFrom] - 왼쪽 위 정보표가 보이기 시작하는 화면 너비 (제목이 길면 'lg') [기본값: 'md']
  */
@@ -43,6 +46,15 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
   const shown = items[shownIndex]
   const counter = `${String(shownIndex + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`
   const titleId = `${id}-title`
+  // 설명을 CD 위 · 아래로 나눠 보여주는 섹션인지 (About Me)
+  const hasTopText = items.some((item) => item.descriptionTop)
+  /** 설명이 바뀔 때 살짝 떠오르며 나타나는 효과 */
+  const fadeInSx = {
+    animation: 'disc-desc-in 0.45s ease both',
+    '@keyframes disc-desc-in': { from: { opacity: 0, transform: 'translate3d(0, 12px, 0)' }, to: { opacity: 1, transform: 'none' } },
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+  }
+  const labelSx = { fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: colors.inkSub, mb: 1.25 }
 
   return (
     <Box
@@ -72,10 +84,36 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
             </Box>
           ))}
           <Box sx={{ borderTop: `1px solid ${colors.rule}` }} />
+          {/* 정보표 아래 설명 (참고 사이트처럼 왼쪽에) */}
+          {shown.details && <Box key={`details-${shown.key}`} sx={{ mt: 2, ...fadeInSx }}>{shown.details}</Box>}
         </Box>
 
-        {/* CD 무대: 제목 아래 ~ 설명 위 */}
-        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', left: 0, right: 0, top: '12%', bottom: { xs: '36%', sm: '32%' } }}>
+        {/* 설명 윗부분 (CD 위): 제목 바로 아래 */}
+        {hasTopText && (
+          <Box
+            key={`top-${shown.key}`}
+            aria-live="polite"
+            sx={{ position: 'absolute', zIndex: 20, top: { xs: 112, sm: 140 }, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: { xs: '100%', lg: 'min(760px, calc(100% - 680px))' }, textAlign: 'center', color: colors.ink, ...fadeInSx }}
+          >
+            <Box sx={labelSx}>{shown.label}</Box>
+            {shown.descriptionTop}
+          </Box>
+        )}
+
+        {/* CD 무대: 제목(+ 위 설명) 아래 ~ 아래 설명 위 */}
+        <Box
+          component="ol"
+          sx={{
+            m: 0,
+            p: 0,
+            listStyle: 'none',
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: hasTopText ? { xs: '25%', sm: 'max(27%, 236px)' } : '12%', // 위 설명 자리 확보 (낮은 화면에서도 최소 236px)
+            bottom: hasTopText ? { xs: '30%', sm: '27%' } : { xs: '36%', sm: '32%' },
+          }}
+        >
           {/* CD 가 따라 움직이는 반원 선 */}
           <Box
             aria-hidden="true"
@@ -103,7 +141,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
                 aria-label={`${i + 1} / ${count} ${item.label}`}
                 onMouseEnter={() => setHoveredIndex(i)}
                 onMouseLeave={() => setHoveredIndex(null)}
-                sx={{ position: 'absolute', top: '50%', left: '50%', width: { xs: '66vw', sm: 'min(40vh, 400px)' }, transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
+                sx={{ position: 'absolute', top: '50%', left: '50%', width: hasTopText ? { xs: '62vw', sm: 'min(35vh, 380px)' } : { xs: '66vw', sm: 'min(40vh, 400px)' } /* 위 · 아래 설명이 있으면 CD 를 조금 작게 */, transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
               >
                 <Box
                   {...(isLink ? { component: Link, to: item.to } : { component: 'button', type: 'button', onClick: () => goTo(i) })}
@@ -112,7 +150,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
                   onBlur={() => setHoveredIndex(null)}
                   sx={{ display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: 'pointer', color: 'inherit', textDecoration: 'none', borderRadius: '50%', WebkitTapHighlightColor: 'transparent', '&:focus-visible': { outline: 'none' } }}
                 >
-                  <CdDisc background={item.art.background} image={item.art.image} imageAlt={item.art.imageAlt} isClear={item.art.isClear} isHighlighted={hoveredIndex === i} scribbleColor={colors.ink}>
+                  <CdDisc background={item.art.background} image={item.art.image} imageAlt={item.art.imageAlt} isClear={item.art.isClear} isHighlighted={hoveredIndex === i}>
                     {item.art.content}
                   </CdDisc>
                 </Box>
@@ -121,27 +159,18 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           })}
         </Box>
 
-        {/* CD 아래 배경: 설명 (스크롤로 가운데 온 CD, 또는 마우스를 올린 CD). 바뀌면 살짝 떠오르며 나타남 */}
+        {/* CD 아래 배경: 설명 (스크롤로 가운데 온 CD, 또는 마우스를 올린 CD). 위 · 아래로 나누는 섹션은 아랫부분만 */}
         <Box
           key={shown.key}
-          aria-live="polite"
-          sx={{
-            position: 'absolute',
-            zIndex: 20,
-            left: { xs: 20, sm: 32 },
-            right: { xs: 20, sm: 32 },
-            bottom: { xs: 84, sm: 100 },
-            textAlign: 'center',
-            color: colors.ink,
-            animation: 'disc-desc-in 0.45s ease both',
-            '@keyframes disc-desc-in': { from: { opacity: 0, transform: 'translate3d(0, 12px, 0)' }, to: { opacity: 1, transform: 'none' } },
-            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-          }}
+          aria-live={hasTopText ? undefined : 'polite'}
+          sx={{ position: 'absolute', zIndex: 20, left: { xs: 20, sm: 32 }, right: { xs: 20, sm: 32 }, bottom: { xs: 84, sm: 100 }, textAlign: 'center', color: colors.ink, ...fadeInSx }}
         >
-          <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: colors.inkSub, mb: 1.25 }}>
-            {shown.label}
+          {/* 설명이 왼쪽 정보표로 가는 섹션은 넓은 화면에서 여기서 숨기고 버튼만 */}
+          <Box sx={shown.details ? { display: { xs: 'block', [panelFrom]: 'none' } } : undefined}>
+            {!hasTopText && <Box sx={labelSx}>{shown.label}</Box>}
+            {shown.description}
           </Box>
-          {shown.description}
+          {shown.actions && <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>{shown.actions}</Box>}
         </Box>
 
         {/* 아래: 이전 / 진행 점 / 다음 */}
@@ -151,7 +180,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 65, panelFro
           </IconButton>
           <Box sx={{ display: 'flex', gap: 1 }} aria-hidden="true">
             {items.map((item, i) => (
-              <Box key={item.key} sx={{ width: i === activeIndex ? 22 : 8, height: 8, borderRadius: 999, bgcolor: i === activeIndex ? 'var(--heading-pink-strong)' : colors.rule, transition: 'width 0.3s ease, background-color 0.3s ease' }} />
+              <Box key={item.key} sx={{ width: i === activeIndex ? 22 : 8, height: 8, borderRadius: 999, bgcolor: i === activeIndex ? (colors.accent ?? 'var(--heading-pink-strong)') : colors.rule, transition: 'width 0.3s ease, background-color 0.3s ease' }} />
             ))}
           </Box>
           <IconButton aria-label="다음" onClick={() => goTo(activeIndex + 1)} disabled={activeIndex === count - 1} sx={navButtonSx}>

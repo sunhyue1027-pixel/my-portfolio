@@ -31,11 +31,11 @@ const HOLE = 8
  * @param {string} [image] - 판 전체를 덮는 그림 주소
  * @param {string} [imageAlt] - 그림 대체 텍스트
  * @param {boolean} [isHighlighted] - 둘레 선 표시
- * @param {string} [scribbleColor] - 둘레 선 색 [기본값: 진한 네이비]
+ * @param {string} [scribbleColor] - 둘레 선 색 [기본값: 흰색 (흰 배경에서도 보이도록 옅은 그림자)]
  * @param {import('react').ReactNode} [children] - 판 위 글씨 (제목 등)
  * @param {boolean} [isClear] - 그림이 잘 보이는 CD: 가운데 구멍 · 은색 고리 · 반사 무늬 없이, 기울기도 약하게 (프로젝트 화면용)
  */
-function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = '#1C1F33', isClear = false, children }) {
+function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = '#FFFFFF', isClear = false, children }) {
   // 판 가운데 구멍 (isClear 면 구멍 없음)
   const holeMask = isClear ? 'none' : `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`
 
@@ -65,15 +65,38 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
       >
         {image && isClear && (
           <>
-            {/* 그림이 잘 보이는 CD: 은은한 CD 홈(동심원) 위에, 화면 미리보기(4:3)를 원 안에 꼭 맞게 통째로
-                (원 안에 들어가는 가장 큰 4:3 사각형 = 지름의 80% × 60%) */}
-            <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'repeating-radial-gradient(circle, rgba(28, 31, 51, 0) 0 5px, rgba(28, 31, 51, 0.045) 5px 6px), radial-gradient(circle, #FFFFFF 0%, #EEF6FC 100%)' }} />
+            {/* 그림이 잘 보이는 CD: 색 판(background) 위 가는 CD 홈(동심원) + 은은한 빛 반사 */}
+            <Box
+              aria-hidden="true"
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                background: [
+                  'repeating-radial-gradient(circle, rgba(255, 255, 255, 0) 0 4px, rgba(255, 255, 255, 0.07) 4px 5px)',
+                  'conic-gradient(from 40deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.22) 45deg, rgba(255,255,255,0) 95deg, rgba(255,255,255,0) 200deg, rgba(255,255,255,0.16) 250deg, rgba(255,255,255,0) 300deg)',
+                ].join(', '),
+              }}
+            />
+            {/* 가운데 동그란 라벨 = 프로젝트 화면 미리보기 (CD 라벨처럼 흰 테두리) */}
             <Box
               component="img"
               src={image}
               alt={imageAlt}
               decoding="async"
-              sx={{ position: 'absolute', left: '10%', top: '20%', width: '80%', height: '60%', objectFit: 'cover', objectPosition: 'top', borderRadius: '6px', boxShadow: '0 6px 18px rgba(28, 31, 51, 0.18)', bgcolor: '#FFFFFF' }}
+              sx={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                width: '76%',
+                height: '76%',
+                transform: 'translate(-50%, -50%)',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                objectPosition: 'top center',
+                bgcolor: '#FFFFFF',
+                border: '4px solid rgba(255, 255, 255, 0.92)',
+                boxShadow: '0 0 0 1px rgba(35, 24, 21, 0.12), 0 8px 22px rgba(35, 24, 21, 0.25)',
+              }}
             />
           </>
         )}
@@ -119,7 +142,7 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
         component="svg"
         aria-hidden="true"
         viewBox="0 0 200 200"
-        sx={{ position: 'absolute', inset: '-9%', width: '118%', height: '118%', overflow: 'visible', pointerEvents: 'none' }}
+        sx={{ position: 'absolute', inset: '-9%', width: '118%', height: '118%', overflow: 'visible', pointerEvents: 'none', filter: 'drop-shadow(0 1px 1.5px rgba(28, 31, 51, 0.45))' }} // 흰 선이 흰 배경에서도 보이게 옅은 그림자
       >
         <Box
           component="path"
@@ -128,7 +151,7 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           sx={{
             fill: 'none',
             stroke: scribbleColor,
-            strokeWidth: 1.3,
+            strokeWidth: 1.6,
             strokeLinecap: 'round',
             strokeLinejoin: 'round',
             strokeDasharray: 1,

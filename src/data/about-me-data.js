@@ -10,6 +10,7 @@
 export const aboutMeData = {
   basicInfo: {
     name: '배서은',
+    englishName: 'Seoeun', // 홈 Hero 영어 인사에 쓰는 이름
     education: '',
     major: '웹디자이너',
     experience: '신입',

@@ -7,11 +7,52 @@ import { DISPLAY_FONT, HOME_TITLE_SX } from '../../theme/theme'
 
 const INK = '#1C1F33'
 
+/**
+ * CD 느낌 그라데이션: 진짜 CD 처럼 빛을 받아 결이 빙 도는 무지갯빛 (conic-gradient)
+ * @param {string[]} tones - 기본 색 계열 (밝은 → 진한)
+ */
+const cdGradient = ([light, mid, deep, glint]) =>
+  `conic-gradient(from 25deg, ${mid}, ${light} 12%, ${deep} 24%, ${glint} 36%, ${mid} 48%, ${light} 60%, ${deep} 72%, ${glint} 86%, ${mid})`
+
+/** 핑크 · 블루 · 옐로 CD (밝은 / 중간 / 진한 / 반짝이는 색) */
+const PINK_CD = cdGradient(['#FFF1F4', '#FFD6E0', '#FFB3C2', '#FFFFFF'])
+const BLUE_CD = cdGradient(['#F1F8FE', '#CFE7F9', '#8EC5EC', '#FFFFFF'])
+const YELLOW_CD = cdGradient(['#FFFBEA', '#FFEBB0', '#FFD66B', '#FFFFFF'])
+/** 프로필 CD: 핑크 · 블루 · 옐로가 섞인 무지갯빛 */
+const PROFILE_CD = 'conic-gradient(from 10deg, #FFD6E0, #FFFFFF 12%, #CFE7F9 25%, #FFF1C2 38%, #FFFFFF 50%, #FFC4CC 62%, #A9D4F2 75%, #FFE38F 88%, #FFD6E0)'
+
 /** 소개 섹션 id → 영문 제목 · CD 판 색 */
 const CHAPTERS = {
-  'dev-story': { label: 'Design Story', background: 'linear-gradient(150deg, #FFD6E0 0%, #FFC4CC 55%, #FFB3C2 100%)' },
-  philosophy: { label: 'Philosophy', background: 'linear-gradient(150deg, #FFF1C2 0%, #FFE38F 60%, #FFD66B 100%)' },
-  personal: { label: 'Personal', background: 'linear-gradient(150deg, #E8F4FD 0%, #A9D4F2 60%, #8EC5EC 100%)' },
+  'dev-story': { label: 'Design Story', background: PINK_CD },
+  philosophy: { label: 'Philosophy', background: BLUE_CD },
+  personal: { label: 'Personal', background: YELLOW_CD },
+}
+
+/**
+ * 설명 글을 CD 위 · 아래 두 부분으로 나눕니다.
+ * - 줄바꿈이 있으면 앞쪽 줄들(글자 수 절반까지)은 위, 나머지는 아래
+ * - 한 문장이면 쉼표(,) 뒤에서 나누고, 쉼표가 없으면 가운데 띄어쓰기에서 나눔
+ * @param {string} text
+ * @returns {[string, string]} [위, 아래]
+ */
+function splitDescription(text = '') {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
+  if (lines.length > 1) {
+    // 위쪽은 CD 와 제목 사이라 자리가 좁음 → 글자 수가 전체의 절반을 넘지 않을 때까지만 줄을 담음 (최소 한 줄)
+    const total = lines.reduce((sum, line) => sum + line.length, 0)
+    let count = 1
+    let used = lines[0].length
+    while (count < lines.length - 1 && used + lines[count].length <= total / 2) {
+      used += lines[count].length
+      count += 1
+    }
+    return [lines.slice(0, count).join('\n'), lines.slice(count).join('\n')]
+  }
+  const sentence = lines[0] ?? ''
+  const comma = sentence.indexOf(',')
+  if (comma > 0 && comma < sentence.length - 1) return [sentence.slice(0, comma + 1), sentence.slice(comma + 1).trim()]
+  const middle = sentence.indexOf(' ', Math.floor(sentence.length / 2))
+  return middle > 0 ? [sentence.slice(0, middle), sentence.slice(middle + 1)] : [sentence, '']
 }
 
 /** CD 판 위 큰 제목 (구멍 위쪽, 참고 사이트의 'Backrooms' 글씨 자리) */
@@ -35,7 +76,7 @@ function DiscCaption({ children }) {
 /** 설명 글 (CD 아래 배경) */
 function DescriptionText({ children }) {
   return (
-    <Box component="p" sx={{ m: 0, mx: 'auto', maxWidth: 760, fontSize: { xs: 15, sm: 19 }, fontWeight: 500, lineHeight: 1.75, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
+    <Box component="p" sx={{ m: 0, mx: 'auto', maxWidth: 760, fontSize: { xs: 14.5, sm: 16, lg: 17 }, fontWeight: 500, lineHeight: 1.65, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
       {children}
     </Box>
   )
@@ -44,9 +85,17 @@ function DescriptionText({ children }) {
 /**
  * 홈 About Me 섹션: 소개 CD 4장 (참고: a24.raviklaassens.com)
  * - Profile(사진 · 이름) → Design Story → Philosophy → Personal
- * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 마우스를 올리면 둘레에 선이 그려지며 그 CD 의 설명이 아래에 나옵니다.
+ * - CD 판은 진짜 CD 처럼 무지갯빛 그라데이션 (핑크 · 블루 · 옐로, 프로필은 세 색이 섞인 빛)
+ * - 스크롤하면 CD 가 반원 선을 따라 넘어가고, 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다.
+ *   마우스를 올리면 둘레에 흰 선이 그려지고 그 CD 의 설명으로 바뀝니다.
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
  */
+/** 설명을 CD 위 · 아래 두 부분으로 (DiscCarousel 의 descriptionTop · description) */
+function describe(text) {
+  const [top, bottom] = splitDescription(text)
+  return { descriptionTop: <DescriptionText>{top}</DescriptionText>, description: bottom ? <DescriptionText>{bottom}</DescriptionText> : null }
+}
+
 function AboutCarousel() {
   const { basicInfo, sections } = usePortfolio().aboutMeData
   const infoRows = [
@@ -61,7 +110,7 @@ function AboutCarousel() {
       label: 'Profile',
       rows: infoRows,
       art: {
-        background: 'linear-gradient(160deg, #F4F9FE 0%, #D7ECFB 55%, #A9D4F2 100%)',
+        background: PROFILE_CD,
         content: (
           <>
             <DiscTitle top="14%">{basicInfo.name}</DiscTitle>
@@ -75,7 +124,7 @@ function AboutCarousel() {
           </>
         ),
       },
-      description: <DescriptionText>{basicInfo.tagline}</DescriptionText>,
+      ...describe(basicInfo.tagline),
     },
     ...sections.map((section) => {
       const chapter = CHAPTERS[section.id] ?? { label: 'Story', background: 'linear-gradient(150deg, #FFFFFF, #F2F0EE)' }
@@ -92,7 +141,7 @@ function AboutCarousel() {
             </>
           ),
         },
-        description: <DescriptionText>{section.content}</DescriptionText>,
+        ...describe(section.content),
       }
     }),
   ]
@@ -104,6 +153,7 @@ function AboutCarousel() {
       titleSx={HOME_TITLE_SX}
       items={items}
       colors={{ bg: 'var(--color-bg-primary)', ink: INK, inkSub: '#4B5066', line: 'rgba(255, 158, 177, 0.7)', rule: 'rgba(28, 31, 51, 0.3)' }}
+      panelFrom="lg" // 위 설명과 겹치지 않게 정보표는 넓은 화면부터
     />
   )
 }

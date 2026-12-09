@@ -20,7 +20,6 @@ const HERO_SECTION = {
   id: 'hero',
   tone: 'sky',
   large: true,
-  actions: [{ label: '프로젝트 보기', to: '/#projects' }],
 }
 
 const CONTACT_BG = 'var(--contact-section)' // Contact 바깥 파스텔 옐로
