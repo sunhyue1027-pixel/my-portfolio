@@ -105,7 +105,8 @@ export function useAboutDiscItems() {
         background: PROFILE.background,
         content: (
           <>
-            <DiscTitle top="14%" color={PROFILE.ink}>{basicInfo.name}</DiscTitle>
+            {/* CD 에 적히는 영어 이름 (Elsie), 없으면 한글 이름 */}
+            <DiscTitle top="14%" color={PROFILE.ink}>{basicInfo.discName || basicInfo.name}</DiscTitle>
             {/* 캐릭터(또는 사진)는 구멍 아래쪽에 둥근 스티커처럼 (얼굴이 구멍에 가리지 않게) */}
             <Box
               component="img"
