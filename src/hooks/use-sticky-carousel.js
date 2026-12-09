@@ -8,10 +8,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다.
  *   (보이는 카드 번호가 바뀔 때만 state 갱신)
  *
+ * - layout 'horizontal'(홈): 기울기 없이 가로로만 넘어가고, 가운데 온 카드가 살짝 커집니다.
+ *
  * @param {number} count - 카드 수
+ * @param {'diagonal' | 'horizontal'} [layout] - 카드 배치 [기본값: 'diagonal']
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
  */
-export function useStickyCarousel(count) {
+export function useStickyCarousel(count, layout = 'diagonal') {
   const sectionRef = useRef(null)
   const cardRefs = useRef([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -33,22 +36,32 @@ export function useStickyCarousel(count) {
       const ratio = distance > 0 ? Math.min(Math.max(-section.getBoundingClientRect().top / distance, 0), 1) : 0
       const position = ratio * (count - 1)
       const isMobile = viewportW < 600
+      const isHorizontal = layout === 'horizontal'
 
-      // 카드 사이 간격: 옆으로 많이, 위로 조금 (대각선)
-      const gapX = isMobile ? viewportW * 0.84 : Math.min(viewportW * 0.34, 500)
-      const gapY = isMobile ? viewportH * 0.03 : Math.min(viewportH * 0.13, 120)
+      // 카드 사이 간격: 사선은 옆으로 많이 + 위로 조금, 가로는 옆으로만
+      const gapX = isMobile ? viewportW * 0.84 : Math.min(viewportW * (isHorizontal ? 0.38 : 0.34), isHorizontal ? 540 : 500)
+      const gapY = isHorizontal ? 0 : isMobile ? viewportH * 0.03 : Math.min(viewportH * 0.13, 120)
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return
-        const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
+        const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽), 양수 = 다음 카드(오른쪽)
         const distanceFromCenter = Math.abs(offset)
-        const scale = 1 - Math.min(distanceFromCenter, 2) * (isMobile ? 0.08 : 0.17)
         const x = offset * gapX
         const y = -offset * gapY
-        card.style.transform =
-          `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) ` +
-          `rotateY(${(-offset * 16).toFixed(2)}deg) rotateZ(${(offset * 3).toFixed(2)}deg) scale(${scale.toFixed(3)})`
-        card.style.opacity = distanceFromCenter > 2.2 ? '0' : String(Math.max(1 - Math.max(distanceFromCenter - 1, 0) * 0.6, 0))
+
+        if (isHorizontal) {
+          // 가로: 기울기 없이, 가운데 온 카드가 살짝 커짐 (1.05배), 옆 카드는 작고 흐리게
+          const nearness = 1 - Math.min(distanceFromCenter, 1) // 가운데 1 → 한 칸 떨어지면 0
+          const scale = (isMobile ? 0.9 : 0.85) + nearness * (isMobile ? 0.12 : 0.2)
+          card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), -50%, 0) scale(${scale.toFixed(3)})`
+          card.style.opacity = distanceFromCenter > 2.2 ? '0' : String(1 - Math.min(distanceFromCenter, 1) * 0.35)
+        } else {
+          const scale = 1 - Math.min(distanceFromCenter, 2) * (isMobile ? 0.08 : 0.17)
+          card.style.transform =
+            `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) ` +
+            `rotateY(${(-offset * 16).toFixed(2)}deg) rotateZ(${(offset * 3).toFixed(2)}deg) scale(${scale.toFixed(3)})`
+          card.style.opacity = distanceFromCenter > 2.2 ? '0' : String(Math.max(1 - Math.max(distanceFromCenter - 1, 0) * 0.6, 0))
+        }
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
       })
 
@@ -67,7 +80,7 @@ export function useStickyCarousel(count) {
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [count])
+  }, [count, layout])
 
   /** i 번째 카드가 가운데 오는 스크롤 위치로 이동 (이전/다음 버튼) */
   const goTo = useCallback(

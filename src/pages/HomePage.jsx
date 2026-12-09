@@ -1,12 +1,12 @@
 import { Fragment } from 'react'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import CategoryNav from '../components/CategoryNav'
+import AboutCarousel from '../components/about/about-carousel'
 import ScrollBlend from '../components/ScrollBlend'
 import SectionBlock from '../components/SectionBlock'
 import WaveDivider from '../components/WaveDivider'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
-import HomeAboutContent from '../components/home/home-about-content'
 import HomeSkillsContent from '../components/home/home-skills-content'
 import { getSectionTone } from '../data/section-tones'
 import { useHeroProps } from '../hooks/use-hero-props'
@@ -15,7 +15,7 @@ import { HOME_TITLE_SX } from '../theme/theme'
 /**
  * 홈 화면 섹션들 (위에서 아래 순서)
  * - tone: 섹션 색 조합 (src/data/section-tones.js). 섹션마다 색을 섞어 씁니다.
- *   회색 화이트+하늘 배너(Hero) → 회색 화이트(About Me · Main Skills) → 회색 화이트+네이비퍼플(Projects) → 옐로(Contact)
+ *   회색 화이트+하늘 배너(Hero) → About Me 카드 캐러셀(AboutCarousel) → 흰색(Main Skills) → 회색 화이트+네이비퍼플(Projects) → 옐로(Contact)
  * - 앞 섹션과 배경색이 다르면 사이에 물결 경계가 자동으로 들어가 자연스럽게 이어집니다.
  * - Content: 카드 안에 들어갈 컴포넌트 (PortfolioContext 데이터를 실시간으로 보여줍니다)
  */
@@ -26,15 +26,6 @@ const SECTIONS = [
     tone: 'sky',
     large: true,
     actions: [{ label: '프로젝트 보기', to: '/projects' }],
-  },
-  {
-    id: 'about',
-    title: 'About Me',
-    tone: 'pinkCard', // 회색기 화이트 배경 + 베이비 핑크 라운드 카드
-    isTitleOutside: true, // 제목은 카드 밖 위쪽에 따로
-    titleSx: HOME_TITLE_SX, // Explore by Category · Main Skills 와 같은 색·크기·굵기
-    actions: [{ label: '더 알아보기', to: '/about' }],
-    Content: HomeAboutContent,
   },
   {
     // 홈 카테고리 메뉴의 'Skill Tree'(#skills)가 여기로 이동합니다
@@ -92,7 +83,13 @@ function HomePage() {
               {Content && <Content />}
             </SectionBlock>
             {/* Hero 바로 아래: 카테고리 원형 메뉴 (레고트 'Shop by Category' 스타일) */}
-            {section.id === 'hero' && <CategoryNav />}
+            {section.id === 'hero' && (
+              <>
+                <CategoryNav />
+                {/* About Me: 스크롤하면 카드가 가로로 넘어가고, 가운데 온 카드가 살짝 커짐 */}
+                <AboutCarousel variant="home" />
+              </>
+            )}
           </Fragment>
         )
       })}

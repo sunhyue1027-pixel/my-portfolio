@@ -1,6 +1,8 @@
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
+import { Link } from 'react-router'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
@@ -8,7 +10,7 @@ import Typography from '@mui/material/Typography'
 import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { useStickyCarousel } from '../../hooks/use-sticky-carousel'
-import { DISPLAY_FONT } from '../../theme/theme'
+import { DISPLAY_FONT, HOME_TITLE_SX } from '../../theme/theme'
 
 /** 카드 글씨색 (흰 카드 위에서 잘 보이는 진한 네이비) */
 const INK = '#1C1F33'
@@ -47,6 +49,15 @@ const cardSx = {
   transformStyle: 'preserve-3d',
   backfaceVisibility: 'hidden',
   willChange: 'transform, opacity',
+}
+
+/** 홈 카드: 베이비 핑크, 조금 낮게 (위에 제목 자리) */
+const homeCardSx = {
+  ...cardSx,
+  minHeight: { xs: 'min(56svh, 460px)', sm: 'min(56vh, 470px)' },
+  bgcolor: 'var(--baby-pink)',
+  border: 'none',
+  boxShadow: '0 24px 56px rgba(59, 36, 20, 0.12)',
 }
 
 /** 카드 위 작은 영문 라벨 (카드 제목 역할, 번호 · 한글 제목은 사용자 요청으로 뺌) */
@@ -114,8 +125,13 @@ function InfoRow({ label, value }) {
  * - 세로로 스크롤하면 카드가 대각선(왼쪽 아래 → 오른쪽 위)을 따라 옆으로 넘어갑니다. (useStickyCarousel)
  * - 왼쪽 위에는 지금 카드의 정보표, 아래에는 번호와 이전/다음 버튼
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
+ * - variant 'home': 홈 화면용. 사선 대신 가로로 넘어가고 가운데 카드가 살짝 커짐,
+ *   흰 배경 + 베이비 핑크 카드, 위에 'About Me' 제목, 정보표 대신 '더 알아보기' 버튼
+ *
+ * @param {'page' | 'home'} [variant] - 어디에 놓이는지 [기본값: 'page']
  */
-function AboutCarousel() {
+function AboutCarousel({ variant = 'page' }) {
+  const isHome = variant === 'home'
   const { aboutMeData } = usePortfolio()
   const { basicInfo, sections } = aboutMeData
   const infoItems = INFO_FIELDS.filter(({ key }) => basicInfo[key])
@@ -129,7 +145,7 @@ function AboutCarousel() {
     })),
   ]
   const count = slides.length
-  const { sectionRef, setCardRef, activeIndex, goTo } = useStickyCarousel(count)
+  const { sectionRef, setCardRef, activeIndex, goTo } = useStickyCarousel(count, isHome ? 'horizontal' : 'diagonal')
   const active = slides[activeIndex]
   const counter = `${String(activeIndex + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`
 
@@ -137,15 +153,23 @@ function AboutCarousel() {
     <Box
       ref={sectionRef}
       component="section"
+      id={isHome ? 'about' : undefined}
       aria-roledescription="carousel"
       aria-label="자기소개 카드"
-      // 카드 한 장당 약 70vh 만큼 스크롤하면 다음 카드로 넘어갑니다
-      sx={{ position: 'relative', height: `calc(100svh + ${(count - 1) * 70}vh)`, bgcolor: 'var(--baby-pink)' }}
+      // 카드 한 장당 약 70vh(홈은 60vh) 만큼 스크롤하면 다음 카드로 넘어갑니다
+      sx={{ position: 'relative', height: `calc(100svh + ${(count - 1) * (isHome ? 60 : 70)}vh)`, bgcolor: isHome ? 'var(--color-bg-primary)' : 'var(--baby-pink)' }}
     >
       {/* 화면에 고정되는 무대 */}
       <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', perspective: '1400px' }}>
-        {/* 왼쪽 위 정보표: 지금 보고 있는 카드 (모바일은 위쪽 가운데 한 줄) */}
-        <Box
+        {/* 홈: 위쪽 가운데 'About Me' 제목 (다른 홈 섹션 제목과 같은 크기) */}
+        {isHome && (
+          <Box component="h2" sx={{ position: 'absolute', zIndex: 20, top: { xs: 64, sm: 72 }, left: 0, right: 0, m: 0, textAlign: 'center', ...HOME_TITLE_SX }}>
+            About Me
+          </Box>
+        )}
+
+        {/* 왼쪽 위 정보표: 지금 보고 있는 카드 (모바일은 위쪽 가운데 한 줄). 홈에는 없음 */}
+        {!isHome && <Box
           aria-live="polite"
           sx={{
             position: 'absolute',
@@ -164,10 +188,10 @@ function AboutCarousel() {
             <InfoRow label="Name" value={basicInfo.name} />
           </Box>
           <Box sx={{ borderTop: '1px solid rgba(28, 31, 51, 0.35)' }} />
-        </Box>
+        </Box>}
 
         {/* 카드들 (위치·기울기는 useStickyCarousel 이 스크롤에 맞춰 바꿈) */}
-        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', inset: 0, top: { xs: '8%', sm: '6%' } }}>
+        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', inset: 0, top: isHome ? { xs: '10%', sm: '9%' } : { xs: '8%', sm: '6%' } }}>
           {slides.map((slide, i) => (
             <Box
               component="li"
@@ -176,7 +200,7 @@ function AboutCarousel() {
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${count}`}
               aria-hidden={i !== activeIndex}
-              sx={cardSx}
+              sx={isHome ? homeCardSx : cardSx}
             >
               {slide.content}
             </Box>
@@ -199,6 +223,12 @@ function AboutCarousel() {
           <IconButton aria-label="다음 카드" onClick={() => goTo(activeIndex + 1)} disabled={activeIndex === count - 1} sx={navButtonSx}>
             <ArrowForwardRoundedIcon />
           </IconButton>
+          {/* 홈: About Me 페이지로 */}
+          {isHome && (
+            <Button component={Link} to="/about" variant="contained" size="small" sx={{ ml: 1 }}>
+              더 알아보기
+            </Button>
+          )}
         </Box>
       </Box>
     </Box>
