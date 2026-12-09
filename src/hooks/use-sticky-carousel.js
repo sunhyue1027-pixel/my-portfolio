@@ -22,6 +22,8 @@ const EASE = 0.07
  * - 보고 있는 카드는 크게, 지나갔거나 아직 안 본 카드는 작고 흐리게.
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
  * - 스크롤 위치에 바로 붙지 않고 목표 위치를 부드럽게 따라가서(EASE) 미끄러지듯 넘어갑니다. (움직임 줄이기 설정이면 바로)
+ * - 섹션이 화면에 고정된 동안은 휠 한 번(휴대폰은 한 번 밀기)에 CD 한 장씩 넘어가고, 설명도 함께 바로 바뀝니다.
+ *   첫 장에서 위로 · 마지막 장에서 아래로 스크롤하면 평소처럼 섹션 밖으로 나갑니다.
  *
  * @param {number} count - 카드 수
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
@@ -73,8 +75,11 @@ export function useStickyCarousel(count) {
         card.style.opacity = distanceFromCenter > 2 ? '0' : String(1 - Math.min(distanceFromCenter, 1) * 0.35 - Math.max(distanceFromCenter - 1, 0) * 0.65)
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
       })
+    }
 
-      const nextIndex = Math.min(Math.max(Math.round(position), 0), count - 1)
+    /** 가운데 CD 번호 = 목표 위치 기준 → CD 가 움직이기 시작할 때 설명 · 흰 선도 바로 함께 바뀜 */
+    const updateActive = (target) => {
+      const nextIndex = Math.min(Math.max(Math.round(target), 0), count - 1)
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex))
     }
 
@@ -86,23 +91,95 @@ export function useStickyCarousel(count) {
       else current += (target - current) * EASE
       if (Math.abs(target - current) < 0.0005) current = target
       render(current)
+      updateActive(target)
       if (current !== target) frame = requestAnimationFrame(tick)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(tick)
     }
 
+    // ---- 한 번 스크롤 = CD 한 장 (섹션이 화면에 고정된 동안만) ----
+    let isLocked = false // 한 장 넘기는 중 (트랙패드처럼 휠 신호가 계속 와도 한 장만)
+    let lockStartedAt = 0
+    let unlockTimer = 0
+    let touchStartY = null
+
+    /** 섹션이 화면에 고정(sticky)된 상태인지 */
+    const isPinned = () => {
+      const rect = section.getBoundingClientRect()
+      return rect.top <= 2 && rect.bottom >= window.innerHeight - 2
+    }
+    /** 방향(1 = 다음, -1 = 이전)으로 넘어갈 CD 번호. 첫 장에서 위 · 마지막 장에서 아래면 null (섹션 밖으로 평소처럼 스크롤) */
+    const stepTarget = (direction) => {
+      const position = readTarget()
+      const next = direction > 0 ? Math.floor(position + 0.001) + 1 : Math.ceil(position - 0.001) - 1
+      return next < 0 || next > count - 1 ? null : next
+    }
+    /** CD 번호로 바로 스크롤 (CD 는 EASE 로 부드럽게 따라감) */
+    const jumpTo = (index) => {
+      const distance = section.offsetHeight - window.innerHeight
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: sectionTop + (distance * index) / (count - 1), behavior: 'instant' })
+    }
+    /** 휠 신호가 잠시(180ms) 멈추고, 넘긴 지 0.5초가 지나면 다음 한 장을 받음 */
+    const scheduleUnlock = () => {
+      clearTimeout(unlockTimer)
+      const wait = Math.max(180, 500 - (performance.now() - lockStartedAt))
+      unlockTimer = setTimeout(() => { isLocked = false }, wait)
+    }
+    const step = (direction) => {
+      const index = stepTarget(direction)
+      if (index === null) return false
+      isLocked = true
+      lockStartedAt = performance.now()
+      jumpTo(index)
+      return true
+    }
+
+    const onWheel = (event) => {
+      if (count < 2 || !isPinned() || Math.abs(event.deltaY) < 2) return
+      const direction = Math.sign(event.deltaY)
+      if (stepTarget(direction) === null) return // 섹션 끝: 평소처럼 스크롤해서 나감
+      event.preventDefault()
+      if (!isLocked) step(direction)
+      scheduleUnlock()
+    }
+    const onTouchStart = (event) => {
+      touchStartY = event.touches[0].clientY
+    }
+    const onTouchMove = (event) => {
+      if (touchStartY === null || count < 2 || !isPinned()) return
+      const direction = Math.sign(touchStartY - event.touches[0].clientY)
+      if (direction !== 0 && stepTarget(direction) !== null) event.preventDefault() // 섹션 안에서는 손가락으로 끌어도 화면이 안 밀림
+    }
+    const onTouchEnd = (event) => {
+      if (touchStartY === null) return
+      const deltaY = touchStartY - event.changedTouches[0].clientY
+      touchStartY = null
+      if (count < 2 || !isPinned() || Math.abs(deltaY) < 40 || isLocked) return
+      if (step(Math.sign(deltaY))) scheduleUnlock()
+    }
+
     tick()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('touchend', onTouchEnd)
+      clearTimeout(unlockTimer)
       if (frame) cancelAnimationFrame(frame)
     }
   }, [count])
 
-  /** i 번째 카드가 가운데 오는 스크롤 위치로 이동 (이전/다음 버튼) */
+  /** i 번째 카드가 가운데 오는 스크롤 위치로 이동 (옆 CD 클릭) */
   const goTo = useCallback(
     (i) => {
       const section = sectionRef.current
@@ -110,8 +187,8 @@ export function useStickyCarousel(count) {
       const target = Math.min(Math.max(i, 0), count - 1)
       const distance = section.offsetHeight - window.innerHeight
       const sectionTop = section.getBoundingClientRect().top + window.scrollY
-      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: sectionTop + (distance * target) / (count - 1), behavior: isReduced ? 'auto' : 'smooth' })
+      // 스크롤은 바로 이동하고, CD 는 EASE 로 부드럽게 따라감
+      window.scrollTo({ top: sectionTop + (distance * target) / (count - 1), behavior: 'instant' })
     },
     [count],
   )
