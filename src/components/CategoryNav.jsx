@@ -4,7 +4,7 @@ import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 
 import { LetterIcon, PersonIcon, SproutIcon, StarIcon } from './category-icons'
-import { DISPLAY_FONT } from '../theme/theme'
+import { DISPLAY_FONT, HOME_TITLE_SX } from '../theme/theme'
 
 /**
  * 카테고리 목록 (레고트 'Shop by Category' 메뉴)
@@ -12,10 +12,10 @@ import { DISPLAY_FONT } from '../theme/theme'
  * - Icon: 직접 그린 깔끔한 아이콘 (category-icons.jsx)
  */
 const CATEGORIES = [
-  { label: 'About Me', description: '자기소개', to: '/about', Icon: PersonIcon },
-  { label: 'Skill Tree', description: '기술 스택', href: '#skills', Icon: SproutIcon },
-  { label: 'Projects', description: '프로젝트', to: '/projects', Icon: StarIcon },
-  { label: 'Guestbook', description: '방명록', href: '#contact', Icon: LetterIcon },
+  { label: 'About Me', to: '/about', Icon: PersonIcon },
+  { label: 'Skill Tree', href: '#skills', Icon: SproutIcon },
+  { label: 'Projects', to: '/projects', Icon: StarIcon },
+  { label: 'Guestbook', href: '#contact', Icon: LetterIcon },
 ]
 
 /** 마우스를 올렸을 때 CD 가 반 바퀴 도는 시간 (중간 속도) */
@@ -88,7 +88,7 @@ function CategoryNav() {
     <Box component="nav" aria-labelledby="category-title" sx={{ bgcolor: 'var(--color-bg-primary)', py: { xs: 6, md: 9 } }}>
       <Container maxWidth="md">
         <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 5 } }}>
-          <Typography id="category-title" variant="h2" sx={{ fontSize: { xs: '2.2rem', md: '3rem' }, color: 'var(--heading-pink-strong)', textShadow: 'none' }}>
+          <Typography id="category-title" variant="h2" sx={HOME_TITLE_SX}>
             Explore by Category
           </Typography>
         </Box>
@@ -97,7 +97,7 @@ function CategoryNav() {
           component="ul"
           sx={{ display: 'grid', gridTemplateColumns: `repeat(${CATEGORIES.length}, 1fr)`, gap: { xs: 1, sm: 3 }, m: 0, p: 0, listStyle: 'none' }}
         >
-          {CATEGORIES.map(({ label, description, to, href, Icon }) => {
+          {CATEGORIES.map(({ label, to, href, Icon }) => {
             return (
               <li key={label}>
                 <Box
@@ -112,10 +112,8 @@ function CategoryNav() {
                       <Icon />
                     </Box>
                   </Box>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: 13, sm: 16 }, whiteSpace: 'nowrap' }}>{label}</Box>
-                    <Box sx={{ fontSize: { xs: 12, sm: 13 }, color: 'var(--color-text-secondary)' }}>{description}</Box>
-                  </Box>
+                  {/* 영문 이름만 (한글 설명은 사용자 요청으로 뺌) */}
+                  <Box sx={{ textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: { xs: 13, sm: 16 }, whiteSpace: 'nowrap' }}>{label}</Box>
                 </Box>
               </li>
             )

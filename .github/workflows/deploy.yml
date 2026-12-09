@@ -38,8 +38,15 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       # SPA 새로고침 대응: /about 같은 주소로 바로 들어와도 앱이 뜨도록 404.html = index.html
+      # /about, /projects 는 실제 폴더(index.html)를 만들어 두어 404 대신 정상(200)으로 응답하게 합니다
+      # (검색엔진 · 링크 미리보기가 '없는 페이지'로 보지 않도록. 상세 페이지 /projects/:id 는 404.html 이 처리)
       - name: Add SPA fallback
-        run: cp dist/index.html dist/404.html
+        run: |
+          cp dist/index.html dist/404.html
+          for route in about projects; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
 
       - uses: actions/upload-pages-artifact@v3
         with:

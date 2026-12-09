@@ -31,7 +31,7 @@ function Footer() {
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: 26, color: 'var(--color-text-primary)' }}>
-              Portfolio
+              SEOEUN
               <Box component="span" sx={{ color: 'var(--color-primary)' }}>.</Box>
             </Box>
             <Box sx={{ ...infoTextSx, mt: 1 }}>
@@ -56,7 +56,7 @@ function Footer() {
         </Grid>
 
         <Box sx={{ mt: { xs: 5, md: 6 }, pt: 3, borderTop: '1px solid var(--color-border)', fontSize: 13, color: 'var(--color-text-secondary)' }}>
-          © {YEAR} My Portfolio. All rights reserved.
+          © {YEAR} SEOEUN. All rights reserved.
         </Box>
       </Container>
     </Box>

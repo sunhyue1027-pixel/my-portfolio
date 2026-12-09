@@ -58,7 +58,7 @@ function Navbar({ isVisible = true }) {
               '&:hover, &:active': { color: NAV_TEXT }, // 로고도 마우스 올림 색 변화 없음
             }}
           >
-            Portfolio
+            SEOEUN
             <Box component="span" sx={{ color: 'var(--pastel-sky)' }}>.</Box>
           </Box>
 

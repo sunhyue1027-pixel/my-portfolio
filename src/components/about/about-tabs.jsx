@@ -12,6 +12,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
 import { usePortfolio } from '../../hooks/use-portfolio'
+import { IS_EDIT_MODE } from '../../utils/edit-mode'
 
 /**
  * 탭 하나의 내용 (보기 모드 ↔ 수정 모드)
@@ -44,7 +45,7 @@ function SectionPanel({ section, onSave }) {
             {section.title}
           </Typography>
         </Stack>
-        {!draft && (
+        {IS_EDIT_MODE && !draft && (
           <Button variant="outlined" size="small" startIcon={<EditOutlinedIcon />} onClick={startEdit}>
             수정
           </Button>

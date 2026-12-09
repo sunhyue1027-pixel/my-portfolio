@@ -9,7 +9,7 @@ import SkillsSection from '../components/skills/skills-section'
 /**
  * About Me 페이지
  * - 상단: 기본 정보 카드 (프로필 사진 업로드 + 정보 수정)
- * - 중간: 콘텐츠 섹션 탭 (나의 개발 스토리 / 개발 철학 / 개인적인 이야기)
+ * - 중간: 콘텐츠 섹션 탭 (나의 디자인 스토리 / 디자인 철학 / 개인적인 이야기)
  * - 하단: 스킬 그리드 (#skills)
  *
  * 데이터는 모두 PortfolioContext 에 있어서, 여기서 수정하면 홈 탭에 바로 반영됩니다.

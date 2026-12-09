@@ -4,6 +4,19 @@ import { createTheme } from '@mui/material/styles'
 export const DISPLAY_FONT = '"Outfit", "SUIT Variable", "Pretendard", sans-serif'
 
 /**
+ * 홈 섹션 제목 공통 스타일 (Explore by Category · About Me · Main Skills 가 똑같은 크기·굵기)
+ * - 그림자 없는 진한 베이비 핑크, 모바일 2.2rem → 태블릿 이상 3rem
+ */
+export const HOME_TITLE_SX = {
+  fontFamily: DISPLAY_FONT,
+  color: 'var(--heading-pink-strong)',
+  textShadow: 'none',
+  fontWeight: 800,
+  letterSpacing: 'normal',
+  fontSize: { xs: '2.2rem', sm: '3rem' },
+}
+
+/**
  * MUI 테마
  * - 색상은 src/styles/colors.css 의 CSS 변수와 같은 값입니다. (파스텔 + 브라운, 레고트 스타일)
  * - MUI는 hover 색, 대비 글자색 등을 자동 계산하므로 palette에는 hex 값을 넣고,

@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography'
 import BasicInfoDialog from './basic-info-dialog'
 import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
+import { IS_EDIT_MODE } from '../../utils/edit-mode'
 import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../utils/validate-guestbook'
 
 /** 이름 아래에 표시할 기본 정보 항목 (값이 비어 있으면 숨김) */
@@ -62,9 +63,10 @@ function ProfileCard() {
         >
           {/* 프로필 사진 업로드 영역: 사진이 없으면 점선 원, 있으면 사진 미리보기 */}
           <Stack spacing={1.5} sx={{ alignItems: 'center', flexShrink: 0 }}>
+            {/* 방문자 화면에서는 사진만 보여 주고, 편집 모드에서만 눌러서 사진을 바꿀 수 있습니다 */}
             <Box
-              component="label"
-              htmlFor={inputId}
+              component={IS_EDIT_MODE ? 'label' : 'div'}
+              htmlFor={IS_EDIT_MODE ? inputId : undefined}
               sx={{
                 position: 'relative',
                 width: PHOTO_SIZE,
@@ -73,7 +75,7 @@ function ProfileCard() {
                 overflow: 'hidden',
                 display: 'grid',
                 placeItems: 'center',
-                cursor: 'pointer',
+                cursor: IS_EDIT_MODE ? 'pointer' : 'default',
                 bgcolor: 'var(--pastel-sky-light)',
                 border: '3px solid var(--pastel-sky)',
                 color: 'var(--color-text-secondary)',
@@ -89,7 +91,9 @@ function ProfileCard() {
                 alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
                 sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
-              {/* 마우스를 올리면 '사진 바꾸기' 안내가 나타납니다 */}
+              {/* 마우스를 올리면 '사진 바꾸기' 안내가 나타납니다 (편집 모드만) */}
+              {IS_EDIT_MODE && (
+              <>
               <Stack
                 className="photo-hint"
                 spacing={0.5}
@@ -119,9 +123,11 @@ function ProfileCard() {
                 aria-label="프로필 사진 선택"
                 sx={{ position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' }}
               />
+              </>
+              )}
             </Box>
 
-            {basicInfo.photo && (
+            {IS_EDIT_MODE && basicInfo.photo && (
               <Button size="small" variant="outlined" onClick={() => onPhotoChange(null)}>
                 사진 삭제
               </Button>
@@ -171,9 +177,11 @@ function ProfileCard() {
               ))}
             </Stack>
 
-            <Button size="small" startIcon={<EditOutlinedIcon />} onClick={() => setIsEditing(true)} sx={{ mt: 2.5, ml: -1 }}>
-              정보 수정
-            </Button>
+            {IS_EDIT_MODE && (
+              <Button size="small" startIcon={<EditOutlinedIcon />} onClick={() => setIsEditing(true)} sx={{ mt: 2.5, ml: -1 }}>
+                정보 수정
+              </Button>
+            )}
           </Box>
         </Stack>
       </CardContent>

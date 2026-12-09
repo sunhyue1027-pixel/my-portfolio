@@ -8,10 +8,9 @@ import Button from '@mui/material/Button';
 import ProjectThumbnail from './project-thumbnail';
 import TechBadges from './tech-badges';
 
-/** 버튼 누를 때 살짝 눌리는 애니메이션 (클릭/터치 피드백) */
+/** 버튼 피드백은 색 변화만 (크기·위치 변화 없음) */
 const pressSx = {
-  transition: 'transform 0.12s ease, background-color 0.2s ease',
-  '&:active': { transform: 'scale(0.94)' },
+  transition: 'background-color 0.2s ease',
 };
 
 const smallButtonSx = {
@@ -50,16 +49,12 @@ function ProjectCard({ project, isPriority = false }) {
         bgcolor: 'var(--projects-surface)',
         border: '1px solid var(--color-border)',
         borderRadius: 3,
-        transition: 'transform 0.25s ease, box-shadow 0.25s ease',
-        // 호버 효과: 확대 (마우스가 있는 기기에서만)
+        transition: 'box-shadow 0.25s ease',
+        // 호버 효과: 크기·위치 변화 없이 그림자만 (마우스가 있는 기기에서만)
         '@media (hover: hover)': {
-          '&:hover': { transform: 'scale(1.04)', boxShadow: '0 14px 32px var(--color-shadow)', zIndex: 1 },
+          '&:hover': { boxShadow: '0 14px 32px var(--color-shadow)' },
         },
-        // 모바일 터치 피드백: 누르는 동안 살짝 작아짐
-        '@media (hover: none)': {
-          '&:active': { transform: 'scale(0.98)' },
-        },
-        '@media (prefers-reduced-motion: reduce)': { transition: 'none', '&:hover, &:active': { transform: 'none' } },
+        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       }}
     >
       <ProjectThumbnail src={thumbnailUrl} title={title} isPriority={isPriority} />

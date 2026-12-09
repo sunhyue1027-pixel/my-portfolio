@@ -23,7 +23,7 @@ const clampSx = (lines) => ({
 /**
  * 홈 탭 About Me 섹션 내용 (homeData 사용 → About Me 탭에서 수정하면 즉시 반영)
  * - 사이드: 프로필 사진 + 기본 정보 카드
- * - 메인: showInHome 섹션 요약 ('나의 개발 스토리'가 먼저, 2~3줄)
+ * - 메인: showInHome 섹션 요약 ('나의 디자인 스토리'가 먼저, 2~3줄)
  * - 바로 아래 Main Skills 섹션과 물결 경계로 자연스럽게 이어집니다.
  */
 function HomeAboutContent() {

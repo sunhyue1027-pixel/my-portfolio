@@ -11,6 +11,7 @@ import HomeHeroContent from '../components/home/home-hero-content'
 import HomeSkillsContent from '../components/home/home-skills-content'
 import { getSectionTone } from '../data/section-tones'
 import { useHeroProps } from '../hooks/use-hero-props'
+import { HOME_TITLE_SX } from '../theme/theme'
 
 /**
  * 홈 화면 섹션들 (위에서 아래 순서)
@@ -33,7 +34,7 @@ const SECTIONS = [
     title: 'About Me',
     tone: 'pinkCard', // 회색기 화이트 배경 + 베이비 핑크 라운드 카드
     isTitleOutside: true, // 제목은 카드 밖 위쪽에 따로
-    titleSx: { color: 'var(--heading-pink-strong)', textShadow: 'none', fontWeight: 700, letterSpacing: '-0.02em', fontSize: { xs: '2.2rem', md: '3rem' } }, // Explore by Category 와 같은 색·크기
+    titleSx: HOME_TITLE_SX, // Explore by Category · Main Skills 와 같은 색·크기·굵기
     actions: [{ label: '더 알아보기', to: '/about' }],
     Content: HomeAboutContent,
   },
@@ -45,7 +46,7 @@ const SECTIONS = [
     isFullWidth: true, // Hero·Projects 와 같은 넓이로, 스킬 아이콘도 옆까지 꽉 채움
     isPlain: true, // 흰 라운드 카드 없이 아이콘만, 마우스 올려도 크기 변화 없음
     isStraightEdge: true, // 위아래 경계를 물결 대신 직선으로
-    titleSx: { color: 'var(--heading-pink-strong)', textShadow: 'none', fontSize: { xs: '2.2rem', sm: '3rem' } }, // 그림자 없이 진한 핑크, 크게
+    titleSx: HOME_TITLE_SX, // 그림자 없이 진한 핑크, 크게 (홈 공통 제목)
     Content: HomeSkillsContent,
   },
 ]

@@ -13,7 +13,8 @@ import TechBadges from '../components/projects/tech-badges'
 import { useProject } from '../hooks/use-projects'
 import NotFoundPage from './NotFoundPage'
 
-const pressSx = { transition: 'transform 0.12s ease', '&:active': { transform: 'scale(0.95)' } }
+/** 버튼 피드백은 색 변화만 (크기·위치 변화 없음) */
+const pressSx = { transition: 'background-color 0.2s ease' }
 
 /**
  * 프로젝트 상세 페이지 (/projects/:id)

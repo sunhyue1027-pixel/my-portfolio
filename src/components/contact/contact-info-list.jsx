@@ -44,6 +44,8 @@ function ContactInfoList({ items, isOnDark = false }) {
             <Box
               component={href ? 'a' : 'span'}
               href={href}
+              // 외부 사이트(GitHub 등)는 새 창으로 열기
+              {...(href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               sx={{
                 display: 'inline-block',
                 fontSize: { xs: 15, md: 16 },

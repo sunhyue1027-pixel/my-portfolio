@@ -41,7 +41,7 @@ function SectionBlock({ id, title, description, tone = 'cream', actions = [], la
     <Typography
       id={headingId}
       variant={large ? 'h2' : 'h4'}
-      component="h2"
+      component={large ? 'h1' : 'h2'} // Hero 인사말이 홈 페이지의 대표 제목(h1)
       sx={{
         color: large ? colors.text : (colors.title ?? 'var(--heading-pink)'),
         textShadow: large ? 'none' : 'var(--heading-shadow)',

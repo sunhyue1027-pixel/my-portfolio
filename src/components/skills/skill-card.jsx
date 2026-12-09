@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography'
 
 import SkillIcon from './skill-icon'
 import { getSkillCategory, SKILL_INK } from '../../data/skill-options'
+import { IS_EDIT_MODE } from '../../utils/edit-mode'
 
 /**
  * 스킬 카드 하나 (아이콘 + 이름 + 카테고리)
@@ -43,9 +44,12 @@ function SkillCard({ skill, onEdit }) {
             sx={{ mt: 0.5, height: 22, fontSize: 12, fontWeight: 700, bgcolor: category.fill, color: SKILL_INK }}
           />
         </Box>
-        <IconButton aria-label={`${skill.name} 수정`} onClick={() => onEdit(skill)} sx={{ color: 'var(--color-text-secondary)' }}>
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
+        {/* 연필(수정) 버튼은 편집 모드(개발 서버)에서만 */}
+        {IS_EDIT_MODE && (
+          <IconButton aria-label={`${skill.name} 수정`} onClick={() => onEdit(skill)} sx={{ color: 'var(--color-text-secondary)' }}>
+            <EditOutlinedIcon fontSize="small" />
+          </IconButton>
+        )}
       </Stack>
     </Card>
   )

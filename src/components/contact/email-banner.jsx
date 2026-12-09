@@ -11,7 +11,7 @@ import { TITLE_FONT } from './contact-styles';
 
 /**
  * Contact 아래 큼직한 이메일 배너 (레고트 하단 '@legodt.official' 블록 스타일)
- * - 흰 배경 + 베이비 핑크 큰 이메일 + 검정 설명 글씨, 아래에 '메일 보내기' / '주소 복사' 버튼
+ * - 흰 배경 + 베이비 핑크 큰 이메일, 바로 아래에 '메일 보내기' / '주소 복사' 버튼
  * - 스크롤해서 배너가 화면에 들어오면 이메일이 아래에서 위로 스르륵 올라옵니다 (스크롤 위치에 연동, --rise: 0 → 1)
  * - 색은 colors.css 의 --email-bg / --email-ink (다크모드 자동 대응)
  * - 이메일을 누르면 메일 앱이 열립니다. (mailto)
@@ -107,11 +107,7 @@ function EmailBanner() {
           </Box>
         </Box>
 
-        <Box component="p" sx={{ mt: 2.5, mb: 0, fontSize: { xs: 15, md: 17 }, color: 'var(--email-text)', wordBreak: 'keep-all' }}>
-          채용 · 협업 제안이나 궁금한 점이 있다면 언제든 편하게 메일 주세요.
-        </Box>
-
-        <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+        <Box sx={{ mt: { xs: 3, md: 4 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
           <Button
             component="a"
             href={`mailto:${CONTACT_EMAIL}`}

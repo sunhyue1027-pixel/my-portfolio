@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import SkillCard from './skill-card'
 import SkillFormDialog from './skill-form-dialog'
 import { usePortfolio } from '../../hooks/use-portfolio'
+import { IS_EDIT_MODE } from '../../utils/edit-mode'
 
 /**
  * About Me 탭의 스킬 섹션
@@ -39,14 +40,19 @@ function SkillsSection() {
           <Typography id="about-skills-title" variant="h2" sx={{ fontSize: { xs: '1.8rem', md: '2.2rem' }, color: 'var(--heading-pink-strong)', textShadow: 'none' }}>
             Skills
           </Typography>
-          <Typography sx={{ color: 'var(--color-text-secondary)', fontSize: 15, mt: 0.5 }}>
-            ⭐ 표시된 메인 스킬이 홈 화면에 나와요.
-          </Typography>
+          {/* 관리용 안내·'스킬 추가' 버튼은 편집 모드(개발 서버)에서만 */}
+          {IS_EDIT_MODE && (
+            <Typography sx={{ color: 'var(--color-text-secondary)', fontSize: 15, mt: 0.5 }}>
+              ⭐ 표시된 메인 스킬이 홈 화면에 나와요.
+            </Typography>
+          )}
         </Box>
 
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialog({ skill: null })} sx={{ flexShrink: 0 }}>
-          스킬 추가
-        </Button>
+        {IS_EDIT_MODE && (
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialog({ skill: null })} sx={{ flexShrink: 0 }}>
+            스킬 추가
+          </Button>
+        )}
       </Stack>
 
       {skills.length > 0 ? (
