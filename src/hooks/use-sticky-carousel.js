@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+/** 보고 있는(가운데) 카드 크기 배율 */
+const MAX_SCALE = 1.12
+/** 휴대폰은 화면이 좁아서 조금만 확대 */
+const MAX_SCALE_MOBILE = 1.05
+/** 지나갔거나 아직 안 본 카드 크기 배율 */
+const MIN_SCALE = 0.62
+/** 카드 사이 여유 (카드 너비 대비, 손그림 둘레 선 자리 포함) */
+const GAP_RATIO = 0.3
+
 /**
  * 세로 스크롤 → 반원 선을 따라 넘어가는 카드 캐러셀 (참고: a24.raviklaassens.com)
  * - 섹션은 화면보다 길고, 안쪽 무대(sticky)는 화면에 고정됩니다.
  *   섹션을 스크롤한 비율(0 → 1)을 카드 위치(0 → 카드 수 - 1)로 바꿔서, 카드가 옆으로 넘어갑니다.
  * - 카드는 큰 원의 윗부분(반원 선)을 따라 놓입니다. 가운데 카드가 맨 위에 똑바로 서고 살짝 커지며,
  *   옆 카드는 선을 따라 내려가며 기울어집니다. (바퀴가 돌아가는 느낌)
+ * - 보고 있는 카드는 크게, 지나갔거나 아직 안 본 카드는 작게. 간격은 실제 카드 크기로 계산해서 서로 겹치지 않습니다.
  * - 반원 크기는 섹션의 CSS 변수 --arc-r 로 넘겨서, 선(테두리 원)도 같은 크기로 그립니다.
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
  *
@@ -36,7 +46,13 @@ export function useStickyCarousel(count) {
       const isMobile = viewportW < 600
 
       const radius = isMobile ? viewportW * 1.5 : Math.min(viewportW * 0.85, 1200)
-      const step = (isMobile ? viewportW * 0.86 : Math.min(viewportW * 0.36, 500)) / radius // 카드 한 칸 = 원 위 호의 각도(라디안)
+      // 보고 있는 카드는 크게(MAX_SCALE), 지나갔거나 아직 안 본 카드는 작게(MIN_SCALE)
+      const maxScale = isMobile ? MAX_SCALE_MOBILE : MAX_SCALE
+      const minScale = MIN_SCALE
+      // 카드 간격 = 실제 카드 크기로 계산 → 가운데(큰) 카드와 옆(작은) 카드가 겹치지 않게 (둘레 선 자리만큼 여유)
+      const cardW = cardRefs.current[0]?.offsetWidth || 360
+      const gap = cardW * ((maxScale + minScale) / 2) + cardW * GAP_RATIO
+      const step = gap / radius // 카드 한 칸 = 원 위 호의 각도(라디안)
       section.style.setProperty('--arc-r', `${radius.toFixed(1)}px`)
 
       cardRefs.current.forEach((card, i) => {
@@ -46,8 +62,8 @@ export function useStickyCarousel(count) {
         const angle = offset * step
         const x = radius * Math.sin(angle)
         const y = radius * (1 - Math.cos(angle)) // 가운데에서 멀수록 선을 따라 아래로
-        const nearness = 1 - Math.min(distanceFromCenter, 1)
-        const scale = (isMobile ? 0.9 : 0.86) + nearness * (isMobile ? 0.12 : 0.19) // 가운데 카드 살짝 확대
+        const nearness = 1 - Math.min(distanceFromCenter, 1) // 가운데 1 → 한 칸 떨어지면 0
+        const scale = minScale + nearness * (maxScale - minScale)
         card.style.transform =
           `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) ` +
           `rotate(${((angle * 180) / Math.PI).toFixed(2)}deg) scale(${scale.toFixed(3)})`
