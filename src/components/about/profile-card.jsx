@@ -170,7 +170,7 @@ function ProfileCard() {
                       m: 0,
                       fontWeight: 700,
                       bgcolor: 'var(--pastel-yellow)',
-                      color: '#1C1F33', // 파스텔 옐로 위에서는 다크모드에서도 브라운 글씨
+                      color: '#231815', // 옐로 칩 위에서는 다크모드에서도 Java Brown 글씨
                     }}
                   />
                 </Stack>

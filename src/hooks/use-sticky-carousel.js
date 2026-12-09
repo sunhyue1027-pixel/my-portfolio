@@ -8,6 +8,8 @@ const MAX_SCALE_MOBILE = 1.05
 const MIN_SCALE = 0.62
 /** 카드 사이 여유 (카드 너비 대비, 손그림 둘레 선 자리 포함) */
 const GAP_RATIO = 0.3
+/** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
+const EASE = 0.12
 
 /**
  * 세로 스크롤 → 반원 선을 따라 넘어가는 카드 캐러셀 (참고: a24.raviklaassens.com)
@@ -18,6 +20,7 @@ const GAP_RATIO = 0.3
  * - 보고 있는 카드는 크게, 지나갔거나 아직 안 본 카드는 작게. 간격은 실제 카드 크기로 계산해서 서로 겹치지 않습니다.
  * - 반원 크기는 섹션의 CSS 변수 --arc-r 로 넘겨서, 선(테두리 원)도 같은 크기로 그립니다.
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
+ * - 스크롤 위치에 바로 붙지 않고 목표 위치를 부드럽게 따라가서(EASE) 미끄러지듯 넘어갑니다. (움직임 줄이기 설정이면 바로)
  *
  * @param {number} count - 카드 수
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
@@ -34,15 +37,20 @@ export function useStickyCarousel(count) {
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return undefined
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
+    let current = null // 지금 화면에 그려진 카드 위치 (스크롤 위치를 부드럽게 따라감)
 
-    const update = () => {
-      frame = 0
-      const viewportW = window.innerWidth
-      const viewportH = window.innerHeight
-      const distance = section.offsetHeight - viewportH // 카드를 넘기는 데 쓰는 스크롤 길이
+    /** 스크롤 위치 → 목표 카드 위치 (0 ~ 카드 수 - 1) */
+    const readTarget = () => {
+      const distance = section.offsetHeight - window.innerHeight // 카드를 넘기는 데 쓰는 스크롤 길이
       const ratio = distance > 0 ? Math.min(Math.max(-section.getBoundingClientRect().top / distance, 0), 1) : 0
-      const position = ratio * (count - 1)
+      return ratio * (count - 1)
+    }
+
+    /** 카드 위치(position)대로 모든 카드를 배치 */
+    const render = (position) => {
+      const viewportW = window.innerWidth
       const isMobile = viewportW < 600
 
       const radius = isMobile ? viewportW * 1.5 : Math.min(viewportW * 0.85, 1200)
@@ -75,11 +83,22 @@ export function useStickyCarousel(count) {
       const nextIndex = Math.min(Math.max(Math.round(position), 0), count - 1)
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex))
     }
+
+    /** 한 프레임: 목표 위치로 조금씩 다가가며 그리고, 아직 덜 왔으면 다음 프레임도 예약 */
+    const tick = () => {
+      frame = 0
+      const target = readTarget()
+      if (current === null || reducedMotion.matches) current = target // 처음 · 움직임 줄이기: 바로
+      else current += (target - current) * EASE
+      if (Math.abs(target - current) < 0.0005) current = target
+      render(current)
+      if (current !== target) frame = requestAnimationFrame(tick)
+    }
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
+      if (!frame) frame = requestAnimationFrame(tick)
     }
 
-    update()
+    tick()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {

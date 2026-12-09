@@ -114,149 +114,149 @@
 /* 다크모드: 브라운 배경 위에 파스텔 하늘·핑크를 포인트로 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --pastel-sky-light: #1F2C33;
-    --pastel-yellow-light: #2E2418;
-    --cream: #1E1611;
-    --section-pink: #3A2328;
-    --section-yellow: #3A3020;
-    --section-brown: #140D08;
-    --section-gray: #2A2522;
-    --section-white: #271D16;
+    --pastel-sky-light: #2B3746;
+    --pastel-yellow-light: #2E2620;
+    --cream: #231815;
+    --section-pink: #2B3746;
+    --section-yellow: #2E2620;
+    --section-brown: #140D0B;
+    --section-gray: #231815;
+    --section-white: #231815;
     --navy-purple: #4459A3;
     --point-yellow: #FFE45C;
-    --email-bg: #2A2522;
-    --email-ink: #FF9FAE;
-    --email-ink-hover: #FFC4CC;
-    --contact-section: #3A3020;
-    --email-text: #F6EEE6;
-    --heading-pink-strong: #FFB3C0;
-    --masthead-ink: #F6EEE6;
+    --email-bg: #231815;
+    --email-ink: #A5BCD6;
+    --email-ink-hover: #C9D7E7;
+    --contact-section: #4D0E12;
+    --email-text: #F5EFC6;
+    --heading-pink-strong: #A5BCD6;
+    --masthead-ink: #F5EFC6;
 
-    --color-primary: #A9D4F2;
-    --color-primary-light: #1F2C33;
-    --color-primary-dark: #DCEEFB;
-    --color-on-primary: #1C1F33;
+    --color-primary: #A5BCD6;
+    --color-primary-light: #2B3746;
+    --color-primary-dark: #DCE5EF;
+    --color-on-primary: #231815;
 
-    --color-secondary: #FFC4CC;
-    --color-accent: #FFC4CC;
-    --color-on-secondary: #2A1A10;
+    --color-secondary: #A5BCD6;
+    --color-accent: #A5BCD6;
+    --color-on-secondary: #231815;
 
-    --color-bg-primary: #1E1611;
-    --color-bg-secondary: #2A1F18;
+    --color-bg-primary: #231815;
+    --color-bg-secondary: #2E2620;
 
-    --color-text-primary: #F6EEE6;
-    --color-text-secondary: #CDBFB2;
-    --color-text-muted: #8F7F72;
+    --color-text-primary: #F5EFC6;
+    --color-text-secondary: #CFC7A6;
+    --color-text-muted: #8E8670;
 
-    --color-button-primary: #A9D4F2;
-    --color-button-hover: #C6E3F7;
-    --color-link: #A9D4F2;
-    --color-link-hover: #FFC4CC;
+    --color-button-primary: #A5BCD6;
+    --color-button-hover: #C9D7E7;
+    --color-link: #A5BCD6;
+    --color-link-hover: #F5EFC6;
 
-    --color-bg-warm: #3A2C1F;
-    --color-bg-gray: #251B15;
-    --color-text-nav: #E9DED3;
-    --color-text-disabled: #7A6B60;
-    --color-border-light: #2E231B;
-    --color-border: #3D2F25;
-    --color-border-strong: #4E3D30;
+    --color-bg-warm: #2E2620;
+    --color-bg-gray: #2B201C;
+    --color-text-nav: #F5EFC6;
+    --color-text-disabled: #6F6656;
+    --color-border-light: #30241F;
+    --color-border: #3D302A;
+    --color-border-strong: #52433B;
     --color-shadow: rgba(0, 0, 0, 0.4);
 
     /* Projects 탭 (다크) */
-    --projects-bg: #1E1611;
-    --projects-surface: #271D16;
-    --projects-point: #A9D4F2;
-    --projects-point-soft: #1F2C33;
-    --projects-point-mid: #6FA9CF;
+    --projects-bg: #231815;
+    --projects-surface: #2B201C;
+    --projects-point: #A5BCD6;
+    --projects-point-soft: #2B3746;
+    --projects-point-mid: #7F98B5;
 
     /* Contact 섹션 (다크) */
-    --contact-bg: #241A14;
-    --contact-surface: #2C211A;
-    --contact-border: #DCC3B4;
-    --contact-navy: #A9D4F2;
-    --contact-navy-hover: #C6E3F7;
-    --contact-navy-soft: #2F3A40;
-    --contact-sky: #2E3B42;
-    --contact-on-navy: #2A1A10;
-    --contact-pink: #3E2630;
-    --contact-pink-strong: #A3566E;
-    --contact-pink-ink: #FFC4CC;
-    --contact-text: #F6EEE6;
-    --contact-text-sub: #CDBFB2;
-    --contact-text-on-sky: #DCEEFB;
+    --contact-bg: #231815;
+    --contact-surface: #2B201C;
+    --contact-border: #CFC7A6;
+    --contact-navy: #A5BCD6;
+    --contact-navy-hover: #C9D7E7;
+    --contact-navy-soft: #2B3746;
+    --contact-sky: #2B3746;
+    --contact-on-navy: #231815;
+    --contact-pink: #2B3746;
+    --contact-pink-strong: #7F98B5;
+    --contact-pink-ink: #A5BCD6;
+    --contact-text: #F5EFC6;
+    --contact-text-sub: #CFC7A6;
+    --contact-text-on-sky: #DCE5EF;
   }
 }
 
 /* 사용자가 직접 다크모드를 선택한 경우 (data-theme="dark") */
 :root[data-theme="dark"] {
-  --pastel-sky-light: #1F2C33;
-  --pastel-yellow-light: #2E2418;
-  --cream: #1E1611;
-  --section-pink: #3A2328;
-  --section-yellow: #3A3020;
-  --section-brown: #140D08;
-  --section-gray: #2A2522;
-  --section-white: #271D16;
+  --pastel-sky-light: #2B3746;
+  --pastel-yellow-light: #2E2620;
+  --cream: #231815;
+  --section-pink: #2B3746;
+  --section-yellow: #2E2620;
+  --section-brown: #140D0B;
+  --section-gray: #231815;
+  --section-white: #231815;
   --navy-purple: #4459A3;
   --point-yellow: #FFE45C;
-  --email-bg: #2A2522;
-  --email-ink: #FF9FAE;
-  --email-ink-hover: #FFC4CC;
-  --contact-section: #3A3020;
-  --email-text: #F6EEE6;
-  --heading-pink-strong: #FFB3C0;
-  --masthead-ink: #F6EEE6;
+  --email-bg: #231815;
+  --email-ink: #A5BCD6;
+  --email-ink-hover: #C9D7E7;
+  --contact-section: #4D0E12;
+  --email-text: #F5EFC6;
+  --heading-pink-strong: #A5BCD6;
+  --masthead-ink: #F5EFC6;
 
-  --color-primary: #A9D4F2;
-  --color-primary-light: #1F2C33;
-  --color-primary-dark: #DCEEFB;
-  --color-on-primary: #1C1F33;
+  --color-primary: #A5BCD6;
+  --color-primary-light: #2B3746;
+  --color-primary-dark: #DCE5EF;
+  --color-on-primary: #231815;
 
-  --color-secondary: #FFC4CC;
-  --color-accent: #FFC4CC;
-  --color-on-secondary: #2A1A10;
+  --color-secondary: #A5BCD6;
+  --color-accent: #A5BCD6;
+  --color-on-secondary: #231815;
 
-  --color-bg-primary: #1E1611;
-  --color-bg-secondary: #2A1F18;
+  --color-bg-primary: #231815;
+  --color-bg-secondary: #2E2620;
 
-  --color-text-primary: #F6EEE6;
-  --color-text-secondary: #CDBFB2;
-  --color-text-muted: #8F7F72;
+  --color-text-primary: #F5EFC6;
+  --color-text-secondary: #CFC7A6;
+  --color-text-muted: #8E8670;
 
-  --color-button-primary: #A9D4F2;
-  --color-button-hover: #C6E3F7;
-  --color-link: #A9D4F2;
-  --color-link-hover: #FFC4CC;
+  --color-button-primary: #A5BCD6;
+  --color-button-hover: #C9D7E7;
+  --color-link: #A5BCD6;
+  --color-link-hover: #F5EFC6;
 
-  --color-bg-warm: #3A2C1F;
-  --color-bg-gray: #251B15;
-  --color-text-nav: #E9DED3;
-  --color-text-disabled: #7A6B60;
-  --color-border-light: #2E231B;
-  --color-border: #3D2F25;
-  --color-border-strong: #4E3D30;
+  --color-bg-warm: #2E2620;
+  --color-bg-gray: #2B201C;
+  --color-text-nav: #F5EFC6;
+  --color-text-disabled: #6F6656;
+  --color-border-light: #30241F;
+  --color-border: #3D302A;
+  --color-border-strong: #52433B;
   --color-shadow: rgba(0, 0, 0, 0.4);
 
   /* Projects 탭 (다크) */
-  --projects-bg: #1E1611;
-  --projects-surface: #271D16;
-  --projects-point: #A9D4F2;
-  --projects-point-soft: #1F2C33;
-  --projects-point-mid: #6FA9CF;
+  --projects-bg: #231815;
+  --projects-surface: #2B201C;
+  --projects-point: #A5BCD6;
+  --projects-point-soft: #2B3746;
+  --projects-point-mid: #7F98B5;
 
   /* Contact 섹션 (다크) */
-  --contact-bg: #241A14;
-  --contact-surface: #2C211A;
-  --contact-border: #DCC3B4;
-  --contact-navy: #A9D4F2;
-  --contact-navy-hover: #C6E3F7;
-  --contact-navy-soft: #2F3A40;
-  --contact-sky: #2E3B42;
-  --contact-on-navy: #2A1A10;
-  --contact-pink: #3E2630;
-  --contact-pink-strong: #A3566E;
-  --contact-pink-ink: #FFC4CC;
-  --contact-text: #F6EEE6;
-  --contact-text-sub: #CDBFB2;
-  --contact-text-on-sky: #DCEEFB;
+  --contact-bg: #231815;
+  --contact-surface: #2B201C;
+  --contact-border: #CFC7A6;
+  --contact-navy: #A5BCD6;
+  --contact-navy-hover: #C9D7E7;
+  --contact-navy-soft: #2B3746;
+  --contact-sky: #2B3746;
+  --contact-on-navy: #231815;
+  --contact-pink: #2B3746;
+  --contact-pink-strong: #7F98B5;
+  --contact-pink-ink: #A5BCD6;
+  --contact-text: #F5EFC6;
+  --contact-text-sub: #CFC7A6;
+  --contact-text-on-sky: #DCE5EF;
 }

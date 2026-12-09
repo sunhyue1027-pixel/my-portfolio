@@ -38,11 +38,12 @@ const theme = createTheme({
     },
     dark: {
       palette: {
-        primary: { main: '#A9D4F2', light: '#1F2C33', dark: '#DCEEFB', contrastText: '#2A1A10' },
-        secondary: { main: '#FFC4CC', contrastText: '#2A1A10' },
-        background: { default: '#1E1611', paper: '#271D16' },
-        text: { primary: '#F6EEE6', secondary: '#CDBFB2', disabled: '#7A6B60' },
-        divider: '#3D2F25',
+        // 다크: Java Brown 배경 + Transparent Yellow 글씨 + Cerulean 포인트
+        primary: { main: '#A5BCD6', light: '#2B3746', dark: '#DCE5EF', contrastText: '#231815' },
+        secondary: { main: '#A5BCD6', contrastText: '#231815' },
+        background: { default: '#231815', paper: '#2B201C' },
+        text: { primary: '#F5EFC6', secondary: '#CFC7A6', disabled: '#6F6656' },
+        divider: '#3D302A',
       },
     },
   },

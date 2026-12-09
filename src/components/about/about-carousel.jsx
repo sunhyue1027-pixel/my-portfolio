@@ -154,7 +154,7 @@ function AboutCarousel() {
       title="About Me"
       titleSx={HOME_TITLE_SX}
       items={items}
-      colors={{ bg: 'var(--color-bg-primary)', ink: INK, inkSub: '#5C4F49', line: '#A5BCD6', rule: 'rgba(35, 24, 21, 0.25)', accent: '#4D0E12' }}
+      colors={{ bg: 'var(--color-bg-primary)', ink: 'var(--color-text-primary)', inkSub: 'var(--color-text-secondary)', line: 'var(--pastel-sky)', rule: 'var(--color-border-strong)', accent: 'var(--heading-pink-strong)' }}
       panelFrom="lg" // 위 설명과 겹치지 않게 정보표는 넓은 화면부터
     />
   )

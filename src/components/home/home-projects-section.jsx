@@ -24,8 +24,9 @@ const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.brown, PALETTE.blue]
 /** 섹션 문구 (예전 홈 Projects 문구) */
 const TITLE_TEXT = 'What kind of design are you looking for?'
 
-/** 배경: 사이트 전체와 같은 Transparent Yellow */
-const BG = PALETTE.yellow
+/** 배경 · 글씨: 사이트 전체와 같은 테마 변수 (라이트 = Transparent Yellow · Java Brown, 다크 = 반대) */
+const BG = 'var(--color-bg-primary)'
+const TEXT = 'var(--color-text-primary)'
 
 /**
  * 문구 스타일: 속이 빈 외곽선 글씨 (Java Brown 테두리)
@@ -39,7 +40,7 @@ const TITLE_SX = {
   lineHeight: 1.2,
   letterSpacing: '0.02em',
   color: BG,
-  WebkitTextStroke: { xs: '2px #231815', sm: '2.6px #231815' },
+  WebkitTextStroke: { xs: `2px ${TEXT}`, sm: `2.6px ${TEXT}` },
   paintOrder: 'stroke fill',
   mx: 'auto',
   px: 2,
@@ -50,24 +51,24 @@ const TITLE_SX = {
 /** 글씨 · 선 · 포인트 색 (팔레트) */
 const COLORS = {
   bg: BG,
-  ink: PALETTE.brown,
-  inkSub: 'rgba(35, 24, 21, 0.62)',
-  line: PALETTE.blue, // 반원 선
-  rule: 'rgba(35, 24, 21, 0.25)',
-  accent: PALETTE.red, // 진행 점
+  ink: TEXT,
+  inkSub: 'var(--color-text-secondary)',
+  line: 'var(--pastel-sky)', // 반원 선 (Cerulean)
+  rule: 'var(--color-border-strong)',
+  accent: 'var(--heading-pink-strong)', // 진행 점 (라이트 Sceptre Red)
 }
 
 /** Java Brown 외곽 버튼 (주소 복사 버튼과 같은 모양, 크기 변화 없이 색만) */
 const linkButtonSx = {
-  color: PALETTE.brown,
-  borderColor: PALETTE.brown,
-  '&:hover': { borderColor: PALETTE.brown, bgcolor: '#DCE5EF' }, // 연한 Cerulean
+  color: TEXT,
+  borderColor: TEXT,
+  '&:hover': { borderColor: TEXT, bgcolor: 'var(--pastel-sky-light)' }, // 연한 Cerulean
 }
 
 /** 설명 글 (왼쪽 정보표 · 좁은 화면은 CD 아래) */
 function ProjectText({ children, isLeft }) {
   return (
-    <Box component="p" sx={{ m: 0, mx: isLeft ? 0 : 'auto', maxWidth: 760, fontSize: isLeft ? 15 : { xs: 15, sm: 18 }, fontWeight: 500, lineHeight: 1.7, color: PALETTE.brown, textAlign: isLeft ? 'left' : 'center', wordBreak: 'keep-all' }}>
+    <Box component="p" sx={{ m: 0, mx: isLeft ? 0 : 'auto', maxWidth: 760, fontSize: isLeft ? 15 : { xs: 15, sm: 18 }, fontWeight: 500, lineHeight: 1.7, color: TEXT, textAlign: isLeft ? 'left' : 'center', wordBreak: 'keep-all' }}>
       {children}
     </Box>
   )
