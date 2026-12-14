@@ -9,7 +9,7 @@ import { TITLE_FONT } from './contact-styles';
 /**
  * 방명록 포스트잇을 누르면 뜨는 정보 창
  * - 남긴 사람의 공개 정보(소속 · 남긴 날짜 · 첨부 사진) + 전체 글
- * - 이메일은 '비공개로 저장돼요'라고 약속했고 DB 권한상 읽을 수도 없어서 보여주지 않습니다.
+ * - 이메일은 사이트 주인에게만 보이도록 방문자(anon)는 DB 에서 읽을 수 없게 막혀 있어 여기서 보여주지 않습니다. (주인은 Supabase 대시보드 guestbook 표에서 확인)
  *
  * Props:
  * @param {boolean} open - 창이 열려 있는지 [Required]
