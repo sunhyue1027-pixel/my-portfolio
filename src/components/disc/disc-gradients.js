@@ -20,6 +20,10 @@ export const DISC_GRADIENTS = [RED_CD, BLUE_CD, SOIL_CD, BROWN_CD]
 
 /**
  * 네 색을 모두 섞은 CD (홈 맨 위 CD 플레이어)
- * Sceptre Red → Cerulean Blue → Potting Soil → Java Brown 이 빛 반사(밝은 색)와 함께 빙 돌며 이어짐
+ * - 아래층: 와인 빨강 → 장밋빛 → 하늘 → 연하늘 → 모카 → 갈색 → 진한 갈색 → 와인 빨강 으로 부드럽게 이어지는 색 바퀴
+ * - 위층: 진짜 CD 처럼 두 군데서 반짝이는 흰 빛줄기 (마주 보는 자리)
  */
-export const MIXED_CD = `conic-gradient(from 20deg, #4D0E12, #B8737A 9%, #C9D7E7 18%, #A5BCD6 26%, #EEF3F9 32%, #6A4A42 42%, #4A2E27 50%, #A68A7E 57%, #231815 66%, #8C7B6E 73%, #5E1419 82%, #A5BCD6 91%, #4D0E12)`
+export const MIXED_CD = [
+  'conic-gradient(from 30deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.38) 18deg, rgba(255,255,255,0) 42deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.3) 198deg, rgba(255,255,255,0) 222deg, rgba(255,255,255,0) 360deg)',
+  'conic-gradient(from 0deg, #4D0E12 0%, #8E3B46 11%, #C98A93 19%, #A5BCD6 30%, #DCE5EF 37%, #A5BCD6 44%, #8A6A5C 54%, #4A2E27 64%, #2E201B 74%, #5E1419 86%, #4D0E12 100%)',
+].join(', ')
