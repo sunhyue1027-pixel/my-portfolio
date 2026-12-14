@@ -30,7 +30,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * - 화면이 고정된 채 세로로 스크롤하면 CD 가 완만한 선을 따라 넘어가고 (다음 CD 는 오른쪽 위에서 내려옴), 가운데 CD 가 살짝 커집니다. (useStickyCarousel)
  * - 스크롤해서 가운데 온 CD 의 설명이 CD 아래 배경에 써지고, 왼쪽 위 정보표도 바뀝니다.
  * - 스크롤해서 CD 차례(가운데)가 되면 둘레에 흰 손그림 선이 그려집니다. (마우스를 올려도 바뀌지 않음)
- * - 옆 CD 를 누르면 그 CD 로 넘어가고, 가운데 CD 에 주소(to)가 있으면 그 페이지로 이동합니다.
+ * - CD 는 스크롤로만 넘어갑니다. 가운데 CD 에 주소(to)가 있으면 그 페이지로, onOpen 이 있으면 창을 엽니다.
  * - tabs 가 있으면 제목 대신 탭이 나란히 보이고, flipPhase 로 CD 가 뒤집히며 바뀌는 효과를 줍니다.
  *
  * @param {string} id - 섹션 id (예: 'about')
@@ -48,7 +48,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  */
 function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFrom = 'md', hasPanel = true, hasLabel = true, tabs, flipPhase = null, emptyText = '' }) {
   const count = items.length
-  const { sectionRef, setCardRef, activeIndex, goTo } = useStickyCarousel(count)
+  const { sectionRef, setCardRef, activeIndex } = useStickyCarousel(count)
   // 스크롤해서 가운데 온 CD 의 설명 · 정보 (마우스를 올려도 바뀌지 않음)
   const shownIndex = Math.min(activeIndex, Math.max(count - 1, 0))
   const shown = items[shownIndex]
@@ -134,10 +134,19 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
                 >
                   {/* 탭 전환 효과 (li 의 위치 transform 과 따로): 가운데(시작) CD 만 대각선으로 뒤집히고, 나머지는 살짝 흐려졌다 나타남 */}
                   <Box sx={flipPhase ? (isActive ? FLIP_SX : FADE_SX)[flipPhase] : undefined}>
+                    {/* CD 는 스크롤로만 넘김 (옆 CD 를 눌러 넘기는 기능 없음).
+                        가운데 CD 만 누를 수 있음: 주소(to)가 있으면 이동, onOpen 이 있으면 창 열기. 옆 CD 의 View 알약은 숨김 */}
                     <Box
-                      {...(isLink ? { component: Link, to: item.to } : { component: 'button', type: 'button', onClick: canOpen ? item.onOpen : () => goTo(i) })}
-                      aria-label={isLink || canOpen ? `${item.label} 자세히 보기` : `${item.label} 보기`}
-                      sx={{ display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: 'pointer', color: 'inherit', textDecoration: 'none', borderRadius: '50%', WebkitTapHighlightColor: 'transparent', '&:focus-visible': { outline: `2px solid ${colors.ink}`, outlineOffset: 6 } }}
+                      {...(isLink
+                        ? { component: Link, to: item.to, 'aria-label': `${item.label} 자세히 보기` }
+                        : canOpen
+                          ? { component: 'button', type: 'button', onClick: item.onOpen, 'aria-label': `${item.label} 자세히 보기` }
+                          : { component: 'div' })}
+                      sx={{
+                        display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: isLink || canOpen ? 'pointer' : 'default', color: 'inherit', textDecoration: 'none', borderRadius: '50%', WebkitTapHighlightColor: 'transparent',
+                        '&:focus-visible': { outline: `2px solid ${colors.ink}`, outlineOffset: 6 },
+                        '& [data-disc-pill]': { opacity: isActive ? 1 : 0, transition: 'opacity 0.3s ease' },
+                      }}
                     >
                       {/* 흰 손그림 둘레 선: 스크롤해서 이 CD 차례(가운데)가 되면 그려짐 */}
                       <CdDisc background={item.art.background} image={item.art.image} imageAlt={item.art.imageAlt} isClear={item.art.isClear} isHighlighted={isActive}>

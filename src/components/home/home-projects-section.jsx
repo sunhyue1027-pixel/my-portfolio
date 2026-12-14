@@ -1,19 +1,9 @@
 import Box from '@mui/material/Box'
 
+import { DISC_GRADIENTS } from '../disc/disc-gradients'
 import DiscPill from '../disc/disc-pill'
 import { useProjects } from '../../hooks/use-projects'
 
-/**
- * 프로젝트 CD 판 색: Pinterest 팔레트에서 배경색(Transparent Yellow)을 뺀 나머지 4색을 위에서부터 한 장씩
- * Sceptre Red → Cerulean Blue → Potting Soil → Java Brown (5번째 CD 부터는 다시 처음 색)
- */
-const PALETTE = {
-  red: '#4D0E12', // Sceptre Red
-  blue: '#A5BCD6', // Cerulean Blue
-  soil: '#4A2E27', // Potting Soil
-  brown: '#231815', // Java Brown
-}
-const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.soil, PALETTE.brown]
 
 /** 글씨: 사이트 전체와 같은 테마 변수 (라이트 = Java Brown, 다크 = Transparent Yellow) */
 const TEXT = 'var(--color-text-primary)'
@@ -37,8 +27,8 @@ function ProjectCaption({ title, description }) {
 /**
  * 홈 Projects 탭의 프로젝트 CD (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
  * - About Me 처럼 CD 만 보이고, 글씨(이름 + 설명)는 CD 아래 한 덩어리로
- * - CD: 팔레트 색 판 + 가는 홈, 가운데 동그란 라벨이 프로젝트 화면 미리보기 + 'View →' 알약
- * - 가운데 CD 를 누르면 프로젝트 창(onOpenProject)이 열려서 설명 · 기술 · Demo · GitHub 을 봄
+ * - CD: About Me 와 같은 무지갯빛 CD 판 + 'View →' 알약 (화면 미리보기는 CD 에 없음)
+ * - 가운데 CD 를 누르면 프로젝트 창(onOpenProject)이 열려서 결과물 화면 · 설명 · 기술 · Demo · GitHub 을 봄
  * @param {(project: object, index: number) => void} [onOpenProject] - 가운데 CD 를 누르면 실행
  * @returns {{ items: import('../disc/disc-carousel').DiscItem[], message: string, projects: object[] }} 목록이 없을 때(준비 중 · 오류 · 불러오는 중 · 0개)는 message
  */
@@ -54,12 +44,10 @@ export function useProjectDiscItems(onOpenProject) {
     key: String(project.id),
     label: project.title,
     onOpen: onOpenProject ? () => onOpenProject(project, i) : undefined,
+    // CD 에는 화면 미리보기 없이 About Me 와 같은 무지갯빛 CD 판만 (결과물 화면은 View 로 여는 창에서)
     art: {
-      background: DISC_COLORS[i % DISC_COLORS.length],
-      image: project.thumbnail_url,
-      imageAlt: `${project.title} 화면 미리보기`,
-      isClear: true,
-      content: <DiscPill bottom="8%">View →</DiscPill>,
+      background: DISC_GRADIENTS[i % DISC_GRADIENTS.length],
+      content: <DiscPill>View →</DiscPill>,
     },
     description: <ProjectCaption title={project.title} description={project.description} />,
   }))

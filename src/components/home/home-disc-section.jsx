@@ -56,8 +56,8 @@ function HomeDiscSection() {
     if (next) setTab(next)
   }, [hash, locationKey])
 
-  // 프로젝트 CD 그림을 미리 불러 둠 → 탭을 바꿔 뒤집힐 때 새 CD 가운데가 하얗게 비어 보이지 않게
-  const projectImages = projects.items.map((item) => item.art.image).filter(Boolean).join('|')
+  // 프로젝트 결과물 화면을 미리 불러 둠 → View 로 창을 열 때 그림이 바로 보이게
+  const projectImages = projects.projects.map((project) => project.thumbnail_url).filter(Boolean).join('|')
   useEffect(() => {
     if (!projectImages) return
     projectImages.split('|').forEach((src) => {

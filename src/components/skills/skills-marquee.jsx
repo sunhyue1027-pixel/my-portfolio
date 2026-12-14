@@ -9,11 +9,11 @@ const LOOP_SECONDS = 28
 /**
  * 모양 2가지
  * - section: 홈 넓은 띠 (큰 흰 외곽선 글씨)
- * - compact: 프로필 창 안 작은 줄 (Sceptre Red 외곽선, 창 배경색 속)
+ * - compact: 프로필 창 안 작은 외곽선 글씨 (Sceptre Red 외곽선, 창 배경색 속) — 흐르지 않고 고정, 여러 줄로 한눈에
  */
 const VARIANTS = {
   section: { fontSize: 'clamp(52px, 9vw, 128px)', stroke: { xs: '3px #FFFFFF', md: '4px #FFFFFF' }, fill: 'var(--contact-section)', line: '#FFFFFF', gap: { xs: 2.5, md: 4 }, dot: { xs: 10, md: 14 }, dotBorder: { xs: '1.5px', md: '2px' }, seconds: LOOP_SECONDS },
-  compact: { fontSize: { xs: 34, sm: 40 }, stroke: '2px var(--heading-pink-strong)', fill: 'var(--color-bg-primary)', line: 'var(--heading-pink-strong)', gap: 1.75, dot: 7, dotBorder: '1.5px', seconds: 16 },
+  compact: { fontSize: { xs: 20, sm: 22 }, stroke: '2.2px var(--heading-pink-strong)', fill: 'var(--color-bg-primary)', line: 'var(--heading-pink-strong)', dot: 5, dotBorder: '1.2px' },
 }
 
 /** 화면에는 안 보이고 화면 낭독기만 읽는 글씨 */
@@ -42,6 +42,29 @@ function SkillsMarquee({ variant = 'section' }) {
   const look = VARIANTS[variant]
   const isCompact = variant === 'compact'
 
+  // 프로필 창 안: 흐르지 않고 고정, 작은 외곽선 글씨로 여러 줄에 걸쳐 한눈에
+  if (isCompact) {
+    return (
+      <Box
+        component='ul'
+        sx={{
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.25, rowGap: 0.75, m: 0, p: 0, listStyle: 'none',
+          fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: look.fontSize, lineHeight: 1.2, letterSpacing: '0.03em',
+          color: look.fill, WebkitTextStroke: look.stroke, paintOrder: 'stroke fill',
+        }}
+      >
+        {skills.map((skill, i) => (
+          <Box component='li' key={skill.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, whiteSpace: 'nowrap' }}>
+            {skill.name}
+            {i < skills.length - 1 && (
+              <Box component='span' aria-hidden='true' sx={{ width: look.dot, height: look.dot, borderRadius: '50%', borderStyle: 'solid', borderWidth: look.dotBorder, borderColor: look.line, flexShrink: 0 }} />
+            )}
+          </Box>
+        ))}
+      </Box>
+    )
+  }
+
   /** 한 줄: 스킬 이름 사이에 작은 점 */
   const renderRow = (isCopy) => (
     <Box component='ul' aria-hidden={isCopy || undefined} sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, m: 0, p: 0, listStyle: 'none' }}>
@@ -54,11 +77,8 @@ function SkillsMarquee({ variant = 'section' }) {
     </Box>
   )
 
-  // 프로필 창 안: 제목 없이 줄만 (창 쪽에서 SKILLS 라벨을 붙임)
-  const Wrapper = isCompact ? Box : SectionWrapper
-
   return (
-    <Wrapper>
+    <SectionWrapper>
       <Box
         sx={{
           display: 'flex',
@@ -83,7 +103,7 @@ function SkillsMarquee({ variant = 'section' }) {
         {renderRow(false)}
         {renderRow(true)}
       </Box>
-    </Wrapper>
+    </SectionWrapper>
   )
 }
 

@@ -12,6 +12,7 @@ function DiscPill({ children, bottom = '13%' }) {
   return (
     <Box
       aria-hidden="true"
+      data-disc-pill=""
       sx={{
         position: 'absolute',
         zIndex: 2,

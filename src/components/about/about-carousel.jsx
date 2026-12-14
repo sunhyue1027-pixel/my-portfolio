@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 
+import { BLUE_CD, BROWN_CD, RED_CD, SOIL_CD } from '../disc/disc-gradients'
 import DiscPill from '../disc/disc-pill'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
@@ -7,22 +8,6 @@ import { DISPLAY_FONT } from '../../theme/theme'
 /** Pinterest 팔레트 (colors.css 와 같은 값) */
 const INK = '#231815' // Java Brown: 글씨
 const CREAM = '#F5EFC6' // Transparent Yellow: 어두운 CD 위 글씨
-
-/**
- * CD 느낌 그라데이션: 진짜 CD 처럼 빛을 받아 결이 빙 도는 무지갯빛 (conic-gradient)
- * @param {string[]} tones - 기본 색 계열 (밝은 → 진한)
- */
-const cdGradient = ([light, mid, deep, glint]) =>
-  `conic-gradient(from 25deg, ${mid}, ${light} 12%, ${deep} 24%, ${glint} 36%, ${mid} 48%, ${light} 60%, ${deep} 72%, ${glint} 86%, ${mid})`
-
-/**
- * 팔레트 CD 4가지 (Pinterest 팔레트에서 배경색 Transparent Yellow 를 뺀 나머지 4색, 위에서부터 차례로 한 장씩)
- * Sceptre Red → Cerulean Blue → Potting Soil → Java Brown (밝은 / 중간 / 진한 / 반짝이는 색)
- */
-const RED_CD = cdGradient(['#7A2A30', '#5E1419', '#4D0E12', '#B8737A'])
-const BLUE_CD = cdGradient(['#EEF3F9', '#C9D7E7', '#A5BCD6', '#FFFFFF'])
-const SOIL_CD = cdGradient(['#6A4A42', '#573A32', '#4A2E27', '#A68A7E'])
-const BROWN_CD = cdGradient(['#3A2C28', '#2B1F1B', '#231815', '#8C7B6E'])
 
 /** 1번 Profile CD: Sceptre Red */
 const PROFILE = { background: RED_CD, ink: CREAM }
