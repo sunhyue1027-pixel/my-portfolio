@@ -19,7 +19,7 @@ const DISC_HOLE_MASK = 'radial-gradient(circle, transparent 0 3.5%, #000 4%)'
 const SR_ONLY_SX = { position: 'absolute', width: '1px', height: '1px', p: 0, m: '-1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }
 
 /**
- * 홈 맨 위 Hero = 가운데 놓인 CD 플레이어 (턴테이블) 하나
+ * 홈 맨 위 Hero = 가운데 놓인 정사각형 갈색 CD 플레이어 (턴테이블) 하나
  * - 판 위 CD(팔레트 네 색을 부드럽게 섞은 그라데이션) + 바늘(톤암)
  * - 바늘이 CD 위에 올라가면 CD 가 돌고, 바늘을 누르면 들어 올려져 멈춤 (다시 누르면 재생)
  *   처음 들어오면 잠깐 뒤 바늘이 저절로 내려와 재생 (움직임 줄이기 설정이면 돌지 않음)
@@ -43,15 +43,35 @@ function HeroPlayer() {
           {basicInfo.name} · {basicInfo.englishName} 웹디자이너 포트폴리오
         </Box>
 
-        {/* 플레이어 몸체: 연한 하늘 카드 + 맨 위 갈색 띠 (예전 Hero 카드와 같은 틀), 턴테이블은 가운데 */}
-        <Box sx={{ bgcolor: 'var(--pastel-sky-light)', borderRadius: { xs: '20px', md: '28px' }, overflow: 'hidden' }}>
-          <Box data-nav-reveal aria-hidden="true" sx={{ height: { xs: '20px', md: '28px' }, bgcolor: 'var(--brown)' }} />
+        {/* 플레이어 몸체: 정사각형 턴테이블 본체, 맨 위 띠와 같은 갈색(--brown). 턴테이블은 가운데 */}
+        <Box
+          sx={{
+            position: 'relative',
+            mx: 'auto',
+            width: { xs: '100%', sm: 480, md: 540 },
+            aspectRatio: '1',
+            display: 'flex',
+            flexDirection: 'column',
+            bgcolor: 'var(--brown)',
+            borderRadius: { xs: '20px', md: '28px' },
+            overflow: 'hidden',
+            boxShadow: '0 26px 60px rgba(35, 24, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+          }}
+        >
+          {/* 맨 위 갈색 띠: 본체와 같은 색이라 이어져 보임. 이 띠가 화면 맨 위에 닿으면 상단 메뉴가 내려옴 */}
+          <Box data-nav-reveal aria-hidden="true" sx={{ height: { xs: '20px', md: '28px' }, flexShrink: 0, bgcolor: 'var(--brown)' }} />
 
-          <Box sx={{ display: 'flex', justifyContent: 'center', px: { xs: 3, sm: 6 }, py: { xs: 5, sm: 7, md: 8 } }}>
-            {/* 턴테이블: 판 + CD + 바늘 (바늘 자리만큼 오른쪽 여백, 왼쪽도 같게 해서 판이 정가운데) */}
-            <Box sx={{ position: 'relative', width: { xs: 'min(64vw, 280px)', sm: 340, md: 400 }, mx: { xs: '11%', sm: '12%' } }}>
-              {/* 판(플래터) */}
-              <Box sx={{ position: 'relative', width: '100%', aspectRatio: '1', borderRadius: '50%', bgcolor: '#231815', p: '5%', boxShadow: '0 22px 48px rgba(35, 24, 21, 0.32), inset 0 0 0 3px rgba(255, 255, 255, 0.06)' }}>
+          {/* 본체 장식: 왼쪽 아래 속도 다이얼 + 작은 표시등 */}
+          <Box aria-hidden="true" sx={{ position: 'absolute', left: '7%', bottom: '7%', display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            <Box sx={{ width: { xs: 26, md: 32 }, aspectRatio: '1', borderRadius: '50%', bgcolor: '#3A2C28', boxShadow: 'inset 0 0 0 3px rgba(255,255,255,0.12), 0 3px 6px rgba(0,0,0,0.35)' }} />
+            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: isPlaying ? '#F2B8BF' : 'rgba(255,255,255,0.2)', boxShadow: isPlaying ? '0 0 8px #F2B8BF' : 'none', transition: 'all 0.3s ease' }} />
+          </Box>
+
+          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', pb: { xs: '20px', md: '28px' } }}>
+            {/* 턴테이블: 판 + CD + 바늘 (판이 본체 가운데, 바늘은 오른쪽 위) */}
+            <Box sx={{ position: 'relative', width: '64%' }}>
+              {/* 판(플래터): 본체보다 어두운 색 + 가장자리 은은한 빛으로 구분 */}
+              <Box sx={{ position: 'relative', width: '100%', aspectRatio: '1', borderRadius: '50%', bgcolor: '#120D0B', p: '5%', boxShadow: '0 14px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.1)' }}>
                 {/* CD: 바늘이 올라가 있으면 돎 */}
                 <Box
                   aria-hidden="true"
