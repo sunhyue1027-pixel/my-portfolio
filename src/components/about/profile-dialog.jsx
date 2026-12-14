@@ -6,8 +6,8 @@ import IconButton from '@mui/material/IconButton'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /**
- * 홈 About Me 의 Elsie(Profile) CD 를 누르면 뜨는 프로필 창
- * - 큰 영어 이름(Elsie) 아래에 이름 · 경력 · 나이를 가는 줄 표로 (CD 캐러셀 정보표와 같은 모양)
+ * 홈 About Me 의 MY(Profile) CD 를 누르면 뜨는 프로필 창
+ * - 큰 영어 이름(Seoeun) 아래에 이름 · 경력 · 나이를 가는 줄 표로 (CD 캐러셀 정보표와 같은 모양)
  * - 값이 비어 있는 줄은 표시하지 않습니다.
  *
  * @param {boolean} open - 창이 열려 있는지
@@ -40,7 +40,7 @@ function ProfileDialog({ open, onClose, basicInfo }) {
         Profile
       </Box>
       <Box component="h2" id="profile-dialog-title" sx={{ m: 0, mb: 3, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 40, sm: 48 }, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--heading-pink-strong)' }}>
-        {basicInfo.discName || basicInfo.name}
+        {basicInfo.englishName || basicInfo.name}
       </Box>
 
       <Box component="dl" sx={{ m: 0 }}>

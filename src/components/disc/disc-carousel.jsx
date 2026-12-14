@@ -75,7 +75,8 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
       {/* 화면에 고정되는 무대 (--disc: CD 지름, 설명 · 정보표 위치도 이 값에 맞춤) */}
       <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE }}>
         {/* 위 가운데: 섹션 제목, 또는 나란한 탭 */}
-        <Box sx={{ position: 'absolute', zIndex: 20, top: { xs: 56, sm: 64 }, left: 0, right: 0, textAlign: 'center' }}>
+        {/* 휴대폰: 탭을 CD 쪽으로 내려서 탭 · 설명 · CD 가 한 덩어리로 화면 가운데 오게 (위 빈 공간 줄임) */}
+        <Box sx={{ position: 'absolute', zIndex: 20, top: { xs: `max(56px, calc(${CENTER_Y}% - var(--disc) * 0.56 - 112px))`, sm: 64 }, left: 0, right: 0, textAlign: 'center' }}>
           <Box component="h2" id={titleId} sx={tabs ? SR_ONLY_SX : { m: 0, ...titleSx }}>
             {title}
           </Box>
@@ -250,7 +251,7 @@ export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1
  * CD 지름: About Me · Projects 똑같이 (휴대폰은 화면 너비 기준)
  * - 화면이 낮으면 아래 설명 · 버튼(약 136px)이 화면 안에 들어오도록 작게: (화면 아래쪽 49% - 136px) ÷ 0.64
  */
-const DISC_SIZE = { xs: '72vw', sm: 'min(54vh, 580px, calc(76.5vh - 212px))' }
+const DISC_SIZE = { xs: 'min(86vw, 43svh)', sm: 'min(54vh, 580px, calc(76.5vh - 212px))' }
 
 /** CD 중심 높이 (화면 높이 대비 %): 참고 사이트처럼 거의 가운데 */
 const CENTER_Y = 51
