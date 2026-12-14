@@ -9,7 +9,6 @@ import ProfileCard from '../components/about/profile-card'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
 import HomeDiscSection from '../components/home/home-disc-section'
-import SkillsMarquee from '../components/skills/skills-marquee'
 import SkillsSection from '../components/skills/skills-section'
 import { useHeroProps } from '../hooks/use-hero-props'
 import { IS_EDIT_MODE } from '../utils/edit-mode'
@@ -60,11 +59,10 @@ function HomePage() {
       {/* CD 섹션 바로 아래: 큼직한 이메일 배너 (흰 배경, 스크롤하면 이메일이 위로 올라옴) */}
       <EmailBanner />
 
-      {/* Contact: 스크롤할수록 흰색 → 파스텔 옐로로 섞입니다. 위아래 경계는 직선
-          Contact 아래로 옐로 배경을 늘려서 Main Skills 이름이 기차처럼 지나감 (흰 외곽선 글씨) */}
+      {/* Contact: 스크롤할수록 이메일 배너 색 → Sceptre Red 로 섞입니다. 위아래 경계는 직선
+          (기술 스택이 흐르는 줄은 MY CD 의 프로필 창 안으로 옮김) */}
       <ScrollBlend from={EMAIL_BG} to={CONTACT_BG} isEdgeFaded={false}>
         <ContactSection isTransparent />
-        <SkillsMarquee />
       </ScrollBlend>
     </>
   )

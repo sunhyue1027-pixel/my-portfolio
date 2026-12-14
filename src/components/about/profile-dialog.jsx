@@ -3,12 +3,14 @@ import Box from '@mui/material/Box'
 import Dialog from '@mui/material/Dialog'
 import IconButton from '@mui/material/IconButton'
 
+import SkillsMarquee from '../skills/skills-marquee'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /**
  * 홈 About Me 의 MY(Profile) CD 를 누르면 뜨는 프로필 창
  * - 큰 영어 이름(Seoeun) 아래에 이름 · 경력 · 나이를 가는 줄 표로 (CD 캐러셀 정보표와 같은 모양)
  * - 값이 비어 있는 줄은 표시하지 않습니다.
+ * - 표 아래에 기술 스택 이름이 흐르는 줄 (SkillsMarquee compact)
  *
  * @param {boolean} open - 창이 열려 있는지
  * @param {() => void} onClose - 닫기
@@ -51,6 +53,16 @@ function ProfileDialog({ open, onClose, basicInfo }) {
           </Box>
         ))}
         <Box sx={{ borderTop: '1px solid var(--color-border-strong)' }} />
+      </Box>
+
+      {/* 기술 스택: 홈 아래에 있던 흐르는 줄을 창 안으로 (창 양 끝까지 꽉 차게) */}
+      <Box sx={{ mt: 3.5 }}>
+        <Box id="profile-skills-title" sx={{ fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1 }}>
+          Skills
+        </Box>
+        <Box role="region" aria-labelledby="profile-skills-title" sx={{ mx: { xs: -3, sm: -4.5 }, overflow: 'hidden' }}>
+          <SkillsMarquee variant="compact" />
+        </Box>
       </Box>
     </Dialog>
   )

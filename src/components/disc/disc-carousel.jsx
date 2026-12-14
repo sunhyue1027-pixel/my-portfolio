@@ -44,8 +44,9 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {DiscTabs} [tabs] - 제목 자리 탭
  * @param {'out' | 'in' | null} [flipPhase] - CD 뒤집기: 'out' 옆으로 돌아 사라짐 → (묶음 교체) → 'in' 반대쪽에서 돌아 나타남
  * @param {string} [emptyText] - CD 가 없을 때 가운데 안내 문구
+ * @param {boolean} [hasLabel] - CD 아래 설명 위 작은 이름 라벨 표시 여부 [기본값: true]
  */
-function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFrom = 'md', hasPanel = true, tabs, flipPhase = null, emptyText = '' }) {
+function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFrom = 'md', hasPanel = true, hasLabel = true, tabs, flipPhase = null, emptyText = '' }) {
   const count = items.length
   const { sectionRef, setCardRef, activeIndex, goTo } = useStickyCarousel(count)
   // 스크롤해서 가운데 온 CD 의 설명 · 정보 (마우스를 올려도 바뀌지 않음)
@@ -158,12 +159,66 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
             sx={{ position: 'absolute', zIndex: 20, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: TEXT_MAX_WIDTH, top: `calc(${CENTER_Y}% + ${TEXT_OFFSET_BOTTOM})`, textAlign: 'center', color: colors.ink, ...fadeInSx }}
           >
             {/* 작은 이름 라벨: 정보표에 이름이 있는 넓은 화면에서는 숨김 */}
-            {!hasTopText && <Box sx={{ ...labelSx, ...(hasPanel ? { display: { xs: 'block', [panelFrom]: 'none' } } : null) }}>{shown.label}</Box>}
+            {!hasTopText && hasLabel && <Box sx={{ ...labelSx, ...(hasPanel ? { display: { xs: 'block', [panelFrom]: 'none' } } : null) }}>{shown.label}</Box>}
             {shown.description}
             {shown.actions && <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>{shown.actions}</Box>}
           </Box>
         )}
+
+        {/* 오른쪽 아래: 스크롤(휴대폰은 밀기)로 CD 를 넘긴다는 안내 + 지금 몇 번째인지 */}
+        {count > 1 && <ScrollHint counter={counter} isLast={shownIndex === count - 1} colors={colors} />}
       </Box>
+    </Box>
+  )
+}
+
+/**
+ * 스크롤 안내 (오른쪽 아래, 비어 있는 자리)
+ * - 마우스가 있는 화면: 마우스 그림 안 휠 점이 아래로 굴러가고 SCROLL
+ * - 터치 화면: 위로 올라가는 화살표 + SWIPE UP
+ * - 마지막 CD 에서는 NEXT ↓ (한 번 더 스크롤하면 섹션 밖으로)
+ * - 장식이라 화면 낭독기에는 숨김 (CD 번호는 각 CD 의 aria-label 에 있음)
+ */
+function ScrollHint({ counter, isLast, colors }) {
+  const hintText = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: colors.ink, whiteSpace: 'nowrap' }
+  const pointerOnly = { '@media (hover: none)': { display: 'none' } }
+  const touchOnly = { display: 'none', '@media (hover: none)': { display: 'block' } }
+  const noMotion = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }
+  return (
+    <Box aria-hidden="true" sx={{ position: 'absolute', zIndex: 20, right: { xs: 16, sm: 40 }, bottom: { xs: 16, sm: 32 }, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.75, color: colors.ink, pointerEvents: 'none' }}>
+      {/* 마우스: 둥근 몸통 + 아래로 굴러가는 휠 점 */}
+      <Box sx={{ ...pointerOnly, position: 'relative', width: 26, height: 40, border: `2.5px solid ${colors.ink}`, borderRadius: '14px' }}>
+        <Box
+          sx={{
+            position: 'absolute', left: '50%', top: 7, width: 4, height: 8, ml: '-2px', borderRadius: '2px', bgcolor: colors.ink,
+            animation: 'disc-hint-wheel 1.6s ease-in-out infinite',
+            '@keyframes disc-hint-wheel': { '0%': { opacity: 0, transform: 'translateY(-2px)' }, '30%': { opacity: 1 }, '80%, 100%': { opacity: 0, transform: 'translateY(10px)' } },
+            ...noMotion,
+          }}
+        />
+      </Box>
+      {/* 터치: 위로 올라가는 화살표 (손가락으로 위로 밀면 다음 CD) */}
+      <Box
+        sx={{
+          ...touchOnly, fontSize: 24, lineHeight: 1, fontWeight: 800,
+          animation: 'disc-hint-swipe 1.6s ease-in-out infinite',
+          '@keyframes disc-hint-swipe': { '0%': { opacity: 0, transform: 'translateY(8px)' }, '40%': { opacity: 1 }, '90%, 100%': { opacity: 0, transform: 'translateY(-8px)' } },
+          ...noMotion,
+        }}
+      >
+        ↑
+      </Box>
+      <Box sx={hintText}>
+        {isLast ? (
+          'Next ↓'
+        ) : (
+          <>
+            <Box component="span" sx={pointerOnly}>Scroll</Box>
+            <Box component="span" sx={touchOnly}>Swipe up</Box>
+          </>
+        )}
+      </Box>
+      <Box sx={{ ...hintText, color: colors.inkSub, letterSpacing: '0.12em' }}>{counter}</Box>
     </Box>
   )
 }

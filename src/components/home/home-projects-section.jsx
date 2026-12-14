@@ -1,8 +1,6 @@
-import GitHubIcon from '@mui/icons-material/GitHub'
-import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 
+import DiscPill from '../disc/disc-pill'
 import { useProjects } from '../../hooks/use-projects'
 
 /**
@@ -20,33 +18,17 @@ const DISC_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.soil, PALETTE.brown]
 /** 글씨: 사이트 전체와 같은 테마 변수 (라이트 = Java Brown, 다크 = Transparent Yellow) */
 const TEXT = 'var(--color-text-primary)'
 
-/** Java Brown 외곽 버튼 (주소 복사 버튼과 같은 모양, 크기 변화 없이 색만) */
-const linkButtonSx = {
-  color: TEXT,
-  borderColor: TEXT,
-  '&:hover': { borderColor: TEXT, bgcolor: 'var(--pastel-sky-light)' }, // 연한 Cerulean
-}
-
-/** 설명 글: CD 아래 가운데, 잘 보이게 크고 조금 굵게 */
-function ProjectText({ children }) {
+/** CD 아래 글씨 한 덩어리: 프로젝트 이름 + 한 줄 설명 (예전의 옆 정보표 · 작은 라벨 · 설명을 합침) */
+function ProjectCaption({ title, description }) {
   return (
-    <Box component="p" sx={{ m: 0, mx: 'auto', maxWidth: 760, fontSize: { xs: 16, sm: 20 }, fontWeight: 600, lineHeight: 1.6, color: TEXT, textAlign: 'center', wordBreak: 'keep-all' }}>
-      {children}
-    </Box>
-  )
-}
-
-/** CD 아래 버튼: Demo(사이트로 이동) · GitHub */
-function ProjectActions({ project }) {
-  return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1 }}>
-      <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="outlined" size="small" startIcon={<OpenInNewIcon fontSize="small" />} sx={linkButtonSx}>
-        Demo
-      </Button>
-      {project.github_url && (
-        <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" size="small" startIcon={<GitHubIcon fontSize="small" />} sx={linkButtonSx}>
-          GitHub
-        </Button>
+    <Box sx={{ color: TEXT, textAlign: 'center', wordBreak: 'keep-all' }}>
+      <Box component="h3" sx={{ m: 0, fontSize: { xs: 19, sm: 24 }, fontWeight: 800, lineHeight: 1.3, letterSpacing: '-0.01em' }}>
+        {title}
+      </Box>
+      {description && (
+        <Box component="p" sx={{ m: 0, mt: 0.75, mx: 'auto', maxWidth: 560, fontSize: { xs: 14.5, sm: 16 }, fontWeight: 500, lineHeight: 1.6, color: 'var(--color-text-secondary)' }}>
+          {description}
+        </Box>
       )}
     </Box>
   )
@@ -54,33 +36,33 @@ function ProjectActions({ project }) {
 
 /**
  * 홈 Projects 탭의 프로젝트 CD (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
- * - CD: 팔레트 색 판 + 가는 홈, 가운데 동그란 라벨이 프로젝트 화면 미리보기
- * - 넓은 화면: 옆(왼쪽) 정보표에 프로젝트 이름 · 번호 · 기술. 설명은 화면 크기와 상관없이 CD 아래에 크게
- * - CD 아래에는 항상 Demo · GitHub 버튼. 가운데 CD 를 누르면 상세 페이지
- * @returns {{ items: import('../disc/disc-carousel').DiscItem[], message: string }} 목록이 없을 때(준비 중 · 오류 · 불러오는 중 · 0개)는 message
+ * - About Me 처럼 CD 만 보이고, 글씨(이름 + 설명)는 CD 아래 한 덩어리로
+ * - CD: 팔레트 색 판 + 가는 홈, 가운데 동그란 라벨이 프로젝트 화면 미리보기 + 'View →' 알약
+ * - 가운데 CD 를 누르면 프로젝트 창(onOpenProject)이 열려서 설명 · 기술 · Demo · GitHub 을 봄
+ * @param {(project: object, index: number) => void} [onOpenProject] - 가운데 CD 를 누르면 실행
+ * @returns {{ items: import('../disc/disc-carousel').DiscItem[], message: string, projects: object[] }} 목록이 없을 때(준비 중 · 오류 · 불러오는 중 · 0개)는 message
  */
-export function useProjectDiscItems() {
+export function useProjectDiscItems(onOpenProject) {
   const { projects, isLoading, errorText, isEnabled } = useProjects()
 
   const message = !isEnabled
     ? '프로젝트 목록을 준비하고 있어요.'
     : errorText || (isLoading ? '프로젝트를 불러오는 중이에요…' : projects.length === 0 ? '아직 공개된 프로젝트가 없어요.' : '')
-  if (message) return { items: [], message }
+  if (message) return { items: [], message, projects: [] }
 
   const items = projects.map((project, i) => ({
     key: String(project.id),
     label: project.title,
-    to: `/projects/${project.id}`,
-    rows: [{ label: 'Stack', value: (project.tech_stack ?? []).slice(0, 3).join(', ') }],
+    onOpen: onOpenProject ? () => onOpenProject(project, i) : undefined,
     art: {
       background: DISC_COLORS[i % DISC_COLORS.length],
       image: project.thumbnail_url,
       imageAlt: `${project.title} 화면 미리보기`,
       isClear: true,
+      content: <DiscPill bottom="8%">View →</DiscPill>,
     },
-    description: <ProjectText>{project.description}</ProjectText>,
-    actions: <ProjectActions project={project} />,
+    description: <ProjectCaption title={project.title} description={project.description} />,
   }))
 
-  return { items, message: '' }
+  return { items, message: '', projects }
 }

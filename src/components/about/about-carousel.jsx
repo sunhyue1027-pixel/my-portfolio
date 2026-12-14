@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 
+import DiscPill from '../disc/disc-pill'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
 
@@ -108,12 +109,7 @@ export function useAboutDiscItems(onOpenProfile) {
             {/* CD 에 적히는 글씨 (MY), 없으면 한글 이름 — 사진 · 캐릭터는 사용자 요청으로 뺌 */}
             <DiscTitle top="14%" color={PROFILE.ink}>{basicInfo.discName || basicInfo.name}</DiscTitle>
             {/* 누를 수 있다는 안내: 구멍 아래 작은 알약 버튼 모양 */}
-            <Box
-              aria-hidden="true"
-              sx={{ position: 'absolute', left: '50%', bottom: '13%', transform: 'translateX(-50%)', display: 'inline-flex', alignItems: 'center', px: { xs: 1.5, sm: 2 }, py: { xs: 0.5, sm: 0.75 }, borderRadius: 999, bgcolor: CREAM, color: '#4D0E12', fontSize: { xs: 12, sm: 14 }, fontWeight: 800, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(35, 24, 21, 0.25)' }}
-            >
-              프로필 보기 →
-            </Box>
+            <DiscPill>프로필 보기 →</DiscPill>
           </>
         ),
       },

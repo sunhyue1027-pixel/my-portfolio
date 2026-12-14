@@ -5,6 +5,7 @@ import Box from '@mui/material/Box'
 import DiscCarousel, { FLIP_MS } from '../disc/disc-carousel'
 import { useAboutDiscItems } from '../about/about-carousel'
 import ProfileDialog from '../about/profile-dialog'
+import ProjectDialog from './project-dialog'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { useProjectDiscItems } from './home-projects-section'
 import { HOME_TITLE_SX } from '../../theme/theme'
@@ -45,7 +46,9 @@ function HomeDiscSection() {
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const { basicInfo } = usePortfolio().aboutMeData
   const aboutItems = useAboutDiscItems(() => setIsProfileOpen(true))
-  const projects = useProjectDiscItems()
+  // 프로젝트 창: 닫히는 동안에도 내용이 남도록 마지막 프로젝트는 유지하고 열림 여부만 따로
+  const [projectView, setProjectView] = useState({ isOpen: false, project: null, index: 0 })
+  const projects = useProjectDiscItems((project, index) => setProjectView({ isOpen: true, project, index }))
 
   // 주소의 #about · #projects 가 바뀌면 그 탭으로 (뒤집기 없이 바로)
   useEffect(() => {
@@ -127,11 +130,18 @@ function HomeDiscSection() {
         items={isProjects ? projects.items : aboutItems}
         emptyText={isProjects ? projects.message : ''}
         colors={COLORS}
-        hasPanel={isProjects} // 정보표(이름 · 번호 · 기술 · 설명)는 Projects 만
-        panelFrom="lg"
+        hasPanel={false} // About Me · Projects 둘 다 CD 만 (프로젝트 정보는 View 로 여는 창에)
+        hasLabel={false} // 프로젝트 이름은 CD 아래 글씨 덩어리 안에 있음
       />
       {/* Elsie(Profile) CD 를 누르면 뜨는 프로필 창 */}
       <ProfileDialog open={isProfileOpen} onClose={() => setIsProfileOpen(false)} basicInfo={basicInfo} />
+      {/* Projects CD 의 View 를 누르면 뜨는 프로젝트 창 */}
+      <ProjectDialog
+        open={projectView.isOpen}
+        project={projectView.project}
+        counter={`${String(projectView.index + 1).padStart(2, '0')} / ${String(projects.projects.length).padStart(2, '0')}`}
+        onClose={() => setProjectView((prev) => ({ ...prev, isOpen: false }))}
+      />
     </>
   )
 }
