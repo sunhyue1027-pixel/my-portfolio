@@ -3,40 +3,31 @@ import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 
 import ScrollBlend from '../components/ScrollBlend'
-import SectionBlock from '../components/SectionBlock'
 import AboutTabs from '../components/about/about-tabs'
 import ProfileCard from '../components/about/profile-card'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
+import HeroPlayer from '../components/home/hero-player'
 import HomeDiscSection from '../components/home/home-disc-section'
 import SkillsSection from '../components/skills/skills-section'
-import { useHeroProps } from '../hooks/use-hero-props'
 import { IS_EDIT_MODE } from '../utils/edit-mode'
-
-/** Hero: 제목·설명은 About Me 기본 정보로 채웁니다 (useHeroProps) */
-const HERO_SECTION = {
-  id: 'hero',
-  tone: 'sky',
-  large: true,
-}
 
 const CONTACT_BG = 'var(--contact-section)' // Contact 바깥 Sceptre Red (CD 빨간색)
 const EMAIL_BG = 'var(--email-bg)'
 
 /**
  * 홈 = 한 페이지 포트폴리오 (위에서 아래로 스크롤하며 모두 볼 수 있음)
- * Hero → About Me · Projects(탭으로 바꾸는 CD) → 이메일 배너
- * → Contact(파스텔 옐로, 방명록) → Main Skills(같은 옐로 배경, 이름이 기차처럼 흐르는 줄) → 푸터
+ * Hero(CD 플레이어 + 기술 스택 트랙 목록) → About Me · Projects(탭으로 바꾸는 CD) → 이메일 배너
+ * → Contact(방명록: CD 플레이어 폼 + 포스트잇) → 푸터
  * - About Me · Projects 는 한 섹션의 CD 캐러셀, 제목 자리 탭으로 전환 (참고: a24.raviklaassens.com, src/components/disc)
  * - 예전 About Me · Projects 페이지 내용을 모두 홈으로 옮겼습니다. (/about, /projects 는 홈의 해당 섹션으로 이동)
  * - 상단 메뉴에는 Contact 바로가기만 있습니다.
  */
 function HomePage() {
-  const heroProps = useHeroProps()
-
   return (
     <>
-      <SectionBlock {...HERO_SECTION} {...heroProps} />
+      {/* Hero = CD 플레이어: 바늘이 CD 위에 올라가면 CD 가 돌고, 화면엔 기술 스택이 한 곡씩 재생 */}
+      <HeroPlayer />
 
       {/* About Me · Projects: 제목 자리 탭으로 CD 묶음을 바꿈 (CD 가 뒤집히며 바뀜).
           스크롤하면 다음 CD 가 오른쪽 위에서 넘어오고 (가운데 CD 둘레에 흰 선 + 그 CD 설명) */}

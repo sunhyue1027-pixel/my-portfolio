@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -225,12 +224,8 @@ function GuestbookForm({ onSubmit }) {
           </Alert>
         )}
 
-        {/* 아래: 비공개 안내 + 재생(▶) 버튼 = 방명록 남기기 */}
-        <Box sx={{ mt: 2.5, display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 13, color: 'var(--contact-text-on-sky)' }}>
-            <LockOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
-            이메일은 담당자만 볼 수 있어요.
-          </Box>
+        {/* 아래: 재생(▶) 버튼 = 방명록 남기기 (오른쪽, 휴대폰은 꽉 차게). 이메일 안내는 이메일 칸 아래에만 */}
+        <Box sx={{ mt: 2.5, display: 'flex', flexDirection: 'column', alignItems: { xs: 'stretch', sm: 'flex-end' } }}>
           <Button
             type="submit"
             disabled={isSubmitting}
