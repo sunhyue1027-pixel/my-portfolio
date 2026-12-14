@@ -1,111 +1,82 @@
 import Box from '@mui/material/Box';
 
-import { formatDate } from '../../utils/format-date';
-import { outlinedCardSx } from './contact-styles';
+/** 포스트잇 색: 사이트 팔레트의 밝은 색들을 차례로 (크림 옐로 · 연한 Cerulean · 라떼 · 베이지) */
+const NOTE_COLORS = ['#F5EFC6', '#DCE5EF', '#EFE3D8', '#E8DECB'];
+
+/** 살짝 비뚤게 붙인 느낌 (고정된 기울기, 마우스를 올려도 크기 · 위치 변화 없음) */
+const NOTE_TILTS = [-1.6, 1.2, -0.8, 1.8];
 
 /**
- * 방명록 글 카드 1개
- * - 왼쪽 위: 닉네임 첫 글자 원 + 닉네임 / 소속
- * - 오른쪽 위: 날짜 칩 (참고 이미지의 "22 / M" 날짜 스타일)
+ * 방명록 글 1개 = 둥근 포스트잇
+ * - 글씨(남긴 말)만 보이고, 누르면 그 글의 정보 창이 열립니다. (onOpen)
+ * - 긴 글은 여섯 줄까지만 보이고 나머지는 창에서
  *
  * Props:
- * @param {{ nickname: string, affiliation: string|null, message: string, photo_url: string|null, created_at: string }} entry - 방명록 글 [Required]
+ * @param {{ id: number, message: string }} entry - 방명록 글 [Required]
+ * @param {number} index - 목록에서 몇 번째인지 (색 · 기울기 고르기) [Required]
+ * @param {() => void} onOpen - 눌렀을 때 [Required]
  *
  * Example usage:
- * <GuestbookCard entry={ entry } />
+ * <GuestbookCard entry={ entry } index={ 0 } onOpen={ () => setSelected(entry) } />
  */
-function GuestbookCard({ entry }) {
-  const { nickname, affiliation, message, photo_url: photoUrl, created_at: createdAt } = entry;
-  const date = new Date(createdAt);
+function GuestbookCard({ entry, index, onOpen }) {
+  const color = NOTE_COLORS[index % NOTE_COLORS.length];
+  const tilt = NOTE_TILTS[index % NOTE_TILTS.length];
 
   return (
     <Box
-      component="article"
-      sx={{ ...outlinedCardSx, height: '100%', display: 'flex', flexDirection: 'column', gap: 2, p: { xs: 2.5, md: 3 } }}
+      component="button"
+      type="button"
+      onClick={onOpen}
+      aria-label={`방명록 자세히 보기: ${entry.message.slice(0, 30)}`}
+      sx={{
+        position: 'relative',
+        display: 'block',
+        width: '100%',
+        aspectRatio: '1',
+        p: { xs: 2.5, md: 3 },
+        border: 0,
+        borderRadius: '22px',
+        bgcolor: color,
+        color: '#231815',
+        textAlign: 'left',
+        cursor: 'pointer',
+        transform: `rotate(${tilt}deg)`,
+        boxShadow: '0 10px 22px rgba(0, 0, 0, 0.28)',
+        transition: 'box-shadow 0.25s ease',
+        '&:hover': { boxShadow: '0 14px 30px rgba(0, 0, 0, 0.38)' },
+        '&:focus-visible': { outline: '3px solid #F5EFC6', outlineOffset: 4 },
+        // 위쪽 가운데 반투명 테이프
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: -10,
+          left: '50%',
+          width: 64,
+          height: 20,
+          transform: 'translateX(-50%) rotate(-3deg)',
+          borderRadius: '6px',
+          bgcolor: 'rgba(255, 255, 255, 0.55)',
+          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)',
+        },
+      }}
     >
-      {/* 작성자 + 날짜 */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-        <Box
-          aria-hidden="true"
-          sx={{
-            flexShrink: 0,
-            width: 40,
-            height: 40,
-            borderRadius: '50%',
-            display: 'grid',
-            placeItems: 'center',
-            bgcolor: 'var(--contact-pink)',
-            border: '1.5px solid var(--contact-border)',
-            color: 'var(--contact-text)',
-            fontWeight: 800,
-            fontSize: 16,
-          }}
-        >
-          {nickname.charAt(0).toUpperCase()}
-        </Box>
-
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Box component="h4" sx={{ m: 0, fontSize: 16, fontWeight: 800, color: 'var(--contact-text)', overflowWrap: 'anywhere' }}>
-            {nickname}
-          </Box>
-          {affiliation && (
-            <Box sx={{ fontSize: 13, color: 'var(--contact-text-sub)', overflowWrap: 'anywhere' }}>{affiliation}</Box>
-          )}
-        </Box>
-
-        <Box
-          component="time"
-          dateTime={createdAt}
-          title={formatDate(createdAt)}
-          sx={{
-            flexShrink: 0,
-            minWidth: 44,
-            px: 1,
-            py: 0.5,
-            borderRadius: 2,
-            border: '1.5px solid var(--contact-pink-strong)',
-            bgcolor: 'var(--contact-pink)',
-            color: 'var(--contact-text)',
-            textAlign: 'center',
-            lineHeight: 1.2,
-          }}
-        >
-          <Box component="span" sx={{ display: 'block', fontSize: 15, fontWeight: 800 }}>{date.getDate()}</Box>
-          <Box component="span" sx={{ display: 'block', fontSize: 11, fontWeight: 600 }}>{date.getMonth() + 1}월</Box>
-        </Box>
-      </Box>
-
-      {photoUrl && (
-        <Box
-          component="img"
-          src={photoUrl}
-          alt={`${nickname}님이 첨부한 사진`}
-          loading="lazy"
-          sx={{
-            width: '100%',
-            aspectRatio: '4 / 3',
-            objectFit: 'cover',
-            display: 'block',
-            borderRadius: 3,
-            border: '1.5px solid var(--contact-border)',
-            bgcolor: 'var(--contact-navy-soft)',
-          }}
-        />
-      )}
-
       <Box
-        component="p"
+        component="span"
         sx={{
-          m: 0,
-          fontSize: 15,
+          display: '-webkit-box',
+          WebkitLineClamp: 6,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+          fontSize: { xs: 15, md: 16 },
+          fontWeight: 600,
           lineHeight: 1.6,
-          color: 'var(--contact-text)',
           whiteSpace: 'pre-line',
           overflowWrap: 'anywhere',
           wordBreak: 'keep-all',
         }}
       >
-        {message}
+        {entry.message}
       </Box>
     </Box>
   );

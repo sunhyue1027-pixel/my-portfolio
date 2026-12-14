@@ -2,8 +2,6 @@ import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 
 import useGuestbook from '../../hooks/use-guestbook';
-import { CONTACT_ITEMS } from './contact-data';
-import ContactInfoList from './contact-info-list';
 import { outlinedCardSx } from './contact-styles';
 import GuestbookForm from './guestbook-form';
 import GuestbookList from './guestbook-list';
@@ -21,8 +19,8 @@ const visuallyHidden = {
 
 /**
  * Home 탭의 Contact 섹션
- * - 위: 연락처(아이콘 + 텍스트)
- * - 아래: 방명록 작성 폼 + 방명록 목록 (Supabase)
+ * - 방명록 작성 폼(CD 플레이어 모양) + 방명록 목록(둥근 포스트잇) (Supabase)
+ * - GitHub · Location 연락처 카드는 사용자 요청으로 뺌
  *
  * Props:
  * @param {boolean} isTransparent - 배경을 투명하게 (ScrollBlend 안에서 색이 섞이도록) [Optional, 기본값: false]
@@ -47,19 +45,14 @@ function ContactSection({ isTransparent = false }) {
           {/* 제목은 화면에서 지우고(사용자 요청) 화면 낭독기용으로만 남겨 둡니다 */}
           <Box component="h2" id="contact-title" sx={visuallyHidden}>Contact</Box>
 
-          {/* 연락처 (ID · Location): 브라운 라운드 카드 + 흰 글씨 */}
-          <Box sx={{ bgcolor: 'var(--brown)', borderRadius: 4, p: { xs: 3, md: 4 } }}>
-            <ContactInfoList items={CONTACT_ITEMS} isOnDark />
-          </Box>
-
           {/* 방명록 (제목·개수 없이 바로 작성 폼 → 목록). 제목은 화면 낭독기용으로만 남겨 둡니다 */}
-          <Box component="section" aria-labelledby="guestbook-title" sx={{ mt: { xs: 4, md: 5 } }}>
+          <Box component="section" aria-labelledby="guestbook-title">
             <Box component="h3" id="guestbook-title" sx={visuallyHidden}>방명록</Box>
 
             {isEnabled ? (
               <>
                 <GuestbookForm onSubmit={addEntry} />
-                <Box sx={{ mt: 5, '&:empty': { display: 'none' } }}>{/* 글이 없으면 빈 여백도 없앰 */}
+                <Box sx={{ mt: { xs: 6, md: 8 }, '&:empty': { display: 'none' } }}>{/* 글이 없으면 빈 여백도 없앰 */}
                   <GuestbookList entries={entries} isLoading={isLoading} errorText={loadError} />
                 </Box>
               </>
