@@ -31,7 +31,7 @@ function GuestbookDetailDialog({ open, entry, onClose }) {
       fullWidth
       maxWidth="xs"
       aria-labelledby="guestbook-detail-title"
-      slotProps={{ paper: { sx: { position: 'relative', bgcolor: '#F5EFC6', color: '#231815', borderRadius: '26px', px: { xs: 3, sm: 4 }, pt: { xs: 5, sm: 5.5 }, pb: { xs: 3.5, sm: 4 } } } }}
+      slotProps={{ paper: { sx: { position: 'relative', bgcolor: '#FFFFFF', color: '#231815', borderRadius: '26px', px: { xs: 3, sm: 4 }, pt: { xs: 5, sm: 5.5 }, pb: { xs: 3.5, sm: 4 } } } }}
     >
       {entry && (
         <>

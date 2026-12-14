@@ -94,7 +94,7 @@ function HeroPlayer() {
                   {/* 가는 홈 */}
                   <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'repeating-radial-gradient(circle, rgba(255,255,255,0) 0 5px, rgba(255,255,255,0.06) 5px 6px)' }} />
                   {/* 가운데 라벨 */}
-                  <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: '38%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', bgcolor: '#F5EFC6', display: 'grid', placeItems: 'center' }}>
+                  <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: '38%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', bgcolor: '#FFFFFF', display: 'grid', placeItems: 'center' }}>
                     <Box sx={{ mt: '-38%', fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 12, md: 15 }, letterSpacing: '0.08em', color: '#4D0E12' }}>SEOEUN</Box>
                   </Box>
                 </Box>
@@ -136,7 +136,7 @@ function HeroPlayer() {
             </Box>
 
             {/* 플레이어 화면: 기술 스택 트랙 목록 */}
-            <Box sx={{ bgcolor: '#F5EFC6', color: '#231815', borderRadius: { xs: '18px', md: '24px' }, p: { xs: 2.5, md: 3.5 }, boxShadow: 'inset 0 2px 6px rgba(35,24,21,0.15)', minWidth: 0 }}>
+            <Box sx={{ bgcolor: '#FFFFFF', color: '#231815', borderRadius: { xs: '18px', md: '24px' }, p: { xs: 2.5, md: 3.5 }, boxShadow: 'inset 0 2px 6px rgba(35,24,21,0.15)', minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
                 <Box sx={{ minWidth: 0 }}>
                   <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 800, letterSpacing: '0.2em', color: '#5C4F49' }}>
@@ -151,7 +151,7 @@ function HeroPlayer() {
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? '멈추기' : '재생하기'}
-                  sx={{ flexShrink: 0, width: 52, height: 52, borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', bgcolor: '#4D0E12', color: '#F5EFC6', cursor: 'pointer', boxShadow: '0 6px 14px rgba(77,14,18,0.3)', '&:hover': { bgcolor: '#6B1A20' }, '&:focus-visible': { outline: '2px solid #231815', outlineOffset: 3 } }}
+                  sx={{ flexShrink: 0, width: 52, height: 52, borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', bgcolor: '#4D0E12', color: '#FFFFFF', cursor: 'pointer', boxShadow: '0 6px 14px rgba(77,14,18,0.3)', '&:hover': { bgcolor: '#6B1A20' }, '&:focus-visible': { outline: '2px solid #231815', outlineOffset: 3 } }}
                 >
                   {isPlaying ? <PauseRoundedIcon /> : <PlayArrowRoundedIcon />}
                 </Box>

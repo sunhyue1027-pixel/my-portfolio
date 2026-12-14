@@ -169,8 +169,8 @@ function GuestbookForm({ onSubmit }) {
             aria-hidden="true"
             sx={{ width: { xs: 64, md: 120 }, height: { xs: 40, md: 28 }, backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.22) 1.6px, transparent 2px)', backgroundSize: '9px 9px', borderRadius: 2 }}
           />
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', color: 'rgba(245,239,198,0.75)', fontFamily: TITLE_FONT }}>
-            <Box component="span" aria-hidden="true" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: isPlaying ? '#F2B8BF' : 'rgba(245,239,198,0.25)', boxShadow: isPlaying ? '0 0 8px #F2B8BF' : 'none', transition: 'all 0.3s ease' }} />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', color: 'rgba(255, 255, 255,0.75)', fontFamily: TITLE_FONT }}>
+            <Box component="span" aria-hidden="true" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: isPlaying ? '#F2B8BF' : 'rgba(255, 255, 255,0.25)', boxShadow: isPlaying ? '0 0 8px #F2B8BF' : 'none', transition: 'all 0.3s ease' }} />
             {isSubmitting ? 'SENDING' : isPlaying ? 'PLAYING' : 'READY'}
           </Box>
         </Box>

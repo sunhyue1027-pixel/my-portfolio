@@ -43,7 +43,7 @@ function ProjectDialog({ open, project, counter = '', onClose }) {
     >
       {project && (
         <>
-          <IconButton onClick={onClose} aria-label="프로젝트 창 닫기" sx={{ position: 'absolute', zIndex: 1, top: 12, right: 12, color: TEXT, bgcolor: 'rgba(245, 239, 198, 0.9)', '&:hover': { bgcolor: '#F5EFC6' } }}>
+          <IconButton onClick={onClose} aria-label="프로젝트 창 닫기" sx={{ position: 'absolute', zIndex: 1, top: 12, right: 12, color: TEXT, bgcolor: 'rgba(255, 255, 255, 0.9)', '&:hover': { bgcolor: '#FFFFFF' } }}>
             <CloseRoundedIcon />
           </IconButton>
 

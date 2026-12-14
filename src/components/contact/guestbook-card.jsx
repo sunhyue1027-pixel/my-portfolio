@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 
-/** 포스트잇 색: 사이트 팔레트의 밝은 색들을 차례로 (크림 옐로 · 연한 Cerulean · 라떼 · 베이지) */
-const NOTE_COLORS = ['#F5EFC6', '#DCE5EF', '#EFE3D8', '#E8DECB'];
+/** 포스트잇 색: 사이트 팔레트의 밝은 색들을 차례로 (화이트 · 연한 Cerulean · 라떼 · 베이지) */
+const NOTE_COLORS = ['#FFFFFF', '#DCE5EF', '#EFE3D8', '#E8DECB'];
 
 /** 살짝 비뚤게 붙인 느낌 (고정된 기울기, 마우스를 올려도 크기 · 위치 변화 없음) */
 const NOTE_TILTS = [-1.6, 1.2, -0.8, 1.8];
@@ -45,7 +45,7 @@ function GuestbookCard({ entry, index, onOpen }) {
         boxShadow: '0 10px 22px rgba(0, 0, 0, 0.28)',
         transition: 'box-shadow 0.25s ease',
         '&:hover': { boxShadow: '0 14px 30px rgba(0, 0, 0, 0.38)' },
-        '&:focus-visible': { outline: '3px solid #F5EFC6', outlineOffset: 4 },
+        '&:focus-visible': { outline: '3px solid #FFFFFF', outlineOffset: 4 },
         // 위쪽 가운데 반투명 테이프
         '&::before': {
           content: '""',

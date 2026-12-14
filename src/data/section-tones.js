@@ -37,7 +37,7 @@ export const SECTION_TONES = {
   navy: {
     section: 'var(--color-bg-primary)', // 전체 배경과 같은 회색기 화이트
     card: 'var(--navy-purple)',
-    text: '#FFF9F2',
+    text: '#FFFFFF',
     sub: 'rgba(255, 249, 242, 0.85)',
   },
   // 회색기 화이트 배경 + 베이비 핑크 라운드 카드 (홈 About Me)

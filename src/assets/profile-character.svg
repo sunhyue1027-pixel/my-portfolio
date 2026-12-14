@@ -3,7 +3,7 @@
   <rect width="200" height="200" fill="#A9D4F2"/>
 
   <!-- 몸통: 버터 옐로 티셔츠 -->
-  <path d="M42 200 C42 162 66 146 100 146 C134 146 158 162 158 200 Z" fill="#FFE38F" stroke="#3B2414" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M42 200 C42 162 66 146 100 146 C134 146 158 162 158 200 Z" fill="#FFFFFF" stroke="#3B2414" stroke-width="4" stroke-linejoin="round"/>
   <path d="M86 150 Q100 162 114 150" fill="none" stroke="#3B2414" stroke-width="3.5" stroke-linecap="round"/>
 
   <!-- 귀 -->

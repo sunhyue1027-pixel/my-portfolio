@@ -24,7 +24,7 @@ function DiscPill({ children, bottom = '13%' }) {
         px: { xs: 1.5, sm: 2 },
         py: { xs: 0.5, sm: 0.75 },
         borderRadius: 999,
-        bgcolor: '#F5EFC6', // 크림
+        bgcolor: '#FFFFFF', // 크림
         color: '#4D0E12', // Sceptre Red
         fontSize: { xs: 12, sm: 14 },
         fontWeight: 800,

@@ -194,7 +194,7 @@ function ScrollHint({ counter, isLast, colors }) {
   const touchOnly = { display: 'none', '@media (hover: none)': { display: 'block' } }
   const noMotion = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }
   return (
-    <Box aria-hidden="true" sx={{ position: 'absolute', zIndex: 20, left: { xs: 0, sm: 'auto' }, right: { xs: 0, sm: 28 }, bottom: { xs: 10, sm: 'auto' }, top: { xs: 'auto', sm: '50%' }, transform: { xs: 'none', sm: 'translateY(-50%)' }, px: { sm: 1.25 }, py: { sm: 1.75 }, borderRadius: 999, bgcolor: { sm: 'rgba(243, 235, 220, 0.88)' }, backdropFilter: { sm: 'blur(6px)' }, boxShadow: { sm: '0 6px 18px rgba(35, 24, 21, 0.15)' }, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, justifyContent: 'center', alignItems: 'center', gap: { xs: 1, sm: 0.75 }, color: colors.ink, pointerEvents: 'none' }}>
+    <Box aria-hidden="true" sx={{ position: 'absolute', zIndex: 20, left: { xs: 0, sm: 'auto' }, right: { xs: 0, sm: 28 }, bottom: { xs: 10, sm: 'auto' }, top: { xs: 'auto', sm: '50%' }, transform: { xs: 'none', sm: 'translateY(-50%)' }, px: { sm: 1.25 }, py: { sm: 1.75 }, borderRadius: 999, bgcolor: { sm: 'rgba(255, 255, 255, 0.88)' }, backdropFilter: { sm: 'blur(6px)' }, boxShadow: { sm: '0 6px 18px rgba(35, 24, 21, 0.15)' }, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, justifyContent: 'center', alignItems: 'center', gap: { xs: 1, sm: 0.75 }, color: colors.ink, pointerEvents: 'none' }}>
       {/* 마우스: 둥근 몸통 + 아래로 굴러가는 휠 점 */}
       <Box sx={{ display: { xs: 'none', sm: 'block' }, ...pointerOnly, position: 'relative', width: 26, height: 40, border: `2.5px solid ${colors.ink}`, borderRadius: '14px' }}>
         <Box

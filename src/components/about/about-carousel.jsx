@@ -7,7 +7,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
 
 /** Pinterest 팔레트 (colors.css 와 같은 값) */
 const INK = '#231815' // Java Brown: 글씨
-const CREAM = '#F5EFC6' // Transparent Yellow: 어두운 CD 위 글씨
+const CREAM = '#FFFFFF' // Transparent Yellow: 어두운 CD 위 글씨
 
 /** 1번 Profile CD: Sceptre Red */
 const PROFILE = { background: RED_CD, ink: CREAM }

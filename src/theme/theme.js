@@ -29,11 +29,11 @@ const theme = createTheme({
     light: {
       palette: {
         // Pinterest 팔레트: Sceptre Red · Cerulean Blue 포인트, Transparent Yellow 배경, Java Brown 글씨
-        primary: { main: '#4D0E12', light: '#DCE5EF', dark: '#33090C', contrastText: '#F5EFC6' },
-        secondary: { main: '#231815', contrastText: '#F5EFC6' },
-        background: { default: '#F3EBDC', paper: '#FBF7F0' },
+        primary: { main: '#4D0E12', light: '#DCE5EF', dark: '#33090C', contrastText: '#FFFFFF' },
+        secondary: { main: '#231815', contrastText: '#FFFFFF' },
+        background: { default: '#DCC3A1', paper: '#FFFFFF' },
         text: { primary: '#231815', secondary: '#5C4F49', disabled: '#B8AE90' },
-        divider: '#DCCFB6',
+        divider: '#C1A27A',
       },
     },
     dark: {
@@ -42,7 +42,7 @@ const theme = createTheme({
         primary: { main: '#A5BCD6', light: '#2B3746', dark: '#DCE5EF', contrastText: '#231815' },
         secondary: { main: '#A5BCD6', contrastText: '#231815' },
         background: { default: '#231815', paper: '#2B201C' },
-        text: { primary: '#F5EFC6', secondary: '#CFC7A6', disabled: '#6F6656' },
+        text: { primary: '#FFFFFF', secondary: '#CFC7A6', disabled: '#6F6656' },
         divider: '#3D302A',
       },
     },
