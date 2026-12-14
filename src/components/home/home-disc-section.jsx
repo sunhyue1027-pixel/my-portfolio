@@ -24,6 +24,9 @@ const COLORS = {
   accent: 'var(--heading-pink-strong)', // 고른 탭 · 진행 점 (라이트 Sceptre Red)
 }
 
+/** 첫 CD 로 되감기기 시작한 뒤 뒤집기까지 기다리는 시간(ms): CD 가 거의 첫 자리에 왔을 때 뒤집히기 시작 */
+const REWIND_MS = 450
+
 /** 주소 #about · #projects → 탭 */
 const tabFromHash = (hash) => (hash === '#projects' ? 'projects' : hash === '#about' ? 'about' : null)
 
@@ -38,6 +41,7 @@ function HomeDiscSection() {
   const [tab, setTab] = useState(() => tabFromHash(hash) ?? 'about')
   const [flipPhase, setFlipPhase] = useState(null)
   const timersRef = useRef([])
+  const isSwitchingRef = useRef(false) // 되감기 · 뒤집기 중에는 탭을 또 눌러도 무시
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const { basicInfo } = usePortfolio().aboutMeData
   const aboutItems = useAboutDiscItems(() => setIsProfileOpen(true))
@@ -52,28 +56,48 @@ function HomeDiscSection() {
   // 화면을 떠나면 남은 뒤집기 타이머 정리
   useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
 
-  /** 탭 바꾸기: CD 가 돌아 사라짐 → 섹션 맨 앞(첫 CD)으로 → 새 CD 가 돌아 나타남 */
+  /**
+   * 섹션 맨 위(= 첫 CD 자리)로 스크롤. CD 는 useStickyCarousel 의 EASE 로 첫 CD 까지 미끄러지듯 되감김
+   * @returns {boolean} 첫 CD 가 아니어서 되감기가 일어났는지
+   */
+  const rewindToFirst = () => {
+    const section = document.getElementById('about')
+    if (!section || section.getBoundingClientRect().top >= -2) return false
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: 'instant' })
+    return true
+  }
+
+  /**
+   * 탭 바꾸기: 지금 묶음의 첫 CD 로 되감기며 → 첫 CD 가 돌아 사라짐 → 새 묶음의 첫 CD 가 돌아 나타남
+   * - 보고 있던 CD 가 첫 CD 가 아니면, CD 들이 첫 CD 쪽으로 되감기기 시작한 뒤(REWIND_MS) 뒤집힘 → 되감기는 동안 뒤집힘
+   */
   const changeTab = (next) => {
-    if (next === tab || flipPhase) return
+    if (next === tab || isSwitchingRef.current) return
+    isSwitchingRef.current = true
     const later = (fn, ms) => timersRef.current.push(setTimeout(fn, ms))
     const swap = () => {
       setTab(next)
-      // 새 묶음은 첫 CD 부터 (섹션이 화면 위로 지나가 있을 때만 섹션 맨 위로)
-      const section = document.getElementById('about')
-      if (section && section.getBoundingClientRect().top < 0) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: 'auto' })
+      rewindToFirst() // 혹시 남은 스크롤이 있어도 새 묶음은 첫 CD 부터
       // 탭이 다시 그려져도 키보드 위치가 고른 탭에 남도록
       requestAnimationFrame(() => document.getElementById(`disc-tab-${next}`)?.focus({ preventScroll: true }))
     }
+    const didRewind = rewindToFirst()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       swap()
+      isSwitchingRef.current = false
       return
     }
-    setFlipPhase('out')
     later(() => {
-      swap()
-      setFlipPhase('in')
-      later(() => setFlipPhase(null), FLIP_MS.in)
-    }, FLIP_MS.out)
+      setFlipPhase('out')
+      later(() => {
+        swap()
+        setFlipPhase('in')
+        later(() => {
+          setFlipPhase(null)
+          isSwitchingRef.current = false
+        }, FLIP_MS.in)
+      }, FLIP_MS.out)
+    }, didRewind ? REWIND_MS : 0)
   }
 
   const isProjects = tab === 'projects'
