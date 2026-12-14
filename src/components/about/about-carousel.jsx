@@ -109,7 +109,7 @@ export function useAboutDiscItems(onOpenProfile) {
             {/* CD 에 적히는 글씨 (MY), 없으면 한글 이름 — 사진 · 캐릭터는 사용자 요청으로 뺌 */}
             <DiscTitle top="14%" color={PROFILE.ink}>{basicInfo.discName || basicInfo.name}</DiscTitle>
             {/* 누를 수 있다는 안내: 구멍 아래 작은 알약 버튼 모양 */}
-            <DiscPill>프로필 보기 →</DiscPill>
+            <DiscPill>View →</DiscPill>
           </>
         ),
       },

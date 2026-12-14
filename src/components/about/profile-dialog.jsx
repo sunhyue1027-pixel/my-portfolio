@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Dialog from '@mui/material/Dialog'
 import IconButton from '@mui/material/IconButton'
 
+import profileCharacter from '../../assets/profile-character.svg'
 import SkillsMarquee from '../skills/skills-marquee'
 import { DISPLAY_FONT } from '../../theme/theme'
 
@@ -38,11 +39,22 @@ function ProfileDialog({ open, onClose, basicInfo }) {
         <CloseRoundedIcon />
       </IconButton>
 
-      <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1 }}>
-        Profile
-      </Box>
-      <Box component="h2" id="profile-dialog-title" sx={{ m: 0, mb: 3, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 40, sm: 48 }, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--heading-pink-strong)' }}>
-        {basicInfo.englishName || basicInfo.name}
+      {/* 머리: 동그란 프로필 이미지(사진이 없으면 직접 그린 곰 캐릭터) + PROFILE · 영어 이름 */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, sm: 2.5 }, mb: 3 }}>
+        <Box
+          component="img"
+          src={basicInfo.photo || profileCharacter}
+          alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
+          sx={{ width: { xs: 76, sm: 92 }, height: { xs: 76, sm: 92 }, flexShrink: 0, borderRadius: '50%', objectFit: 'cover', bgcolor: 'var(--pastel-sky-light)', border: '3px solid #FFFFFF', boxShadow: '0 0 0 2px var(--heading-pink-strong), 0 8px 20px rgba(35, 24, 21, 0.18)' }}
+        />
+        <Box>
+          <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1 }}>
+            Profile
+          </Box>
+          <Box component="h2" id="profile-dialog-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 38, sm: 48 }, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--heading-pink-strong)' }}>
+            {basicInfo.englishName || basicInfo.name}
+          </Box>
+        </Box>
       </Box>
 
       <Box component="dl" sx={{ m: 0 }}>
