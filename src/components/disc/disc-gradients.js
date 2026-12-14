@@ -17,3 +17,9 @@ export const BROWN_CD = cdGradient(['#3A2C28', '#2B1F1B', '#231815', '#8C7B6E'])
 
 /** 위에서부터 한 장씩 차례로 쓰는 순서 (5번째부터는 다시 처음 색) */
 export const DISC_GRADIENTS = [RED_CD, BLUE_CD, SOIL_CD, BROWN_CD]
+
+/**
+ * 네 색을 모두 섞은 CD (홈 맨 위 CD 플레이어)
+ * Sceptre Red → Cerulean Blue → Potting Soil → Java Brown 이 빛 반사(밝은 색)와 함께 빙 돌며 이어짐
+ */
+export const MIXED_CD = `conic-gradient(from 20deg, #4D0E12, #B8737A 9%, #C9D7E7 18%, #A5BCD6 26%, #EEF3F9 32%, #6A4A42 42%, #4A2E27 50%, #A68A7E 57%, #231815 66%, #8C7B6E 73%, #5E1419 82%, #A5BCD6 91%, #4D0E12)`

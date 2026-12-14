@@ -4,7 +4,7 @@ import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 
-import { RED_CD } from '../disc/disc-gradients'
+import { MIXED_CD } from '../disc/disc-gradients'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
 
@@ -82,7 +82,7 @@ function HeroPlayer() {
                     width: '100%',
                     height: '100%',
                     borderRadius: '50%',
-                    background: RED_CD,
+                    background: MIXED_CD, // 팔레트 네 색을 모두 섞은 그라데이션
                     WebkitMask: DISC_HOLE_MASK,
                     mask: DISC_HOLE_MASK,
                     animation: 'hero-disc-spin 3.2s linear infinite',
