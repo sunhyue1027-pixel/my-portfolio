@@ -182,7 +182,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
 }
 
 /**
- * 스크롤 안내 (오른쪽 아래, 비어 있는 자리)
+ * 스크롤 안내: 넓은 화면은 오른쪽 아래(세로로), 휴대폰은 맨 아래 가운데 한 줄 (CD 아래 글씨와 겹치지 않게)
  * - 마우스가 있는 화면: 마우스 그림 안 휠 점이 아래로 굴러가고 SCROLL
  * - 터치 화면: 위로 올라가는 화살표 + SWIPE UP
  * - 마지막 CD 에서는 NEXT ↓ (한 번 더 스크롤하면 섹션 밖으로)
@@ -194,9 +194,9 @@ function ScrollHint({ counter, isLast, colors }) {
   const touchOnly = { display: 'none', '@media (hover: none)': { display: 'block' } }
   const noMotion = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }
   return (
-    <Box aria-hidden="true" sx={{ position: 'absolute', zIndex: 20, right: { xs: 16, sm: 40 }, bottom: { xs: 16, sm: 32 }, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.75, color: colors.ink, pointerEvents: 'none' }}>
+    <Box aria-hidden="true" sx={{ position: 'absolute', zIndex: 20, left: { xs: 0, sm: 'auto' }, right: { xs: 0, sm: 40 }, bottom: { xs: 10, sm: 32 }, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, justifyContent: 'center', alignItems: 'center', gap: { xs: 1, sm: 0.75 }, color: colors.ink, pointerEvents: 'none' }}>
       {/* 마우스: 둥근 몸통 + 아래로 굴러가는 휠 점 */}
-      <Box sx={{ ...pointerOnly, position: 'relative', width: 26, height: 40, border: `2.5px solid ${colors.ink}`, borderRadius: '14px' }}>
+      <Box sx={{ display: { xs: 'none', sm: 'block' }, ...pointerOnly, position: 'relative', width: 26, height: 40, border: `2.5px solid ${colors.ink}`, borderRadius: '14px' }}>
         <Box
           sx={{
             position: 'absolute', left: '50%', top: 7, width: 4, height: 8, ml: '-2px', borderRadius: '2px', bgcolor: colors.ink,
@@ -209,7 +209,7 @@ function ScrollHint({ counter, isLast, colors }) {
       {/* 터치: 위로 올라가는 화살표 (손가락으로 위로 밀면 다음 CD) */}
       <Box
         sx={{
-          ...touchOnly, fontSize: 24, lineHeight: 1, fontWeight: 800,
+          ...touchOnly, fontSize: { xs: 16, sm: 24 }, lineHeight: 1, fontWeight: 800,
           animation: 'disc-hint-swipe 1.6s ease-in-out infinite',
           '@keyframes disc-hint-swipe': { '0%': { opacity: 0, transform: 'translateY(8px)' }, '40%': { opacity: 1 }, '90%, 100%': { opacity: 0, transform: 'translateY(-8px)' } },
           ...noMotion,
