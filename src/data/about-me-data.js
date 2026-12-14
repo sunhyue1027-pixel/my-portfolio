@@ -20,7 +20,7 @@ export const aboutMeData = {
     age: '2006년생 (만 20세)',// 프로필 창 '나이' 줄 (비워 두면 표시 안 함)
     photo: '',
     // 홈 Hero 에 나오는 한 줄 소개 (About Me 탭 '정보 수정'에서 바꿀 수 있어요)
-    tagline: 'Figma로 그린 디자인을 HTML · CSS · React로 직접 구현하는 웹디자이너입니다.',
+    tagline: '보기 좋고, 쓰기 편한 화면을 만드는 웹디자이너입니다.',
   },
   sections: [
     {

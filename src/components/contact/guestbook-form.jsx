@@ -199,7 +199,7 @@ function GuestbookForm({ onSubmit }) {
               variant="standard"
               type="email"
               sx={underlineFieldSx}
-              helperText={errors.email || '사이트 주인만 볼 수 있어요.'}
+              helperText={errors.email || '담당자만 볼 수 있어요.'}
             />
           </Grid>
           <Grid size={12}>
@@ -229,7 +229,7 @@ function GuestbookForm({ onSubmit }) {
         <Box sx={{ mt: 2.5, display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between', gap: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 13, color: 'var(--contact-text-on-sky)' }}>
             <LockOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
-            이메일은 사이트 주인에게만 보여요.
+            이메일은 담당자만 볼 수 있어요.
           </Box>
           <Button
             type="submit"
