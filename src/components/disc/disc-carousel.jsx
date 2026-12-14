@@ -14,6 +14,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @property {import('react').ReactNode} [descriptionTop] - 있으면 설명을 CD 위 · 아래로 나눠서, 이 부분은 CD 위에
  * @property {{ label: string, value: import('react').ReactNode }[]} [rows] - 왼쪽 위 정보표 줄 (No. 는 자동)
  * @property {string} [to] - 있으면 가운데 CD 를 누를 때 이 주소로 이동 (예: 프로젝트 상세)
+ * @property {() => void} [onOpen] - 있으면 가운데 CD 를 누를 때 실행 (예: 프로필 창 열기)
  * @property {import('react').ReactNode} [actions] - CD 아래 버튼 (예: Demo · GitHub) — 화면 크기와 상관없이 항상 CD 아래
  */
 
@@ -119,6 +120,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
             {items.map((item, i) => {
               const isActive = i === activeIndex
               const isLink = isActive && item.to
+              const canOpen = isActive && !item.to && item.onOpen
               return (
                 <Box
                   component="li"
@@ -131,8 +133,8 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
                   {/* 탭 전환 효과 (li 의 위치 transform 과 따로): 가운데(시작) CD 만 대각선으로 뒤집히고, 나머지는 살짝 흐려졌다 나타남 */}
                   <Box sx={flipPhase ? (isActive ? FLIP_SX : FADE_SX)[flipPhase] : undefined}>
                     <Box
-                      {...(isLink ? { component: Link, to: item.to } : { component: 'button', type: 'button', onClick: () => goTo(i) })}
-                      aria-label={isLink ? `${item.label} 자세히 보기` : `${item.label} 보기`}
+                      {...(isLink ? { component: Link, to: item.to } : { component: 'button', type: 'button', onClick: canOpen ? item.onOpen : () => goTo(i) })}
+                      aria-label={isLink || canOpen ? `${item.label} 자세히 보기` : `${item.label} 보기`}
                       sx={{ display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: 'pointer', color: 'inherit', textDecoration: 'none', borderRadius: '50%', WebkitTapHighlightColor: 'transparent', '&:focus-visible': { outline: `2px solid ${colors.ink}`, outlineOffset: 6 } }}
                     >
                       {/* 흰 손그림 둘레 선: 스크롤해서 이 CD 차례(가운데)가 되면 그려짐 */}

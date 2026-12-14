@@ -12,6 +12,7 @@ const FIELDS = [
   { key: 'major', label: '전공' },
   { key: 'education', label: '학력', helperText: '비워 두면 화면에 표시되지 않아요.' },
   { key: 'experience', label: '경력' },
+  { key: 'age', label: '나이', helperText: '홈 Elsie CD 프로필 창에 표시돼요.' },
   { key: 'tagline', label: '한 줄 소개', helperText: '홈 화면 Hero 에 표시돼요.', multiline: true },
 ]
 

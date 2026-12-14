@@ -4,6 +4,8 @@ import Box from '@mui/material/Box'
 
 import DiscCarousel, { FLIP_MS } from '../disc/disc-carousel'
 import { useAboutDiscItems } from '../about/about-carousel'
+import ProfileDialog from '../about/profile-dialog'
+import { usePortfolio } from '../../hooks/use-portfolio'
 import { useProjectDiscItems } from './home-projects-section'
 import { HOME_TITLE_SX } from '../../theme/theme'
 
@@ -36,7 +38,9 @@ function HomeDiscSection() {
   const [tab, setTab] = useState(() => tabFromHash(hash) ?? 'about')
   const [flipPhase, setFlipPhase] = useState(null)
   const timersRef = useRef([])
-  const aboutItems = useAboutDiscItems()
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const { basicInfo } = usePortfolio().aboutMeData
+  const aboutItems = useAboutDiscItems(() => setIsProfileOpen(true))
   const projects = useProjectDiscItems()
 
   // 주소의 #about · #projects 가 바뀌면 그 탭으로 (뒤집기 없이 바로)
@@ -91,6 +95,8 @@ function HomeDiscSection() {
         hasPanel={isProjects} // 정보표(이름 · 번호 · 기술 · 설명)는 Projects 만
         panelFrom="lg"
       />
+      {/* Elsie(Profile) CD 를 누르면 뜨는 프로필 창 */}
+      <ProfileDialog open={isProfileOpen} onClose={() => setIsProfileOpen(false)} basicInfo={basicInfo} />
     </>
   )
 }

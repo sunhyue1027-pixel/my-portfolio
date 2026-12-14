@@ -14,7 +14,8 @@ export const aboutMeData = {
     discName: 'Elsie', // 홈 About Me 첫 번째(Profile) CD 에 적히는 영어 이름
     education: '',
     major: '웹디자이너',
-    experience: '신입',
+    experience: '신입', // 프로필 창에는 '신입 디자이너' 로 표시
+    age: '2006년생 (만 20세)',// 프로필 창 '나이' 줄 (비워 두면 표시 안 함)
     photo: '',
     // 홈 Hero 에 나오는 한 줄 소개 (About Me 탭 '정보 수정'에서 바꿀 수 있어요)
     tagline: 'Figma로 그린 디자인을 HTML · CSS · React로 직접 구현하는 웹디자이너입니다.',

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
-import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
@@ -11,12 +10,12 @@ import { TITLE_FONT } from './contact-styles';
 
 /**
  * Contact 아래 큼직한 이메일 배너 (레고트 하단 '@legodt.official' 블록 스타일)
- * - 흰 배경 + 베이비 핑크 큰 이메일, 바로 아래에 '메일 보내기' / '주소 복사' (같은 테두리 버튼)
+ * - 배경색 + 큰 이메일, 바로 아래에 '주소 복사' 버튼 하나 ('메일 보내기' 버튼은 사용자 요청으로 뺌)
  * - 스크롤해서 배너가 화면에 들어오면 이메일이 아래에서 위로 스르륵 올라옵니다 (스크롤 위치에 연동, --rise: 0 → 1)
  * - 색은 colors.css 의 --email-bg / --email-ink (다크모드 자동 대응)
- * - 이메일을 누르면 메일 앱이 열립니다. (mailto)
+ * - 이메일 글자를 누르면 메일 앱이 열립니다. (mailto)
  */
-/** '메일 보내기' · '주소 복사' 공통: 검정 테두리 버튼 (크기 변화 없이 배경만 살짝) */
+/** '주소 복사' 버튼: 검정 테두리 버튼 (크기 변화 없이 배경만 살짝) */
 const outlineButtonSx = {
   color: 'var(--email-text)',
   borderColor: 'var(--email-text)',
@@ -115,15 +114,6 @@ function EmailBanner() {
         </Box>
 
         <Box sx={{ mt: { xs: 3, md: 4 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-          <Button
-            component="a"
-            href={`mailto:${CONTACT_EMAIL}`}
-            variant="outlined"
-            startIcon={<MailOutlineRoundedIcon />}
-            sx={outlineButtonSx} // '주소 복사'와 같은 테두리 버튼
-          >
-            메일 보내기
-          </Button>
           <Button
             variant="outlined"
             onClick={handleCopy}

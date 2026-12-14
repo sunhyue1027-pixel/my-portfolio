@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box'
 
-import profileCharacter from '../../assets/profile-character.svg'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
 
@@ -88,13 +87,14 @@ function describe(text) {
 
 /**
  * 홈 About Me 탭의 소개 CD 4장 (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
- * - Profile(사진 · 이름) → Design Story → Philosophy → Personal
+ * - Profile(영어 이름, 누르면 프로필 창) →Design Story → Philosophy → Personal
  * - CD 판은 진짜 CD 처럼 빛이 도는 그라데이션, 한 장에 한 색 (Sceptre Red · Cerulean Blue · Potting Soil · Java Brown)
  * - 가운데 CD 의 설명이 CD 위 · 아래로 나뉘어 함께 보입니다. (descriptionTop · description)
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
+ * @param {() => void} [onOpenProfile] - Profile(Elsie) CD 를 누르면 실행 (프로필 창 열기)
  * @returns {import('../disc/disc-carousel').DiscItem[]}
  */
-export function useAboutDiscItems() {
+export function useAboutDiscItems(onOpenProfile) {
   const { basicInfo, sections } = usePortfolio().aboutMeData
 
   return [
@@ -105,18 +105,13 @@ export function useAboutDiscItems() {
         background: PROFILE.background,
         content: (
           <>
-            {/* CD 에 적히는 영어 이름 (Elsie), 없으면 한글 이름 */}
+            {/* CD 에 적히는 영어 이름 (Elsie), 없으면 한글 이름 — 사진 · 캐릭터는 사용자 요청으로 뺌 */}
             <DiscTitle top="14%" color={PROFILE.ink}>{basicInfo.discName || basicInfo.name}</DiscTitle>
-            {/* 캐릭터(또는 사진)는 구멍 아래쪽에 둥근 스티커처럼 (얼굴이 구멍에 가리지 않게) */}
-            <Box
-              component="img"
-              src={basicInfo.photo || profileCharacter}
-              alt={basicInfo.photo ? `${basicInfo.name} 프로필 사진` : `${basicInfo.name} 프로필 캐릭터`}
-              sx={{ position: 'absolute', left: '50%', bottom: '7%', width: '31%', aspectRatio: '1', objectFit: 'cover', transform: 'translateX(-50%)', borderRadius: '50%', border: '3px solid rgba(255, 255, 255, 0.85)' }}
-            />
           </>
         ),
       },
+      // 가운데 온 이 CD 를 누르면 프로필 창(이름 · 경력 · 나이)이 열림
+      onOpen: onOpenProfile,
       ...describe(basicInfo.tagline),
     },
     ...sections.map((section) => {
