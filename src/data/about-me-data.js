@@ -12,7 +12,7 @@ export const aboutMeData = {
     name: '배서은',
     englishName: 'Seoeun', // 홈 Hero 영어 인사에 쓰는 이름
     discName: 'MY', // 홈 About Me 첫 번째(Profile) CD 에 적히는 글씨 (누르면 프로필 창)
-    // 홈 About Me 첫 번째(Profile) CD 위 · 아래에 나뉘어 보이는 짧은 소개 (\n 앞은 CD 위, 뒤는 CD 아래)
+    // 홈 About Me 첫 번째(Profile) CD 아래에 한 번에 보이는 짧은 소개 (\n 은 줄바꿈)
     discIntro: '화면을 그리고, 직접 만듭니다.\n디자인과 구현을 잇는 신입 웹디자이너예요.',
     education: '',
     major: '웹디자이너',
