@@ -8,7 +8,7 @@ import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 
 import { GUESTBOOK_LIMITS, validateGuestbook, validatePhoto } from '../../utils/validate-guestbook';
-import { MIXED_CD } from '../disc/disc-gradients';
+import { SILVER_CD } from '../disc/disc-gradients';
 import { TITLE_FONT } from './contact-styles';
 import PhotoUploadField from './photo-upload-field';
 
@@ -148,7 +148,7 @@ function GuestbookForm({ onSubmit }) {
               width: '100%',
               height: '100%',
               borderRadius: '50%',
-              background: MIXED_CD, // 맨 위 Hero CD 플레이어와 같은 네 색 그라데이션
+              background: SILVER_CD, // 맨 위 Hero 턴테이블과 같은 은빛 회색 CD
               WebkitMask: DISC_HOLE_MASK,
               mask: DISC_HOLE_MASK,
               boxShadow: '0 6px 16px rgba(0,0,0,0.4)',

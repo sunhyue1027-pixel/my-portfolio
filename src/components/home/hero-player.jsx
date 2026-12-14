@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 
-import { MIXED_CD } from '../disc/disc-gradients'
+import { SILVER_CD } from '../disc/disc-gradients'
 import { usePortfolio } from '../../hooks/use-portfolio'
 
 /** 처음 들어왔을 때 바늘이 CD 위로 내려오기까지 (ms) */
@@ -20,7 +20,7 @@ const SR_ONLY_SX = { position: 'absolute', width: '1px', height: '1px', p: 0, m:
 
 /**
  * 홈 맨 위 Hero = 가운데 놓인 정사각형 갈색 CD 플레이어 (턴테이블) 하나
- * - 판 위 CD(팔레트 네 색을 부드럽게 섞은 그라데이션) + 바늘(톤암)
+ * - 판 위 은빛 회색 CD(팔레트 색이 살짝 비침) + 바늘(톤암)
  * - 바늘이 CD 위에 올라가면 CD 가 돌고, 바늘을 누르면 들어 올려져 멈춤 (다시 누르면 재생)
  *   처음 들어오면 잠깐 뒤 바늘이 저절로 내려와 재생 (움직임 줄이기 설정이면 돌지 않음)
  * - 글씨(이름 · 기술 스택)는 없음 — 사용자 요청
@@ -80,7 +80,7 @@ function HeroPlayer() {
                     width: '100%',
                     height: '100%',
                     borderRadius: '50%',
-                    background: MIXED_CD,
+                    background: SILVER_CD,
                     WebkitMask: DISC_HOLE_MASK,
                     mask: DISC_HOLE_MASK,
                     animation: 'hero-disc-spin 3.2s linear infinite',

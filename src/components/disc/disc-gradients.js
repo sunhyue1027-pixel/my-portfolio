@@ -19,11 +19,11 @@ export const BROWN_CD = cdGradient(['#3A2C28', '#2B1F1B', '#231815', '#8C7B6E'])
 export const DISC_GRADIENTS = [RED_CD, BLUE_CD, SOIL_CD, BROWN_CD]
 
 /**
- * 네 색을 모두 섞은 CD (홈 맨 위 CD 플레이어)
- * - 아래층: 와인 빨강 → 장밋빛 → 하늘 → 연하늘 → 모카 → 갈색 → 진한 갈색 → 와인 빨강 으로 부드럽게 이어지는 색 바퀴
- * - 위층: 진짜 CD 처럼 두 군데서 반짝이는 흰 빛줄기 (마주 보는 자리)
+ * 은빛 회색 CD (홈 맨 위 턴테이블 · 방명록 CD 플레이어)
+ * - 진짜 CD 처럼 그레이 · 은색이 바탕이고, 팔레트 색(장밋빛 · 하늘 · 모카)은 아주 살짝만 비침
+ * - 위층: 마주 보는 두 군데서 반짝이는 흰 빛줄기
  */
-export const MIXED_CD = [
-  'conic-gradient(from 30deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.38) 18deg, rgba(255,255,255,0) 42deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.3) 198deg, rgba(255,255,255,0) 222deg, rgba(255,255,255,0) 360deg)',
-  'conic-gradient(from 0deg, #4D0E12 0%, #8E3B46 11%, #C98A93 19%, #A5BCD6 30%, #DCE5EF 37%, #A5BCD6 44%, #8A6A5C 54%, #4A2E27 64%, #2E201B 74%, #5E1419 86%, #4D0E12 100%)',
+export const SILVER_CD = [
+  'conic-gradient(from 30deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.55) 18deg, rgba(255,255,255,0) 42deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.45) 198deg, rgba(255,255,255,0) 222deg, rgba(255,255,255,0) 360deg)',
+  'conic-gradient(from 0deg, #A9ADB4 0%, #D3C6C9 10%, #E9EAEC 18%, #BFC9D6 28%, #F2F3F5 36%, #A3A8B0 46%, #CFC6C0 56%, #8F949C 66%, #DDE1E6 76%, #C9C0C3 86%, #A9ADB4 100%)',
 ].join(', ')
