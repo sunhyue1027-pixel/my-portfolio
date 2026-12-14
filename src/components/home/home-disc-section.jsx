@@ -53,6 +53,17 @@ function HomeDiscSection() {
     if (next) setTab(next)
   }, [hash, locationKey])
 
+  // 프로젝트 CD 그림을 미리 불러 둠 → 탭을 바꿔 뒤집힐 때 새 CD 가운데가 하얗게 비어 보이지 않게
+  const projectImages = projects.items.map((item) => item.art.image).filter(Boolean).join('|')
+  useEffect(() => {
+    if (!projectImages) return
+    projectImages.split('|').forEach((src) => {
+      const image = new Image()
+      image.decoding = 'async'
+      image.src = src
+    })
+  }, [projectImages])
+
   // 화면을 떠나면 남은 뒤집기 타이머 정리
   useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
 

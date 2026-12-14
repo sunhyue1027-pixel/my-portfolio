@@ -220,24 +220,26 @@ const SR_ONLY_SX = { position: 'absolute', width: 1, height: 1, p: 0, m: -1, ove
  * - 가운데(시작) CD: 오른쪽 위 ↔ 왼쪽 아래 대각선 축(rotate3d(1, 1, 0))으로 돌아 사라졌다가, 반대쪽에서 돌아 나타남 (참고 사이트처럼)
  * - 나머지 CD: 뒤집히지 않고 살짝 흐려졌다 나타남
  */
-const FLIP_DURATION = { out: 0.32, in: 0.42 }
+// 앞면(지금 CD)이 반 바퀴 돌아 옆면이 된 순간 새 CD 로 바뀌고, 나머지 반 바퀴로 새 CD 앞면이 나타남 → 한 번에 뒤집히며 바뀌는 느낌
+// 뒤집히는 동안 살짝 떠오르듯 커졌다가(1.08배) 제자리로, 옆 CD 는 잠깐 사라져서 가운데 CD 뒤집기에 눈이 가게
+const FLIP_DURATION = { out: 0.5, in: 0.6 }
 const FLIP_SX = {
   out: {
-    animation: `disc-flip-out ${FLIP_DURATION.out}s cubic-bezier(0.55, 0, 1, 0.45) both`,
-    '@keyframes disc-flip-out': { from: { transform: 'perspective(1000px) rotate3d(1, 1, 0, 0deg)' }, to: { transform: 'perspective(1000px) rotate3d(1, 1, 0, 90deg)' } },
+    animation: `disc-flip-out ${FLIP_DURATION.out}s cubic-bezier(0.45, 0, 0.9, 0.5) both`,
+    '@keyframes disc-flip-out': { from: { transform: 'perspective(1200px) rotate3d(1, 1, 0, 0deg) scale(1)' }, to: { transform: 'perspective(1200px) rotate3d(1, 1, 0, 90deg) scale(1.08)' } },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
   in: {
-    animation: `disc-flip-in ${FLIP_DURATION.in}s cubic-bezier(0, 0.55, 0.45, 1) both`,
-    '@keyframes disc-flip-in': { from: { transform: 'perspective(1000px) rotate3d(1, 1, 0, -90deg)' }, to: { transform: 'perspective(1000px) rotate3d(1, 1, 0, 0deg)' } },
+    animation: `disc-flip-in ${FLIP_DURATION.in}s cubic-bezier(0.1, 0.5, 0.4, 1) both`,
+    '@keyframes disc-flip-in': { from: { transform: 'perspective(1200px) rotate3d(1, 1, 0, -90deg) scale(1.08)' }, to: { transform: 'perspective(1200px) rotate3d(1, 1, 0, 0deg) scale(1)' } },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
 }
 const FADE_SX = {
-  out: { opacity: 0.25, transition: `opacity ${FLIP_DURATION.out}s ease` },
+  out: { opacity: 0, transition: `opacity ${FLIP_DURATION.out * 0.7}s ease` },
   in: {
     animation: `disc-fade-in ${FLIP_DURATION.in}s ease both`,
-    '@keyframes disc-fade-in': { from: { opacity: 0.25 }, to: { opacity: 1 } },
+    '@keyframes disc-fade-in': { '0%, 40%': { opacity: 0 }, '100%': { opacity: 1 } },
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   },
 }
