@@ -1,4 +1,3 @@
-import Box from '@mui/material/Box'
 
 import { SILVER_CD } from '../disc/disc-gradients'
 import DiscPill from '../disc/disc-pill'
@@ -30,7 +29,7 @@ export function useProjectDiscItems() {
       content: <DiscPill>View →</DiscPill>,
     },
     // 왼쪽 위 줄 노트: 제목(label) 아래에 한 줄 설명
-    description: <Box component="p" sx={{ m: 0, wordBreak: 'keep-all' }}>{project.description}</Box>,
+    description: project.description,
   }))
 
   return { items, message: '', projects }

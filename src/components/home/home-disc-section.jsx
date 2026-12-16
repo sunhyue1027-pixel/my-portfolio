@@ -146,7 +146,6 @@ function HomeDiscSection() {
         items={isProjects ? projects.items : aboutItems}
         emptyText={isProjects ? projects.message : ''}
         colors={COLORS}
-        layout={isProjects ? 'zoom' : 'line'} // Projects: 스크롤하면 보던 프로젝트가 확대되며 사라지고 다음 프로젝트가 나타남
       />
       {/* Elsie(Profile) CD 를 누르면 뜨는 프로필 창 */}
       <ProfileDialog open={isProfileOpen} onClose={() => setIsProfileOpen(false)} basicInfo={basicInfo} />

@@ -237,7 +237,7 @@ function HeroPlayer() {
             '& .intro-note': {
               position: 'absolute',
               bottom: 0,
-              color: '#4D0E12',
+              color: '#F5EFC6', // 버건디 배경 위 크림 음표
               fontWeight: 700,
               lineHeight: 1,
               animation: 'intro-note-float 2.2s cubic-bezier(0.2, 0.6, 0.35, 1) forwards',

@@ -105,7 +105,7 @@ function NextProjectDisc({ project, index, total }) {
             {project.title}
           </Box>
           {/* 진행 막대: 끝까지 차면 다음 프로젝트로 */}
-          <Box aria-hidden="true" sx={{ mt: { xs: 2.5, sm: 3.5 }, mx: 'auto', width: 'min(220px, 50vw)', height: 3, borderRadius: 999, bgcolor: 'rgba(35, 24, 21, 0.15)', overflow: 'hidden' }}>
+          <Box aria-hidden="true" sx={{ mt: { xs: 2.5, sm: 3.5 }, mx: 'auto', width: 'min(220px, 50vw)', height: 3, borderRadius: 999, bgcolor: 'rgba(245, 239, 198, 0.25)', overflow: 'hidden' }}>
             <Box sx={{ height: '100%', bgcolor: 'var(--color-text-primary)', transform: 'scaleX(var(--p))', transformOrigin: '0 50%' }} />
           </Box>
           <Box sx={{ mt: 1.25, fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase' }}>

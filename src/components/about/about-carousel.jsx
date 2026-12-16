@@ -27,20 +27,11 @@ function DiscTitle({ children, top = '17%', color = INK }) {
   )
 }
 
-/** 설명 글 (왼쪽 위 줄 노트에 적힘 — 글씨 크기 · 줄 간격은 노트가 정함) */
-function DescriptionText({ children }) {
-  return (
-    <Box component="p" sx={{ m: 0, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
-      {children}
-    </Box>
-  )
-}
-
 /**
  * 홈 About Me 탭의 소개 CD 4장 (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
  * - Profile(영어 이름, 누르면 프로필 창) →Design Story → Philosophy → Personal
  * - CD 판은 모두 은빛 CD (SILVER_CD)
- * - 설명은 화면 왼쪽 위 줄 노트에 적힙니다. (DiscCarousel)
+ * - 설명(글자)은 첫 문장은 왼쪽 위, 다음 문장은 오른쪽 아래 줄 노트에 적힙니다. (DiscCarousel)
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
  * @param {() => void} [onOpenProfile] - Profile(Elsie) CD 를 누르면 실행 (프로필 창 열기)
  * @returns {import('../disc/disc-carousel').DiscItem[]}
@@ -66,7 +57,7 @@ export function useAboutDiscItems(onOpenProfile) {
       // 가운데 온 이 CD 를 누르면 프로필 창(이름 · 경력 · 나이)이 열림
       onOpen: onOpenProfile,
       // Hero 한 줄 소개와 겹치지 않게 CD 전용 짧은 소개 (CD 아래에 한 번에)
-      description: <DescriptionText>{basicInfo.discIntro || basicInfo.tagline}</DescriptionText>,
+      description: basicInfo.discIntro || basicInfo.tagline,
     },
     ...sections.map((section) => {
       const chapter = CHAPTERS[section.id] ?? { label: 'Story', background: BLUE_CD, ink: INK }
@@ -78,7 +69,7 @@ export function useAboutDiscItems(onOpenProfile) {
           content: <DiscTitle color={chapter.ink}>{chapter.label}</DiscTitle>,
         },
         // 소개 섹션 CD(Design Story · Philosophy · Personal)는 위 · 아래로 나누지 않고 CD 아래에 한 번에
-        description: <DescriptionText>{section.content}</DescriptionText>,
+        description: section.content,
       }
     }),
   ]

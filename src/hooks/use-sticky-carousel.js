@@ -16,14 +16,12 @@ const SPACING_RATIO = 1.1
 /** 휴대폰: 화면이 좁아서 더 가깝게 (옆 CD 가 양쪽 가장자리에 걸쳐 보이게) */
 const SPACING_RATIO_MOBILE = 0.88
 /** 기울기 (도): 다음 카드는 오른쪽 위로 완만하게 */
-const SLOPE_DEG = 17
+const SLOPE_DEG = 24 // 참고 사이트보다 조금 더 사선 (사용자 요청)
 /** 휘는 정도 (카드 간격 대비): 양쪽 끝이 조금씩 더 위로 → 다음 카드는 더 높이, 지난 카드는 덜 낮게 */
 const CURVE = 0.09
 /** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
 const EASE = 0.07
 
-/** 확대 넘김(zoom): 보던 카드는 이만큼 커지며 사라지고, 다음 카드는 작은 크기에서 커지며 나타남 */
-const ZOOM_OUT_SCALE = 1.9
 
 /**
  * 섹션 요소 → (방향) => 캐러셀이 이 입력을 직접 처리하는지 (한 화면씩 넘기는 usePageSnap 이 물어봄)
@@ -40,14 +38,14 @@ export const discStepGuards = new WeakMap()
  * - 보고 있는 카드는 조금 크게, 옆 카드는 조금 작게.
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
  * - 스크롤 위치에 바로 붙지 않고 목표 위치를 부드럽게 따라가서(EASE) 미끄러지듯 넘어갑니다. (움직임 줄이기 설정이면 바로)
- * - 섹션이 화면에 고정된 동안은 휠 한 번(휴대폰은 한 번 밀기)에 CD 한 장씩 넘어가고, 설명도 함께 바로 바뀝니다.
+ * - 섹션이 화면에 고정된 동안은 휠 한 번(휴대폰은 한 번 밀기)에 CD 한 장씩 차례로 넘어가고, 설명도 함께 바로 바뀝니다.
+ * - 마우스로 옆으로 끌어도 CD 가 따라 움직이고, 놓으면 가까운 CD 로 넘어갑니다. (왼쪽으로 끌면 다음 CD)
  *   마지막 장에 도착한 스크롤은 거기서 멈추고, 다 본 뒤 한 번 더 스크롤해야 섹션 밖으로 내려갑니다. (첫 장에서 위로도 같음)
  *
  * @param {number} count - 카드 수
- * @param {'line' | 'zoom'} [layout] - line: 완만한 선을 따라 옆으로 넘김 / zoom: 보던 카드가 확대되며 사라지고 다음 카드가 가운데서 커지며 나타남 (Projects)
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
  */
-export function useStickyCarousel(count, layout = 'line') {
+export function useStickyCarousel(count) {
   const sectionRef = useRef(null)
   const cardRefs = useRef([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -71,6 +69,15 @@ export function useStickyCarousel(count, layout = 'line') {
     }
 
     /** 카드 위치(position)대로 모든 카드를 배치 */
+    let dragShift = 0 // 마우스로 끄는 동안 더해지는 위치 (카드 몇 장만큼)
+
+    /** 카드 한 장 사이 가로 거리(px): 마우스로 끈 거리 → 카드 몇 장인지 계산용 */
+    const stepWidth = () => {
+      const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
+      const ratio = window.innerWidth < 600 ? SPACING_RATIO_MOBILE : SPACING_RATIO
+      return cardW * ratio * Math.cos((SLOPE_DEG * Math.PI) / 180)
+    }
+
     const render = (position) => {
       const isMobile = window.innerWidth < 600
       // 보고 있는 카드는 크게(MAX_SCALE), 지나갔거나 아직 안 본 카드는 작게(MIN_SCALE)
@@ -84,16 +91,7 @@ export function useStickyCarousel(count, layout = 'line') {
       cardRefs.current.forEach((card, i) => {
         if (!card) return
         const offset = i - position
-        if (layout === 'zoom' && offset < 0) {
-          // 확대 넘김: 지나간 카드는 커지며 앞으로 사라짐. 다음 카드들은 아래 line 배치대로 오른쪽 위에 조금씩 보이다 가운데로 옴
-          const zoomScale = 1 + -offset * (ZOOM_OUT_SCALE - 1)
-          const zoomOpacity = Math.max(0, Math.min(1, 1 + offset * 1.15))
-          card.style.transform = `translate3d(-50%, -50%, 0) scale(${zoomScale.toFixed(3)})`
-          card.style.opacity = zoomOpacity.toFixed(3)
-          card.style.visibility = zoomOpacity < 0.02 ? 'hidden' : 'visible' // 다 사라진 카드가 가운데 CD 클릭을 가로채지 않게
-          card.style.zIndex = '12'
-          return
-        } // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
+        // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
         const x = offset * spacing * dirX
         const y = -offset * spacing * dirY - CURVE * spacing * offset * offset // 화면 y 는 아래가 + → 다음 카드는 위로
@@ -122,8 +120,8 @@ export function useStickyCarousel(count, layout = 'line') {
       if (current === null || reducedMotion.matches) current = target // 처음 · 움직임 줄이기: 바로
       else current += (target - current) * EASE
       if (Math.abs(target - current) < 0.0005) current = target
-      render(current)
-      updateActive(target)
+      render(current + dragShift)
+      updateActive(target + dragShift) // 끄는 중에도 가까운 CD 의 설명으로 바뀜
       if (current !== target) frame = requestAnimationFrame(tick)
     }
     const onScroll = () => {
@@ -135,6 +133,51 @@ export function useStickyCarousel(count, layout = 'line') {
     let lockStartedAt = 0
     let unlockTimer = 0
     let touchStartY = null
+
+    // ---- 마우스로 옆으로 끌기 = CD 넘기기 (섹션이 화면에 고정된 동안, 마우스만 — 손가락은 위 아래 밀기) ----
+    let drag = null // { startX, isMoved }
+    let isClickBlocked = false // 끌고 놓은 직후의 click 은 CD 링크로 가지 않게
+    const onPointerDown = (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || count < 2 || !isPinned()) return
+      drag = { startX: event.clientX, isMoved: false }
+    }
+    const onPointerMove = (event) => {
+      if (!drag) return
+      const dx = event.clientX - drag.startX
+      if (!drag.isMoved && Math.abs(dx) < 6) return // 살짝 떨린 클릭은 그냥 누르기
+      drag.isMoved = true
+      section.style.cursor = 'grabbing'
+      section.style.userSelect = 'none'
+      const position = readTarget()
+      // 왼쪽으로 끌면 다음 CD(오른쪽 위)가 가운데로. 양 끝에서는 조금만 더 끌림
+      dragShift = Math.min(Math.max(-dx / stepWidth(), -position - 0.3), count - 1 - position + 0.3)
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+    const onPointerUp = () => {
+      if (!drag) return
+      const { isMoved } = drag
+      drag = null
+      section.style.cursor = ''
+      section.style.userSelect = ''
+      if (!isMoved) return
+      const position = readTarget()
+      let index = Math.round(position + dragShift)
+      // 조금만 끌어도(0.12장) 그 방향으로 한 장 넘어감
+      if (index === Math.round(position) && Math.abs(dragShift) > 0.12) index += Math.sign(dragShift)
+      index = Math.min(Math.max(index, 0), count - 1)
+      if (current !== null) current += dragShift // 놓은 자리에서 부드럽게 이어서 움직이게
+      dragShift = 0
+      isClickBlocked = true
+      setTimeout(() => { isClickBlocked = false }, 80)
+      jumpTo(index)
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+    const onClickCapture = (event) => {
+      if (!isClickBlocked) return
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    const onDragStart = (event) => event.preventDefault() // 링크 · 그림이 브라우저 기본 끌기로 잡히지 않게
 
     /** 섹션이 화면에 고정(sticky)된 상태인지 */
     const isPinned = () => {
@@ -203,6 +246,11 @@ export function useStickyCarousel(count, layout = 'line') {
     discStepGuards.set(section, (direction) => count > 1 && isPinned() && (isLocked || stepTarget(direction) !== null))
 
     tick()
+    section.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+    section.addEventListener('click', onClickCapture, true)
+    section.addEventListener('dragstart', onDragStart)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -216,11 +264,16 @@ export function useStickyCarousel(count, layout = 'line') {
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
+      section.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      section.removeEventListener('click', onClickCapture, true)
+      section.removeEventListener('dragstart', onDragStart)
       clearTimeout(unlockTimer)
       if (frame) cancelAnimationFrame(frame)
       discStepGuards.delete(section)
     }
-  }, [count, layout])
+  }, [count])
 
   /** i 번째 카드가 가운데 오는 스크롤 위치로 이동 (옆 CD 클릭) */
   const goTo = useCallback(

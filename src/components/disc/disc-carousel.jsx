@@ -10,8 +10,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @property {string} key - 고유 키
  * @property {string} label - 짧은 영문/한글 이름 (정보표 큰 제목 · 설명 위 작은 라벨)
  * @property {{ background?: string, image?: string, imageAlt?: string, content?: import('react').ReactNode, isClear?: boolean }} art - CD 판 그림 (isClear: 구멍 · 반사 없이 그림이 잘 보이게)
- * @property {import('react').ReactNode} description - CD 아래 배경에 써질 설명 (참고 사이트의 리뷰 문구 자리)
- * @property {import('react').ReactNode} [descriptionTop] - 있으면 설명을 CD 위 · 아래로 나눠서, 이 부분은 CD 위에
+ * @property {string} description - 설명 글 (첫 문장은 왼쪽 위, 나머지는 오른쪽 아래 줄 노트)
  * @property {{ label: string, value: import('react').ReactNode }[]} [rows] - 왼쪽 위 정보표 줄 (No. 는 자동)
  * @property {string} [to] - 있으면 가운데 CD 를 누를 때 이 주소로 이동 (예: 프로젝트 상세)
  * @property {() => void} [onOpen] - 있으면 가운데 CD 를 누를 때 실행 (예: 프로필 창 열기)
@@ -43,15 +42,14 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {DiscTabs} [tabs] - 제목 자리 탭
  * @param {'out' | 'in' | null} [flipPhase] - CD 뒤집기: 'out' 옆으로 돌아 사라짐 → (묶음 교체) → 'in' 반대쪽에서 돌아 나타남
  * @param {string} [emptyText] - CD 가 없을 때 가운데 안내 문구
- * @param {'line' | 'zoom'} [layout] - CD 넘김 방식: line 옆으로 (About Me) / zoom 보던 CD 가 확대되며 사라짐 (Projects) [기본값: 'line']
  */
-function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, flipPhase = null, emptyText = '', layout = 'line' }) {
+function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, flipPhase = null, emptyText = '' }) {
   const count = items.length
-  const { sectionRef, setCardRef, activeIndex } = useStickyCarousel(count, layout)
+  const { sectionRef, setCardRef, activeIndex } = useStickyCarousel(count)
   // 스크롤해서 가운데 온 CD 의 설명 · 정보
   const shownIndex = Math.min(activeIndex, Math.max(count - 1, 0))
   const shown = items[shownIndex]
-  const counter = `${String(shownIndex + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`
+  const [noteTop, noteBottom] = splitNote(shown?.description)
   const titleId = `${id}-title`
   /** 노트가 바뀔 때 살짝 떠오르며 나타나는 효과 */
   const fadeInSx = {
@@ -77,29 +75,18 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
           {title}
         </Box>
 
-        {/* 왼쪽 위 줄 노트: 가운데 CD 의 이름 + 번호, 아래로 줄 친 노트처럼 큰 설명 글씨 (참고 사이트의 정보표 자리) */}
+        {/* 줄 노트 (참고 사이트의 왼쪽 위 정보표 · 아래 글 자리): 첫 문장은 왼쪽 위(이름 아래), 다음 문장은 오른쪽 아래 */}
         {shown && (
-          <Box key={shown.key} aria-live="polite" sx={{ position: 'absolute', zIndex: 20, ...NOTE_POSITION_SX, color: colors.ink, ...fadeInSx }}>
-            <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, pb: { xs: 0.75, sm: 1 }, borderBottom: `1.5px solid ${colors.ink}` }}>
-              <Box sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 22, sm: 30, lg: 36 }, lineHeight: 1.05, letterSpacing: '-0.02em', textTransform: 'uppercase', wordBreak: 'keep-all' }}>
-                {shown.label}
-              </Box>
-              <Box sx={{ flexShrink: 0, fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.16em', color: colors.inkSub }}>No. {counter}</Box>
+          <Box key={`top-${shown.key}`} aria-live="polite" sx={{ position: 'absolute', zIndex: 20, ...NOTE_TOP_SX, color: colors.ink, ...fadeInSx }}>
+            <Box sx={{ pb: { xs: 0.5, sm: 0.75 }, borderBottom: `1.5px solid ${colors.ink}`, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 24, lg: 28 }, lineHeight: 1.05, letterSpacing: '-0.02em', textTransform: 'uppercase', wordBreak: 'keep-all' }}>
+              {shown.label}
             </Box>
-            {/* 줄 노트: 글줄마다 아래에 가는 줄 (줄 간격 2em = 줄 무늬 간격) */}
-            <Box
-              sx={{
-                fontSize: { xs: 15, sm: 18, lg: 20 },
-                fontWeight: 600,
-                lineHeight: 2,
-                backgroundImage: `linear-gradient(to bottom, transparent calc(2em - 1px), ${colors.rule} calc(2em - 1px))`,
-                backgroundSize: '100% 2em',
-                pb: '1px',
-              }}
-            >
-              {shown.description}
-            </Box>
-            {shown.actions && <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>{shown.actions}</Box>}
+            {noteTop && <Box component="p" sx={{ m: 0, ...linedSx(colors.rule) }}>{noteTop}</Box>}
+          </Box>
+        )}
+        {shown && noteBottom && (
+          <Box key={`bottom-${shown.key}`} component="p" sx={{ position: 'absolute', zIndex: 20, m: 0, ...NOTE_BOTTOM_SX, color: colors.ink, borderTop: `1.5px solid ${colors.ink}`, ...linedSx(colors.rule), ...fadeInSx }}>
+            {noteBottom}
           </Box>
         )}
 
@@ -158,8 +145,6 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
           </Box>
         )}
 
-        {/* 오른쪽: 스크롤(휴대폰은 밀기)로 CD 를 넘긴다는 안내 + 지금 몇 번째인지 */}
-        {count > 1 && <ScrollHint counter={counter} isLast={shownIndex === count - 1} colors={colors} />}
       </Box>
     </Box>
   )
@@ -186,55 +171,32 @@ function resetFollow(event) {
 }
 
 /**
- * 스크롤 안내: 넓은 화면은 오른쪽 가운데(세로로), 휴대폰은 맨 아래 가운데 한 줄 (CD · 아래 글씨와 겹치지 않게)
- * - 마우스가 있는 화면: 마우스 그림 안 휠 점이 아래로 굴러가고 SCROLL
- * - 터치 화면: 위로 올라가는 화살표 + SWIPE UP
- * - 마지막 CD 에서는 NEXT ↓ (한 번 더 스크롤하면 섹션 밖으로)
- * - 장식이라 화면 낭독기에는 숨김 (CD 번호는 각 CD 의 aria-label 에 있음)
+ * 설명 글 → [왼쪽 위 문장, 오른쪽 아래 문장]
+ * - 문장이 둘 이상이면 첫 문장은 왼쪽 위, 나머지는 오른쪽 아래
+ * - 한 문장이면 줄바꿈 기준으로 첫 줄 / 나머지, 그것도 없으면 모두 왼쪽 위
+ * @param {string} [text]
+ * @returns {[string, string]}
  */
-function ScrollHint({ counter, isLast, colors }) {
-  const hintText = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: colors.ink, whiteSpace: 'nowrap' }
-  const pointerOnly = { '@media (hover: none)': { display: 'none' } }
-  const touchOnly = { display: 'none', '@media (hover: none)': { display: 'block' } }
-  const noMotion = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }
-  return (
-    <Box aria-hidden="true" sx={{ position: 'absolute', zIndex: 20, left: { xs: 0, sm: 'auto' }, right: { xs: 0, sm: 28 }, bottom: { xs: 10, sm: 'auto' }, top: { xs: 'auto', sm: '50%' }, transform: { xs: 'none', sm: 'translateY(-50%)' }, px: { sm: 1.25 }, py: { sm: 1.75 }, borderRadius: 999, bgcolor: { sm: 'rgba(255, 255, 255, 0.88)' }, backdropFilter: { sm: 'blur(6px)' }, boxShadow: { sm: '0 6px 18px rgba(35, 24, 21, 0.15)' }, display: 'flex', flexDirection: { xs: 'row', sm: 'column' }, justifyContent: 'center', alignItems: 'center', gap: { xs: 1, sm: 0.75 }, color: colors.ink, pointerEvents: 'none' }}>
-      {/* 마우스: 둥근 몸통 + 아래로 굴러가는 휠 점 */}
-      <Box sx={{ display: { xs: 'none', sm: 'block' }, ...pointerOnly, position: 'relative', width: 26, height: 40, border: `2.5px solid ${colors.ink}`, borderRadius: '14px' }}>
-        <Box
-          sx={{
-            position: 'absolute', left: '50%', top: 7, width: 4, height: 8, ml: '-2px', borderRadius: '2px', bgcolor: colors.ink,
-            animation: 'disc-hint-wheel 1.6s ease-in-out infinite',
-            '@keyframes disc-hint-wheel': { '0%': { opacity: 0, transform: 'translateY(-2px)' }, '30%': { opacity: 1 }, '80%, 100%': { opacity: 0, transform: 'translateY(10px)' } },
-            ...noMotion,
-          }}
-        />
-      </Box>
-      {/* 터치: 위로 올라가는 화살표 (손가락으로 위로 밀면 다음 CD) */}
-      <Box
-        sx={{
-          ...touchOnly, fontSize: { xs: 16, sm: 24 }, lineHeight: 1, fontWeight: 800,
-          animation: 'disc-hint-swipe 1.6s ease-in-out infinite',
-          '@keyframes disc-hint-swipe': { '0%': { opacity: 0, transform: 'translateY(8px)' }, '40%': { opacity: 1 }, '90%, 100%': { opacity: 0, transform: 'translateY(-8px)' } },
-          ...noMotion,
-        }}
-      >
-        ↑
-      </Box>
-      <Box sx={hintText}>
-        {isLast ? (
-          'Next ↓'
-        ) : (
-          <>
-            <Box component="span" sx={pointerOnly}>Scroll</Box>
-            <Box component="span" sx={touchOnly}>Swipe up</Box>
-          </>
-        )}
-      </Box>
-      <Box sx={{ ...hintText, color: colors.inkSub, letterSpacing: '0.12em' }}>{counter}</Box>
-    </Box>
-  )
+function splitNote(text) {
+  if (typeof text !== 'string' || !text.trim()) return ['', '']
+  const flat = text.trim()
+  const sentences = flat.split(/(?<=[.!?。])\s+/)
+  if (sentences.length > 1) return [sentences[0].replace(/\n/g, ' '), sentences.slice(1).join(' ').replace(/\n/g, ' ')]
+  const lines = flat.split('\n')
+  if (lines.length > 1) return [lines[0], lines.slice(1).join(' ')]
+  return [flat, '']
 }
+
+/** 줄 노트 글씨: 글줄마다 아래에 가는 줄 (줄 간격 2em = 줄 무늬 간격) */
+const linedSx = (rule) => ({
+  fontSize: { xs: 14, sm: 16, lg: 17 },
+  fontWeight: 600,
+  lineHeight: 2,
+  wordBreak: 'keep-all',
+  backgroundImage: `linear-gradient(to bottom, transparent calc(2em - 1px), ${rule} calc(2em - 1px))`,
+  backgroundSize: '100% 2em',
+  pb: '1px',
+})
 
 /** 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글씨 */
 const SR_ONLY_SX = { position: 'absolute', width: 1, height: 1, p: 0, m: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }
@@ -271,20 +233,26 @@ const FADE_SX = {
 export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1000 }
 
 /**
- * CD 지름 (참고 사이트: 1440×900 화면에서 약 540px = 화면 높이의 60%)
- * - 휴대폰: 화면 너비 기준, 위 줄 노트 자리를 남기고
+ * CD 지름: 참고 사이트처럼 화면에 가득 (오른쪽 위 다음 CD 는 화면 밖으로 반쯤 잘림)
+ * - 휴대폰: 화면 너비 기준, 위 · 아래 노트 자리를 남기고
  */
-const DISC_SIZE = { xs: 'min(78vw, 38svh)', sm: 'min(62vh, 640px, 46vw)' }
+const DISC_SIZE = { xs: 'min(92vw, 44svh)', sm: 'min(74vh, 760px, 54vw)' }
 
-/** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽). 휴대폰은 위 줄 노트 아래로 */
+/** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽 · 아래) */
 const CENTER_X = { xs: '50%', md: '52%' }
-const CENTER_Y = { xs: '57%', sm: '52%' }
+const CENTER_Y = { xs: '52%', sm: '51%' }
 
-/** 왼쪽 위 줄 노트 자리 · 너비 (상단 메뉴 아래) */
-const NOTE_POSITION_SX = {
-  top: { xs: 64, sm: 76 },
-  left: { xs: 20, sm: 32, md: 36 },
-  width: { xs: 'calc(100% - 40px)', sm: 'min(460px, calc(100% - 64px))', md: 'min(400px, 28vw)' },
+/** 왼쪽 위 노트 (상단 메뉴 아래): 이름 + 첫 문장 */
+const NOTE_TOP_SX = {
+  top: { xs: 60, sm: 72 },
+  left: { xs: 20, sm: 32 },
+  width: { xs: 'calc(100% - 40px)', sm: 'min(420px, calc(100% - 64px))', md: 'min(340px, 24vw)' },
+}
+/** 오른쪽 아래 노트: 다음 문장 */
+const NOTE_BOTTOM_SX = {
+  bottom: { xs: 20, sm: 32 },
+  right: { xs: 20, sm: 32 },
+  width: { xs: 'calc(100% - 40px)', sm: 'min(420px, calc(100% - 64px))', md: 'min(340px, 24vw)' },
 }
 
 export default DiscCarousel

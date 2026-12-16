@@ -68,7 +68,7 @@ function ProjectDetailPage() {
     <Box key={project.id} component="article" aria-labelledby="project-title" sx={{ color: TEXT }}>
       {/* 1. 머리글 */}
       <Container maxWidth="lg" sx={{ pt: { xs: 3, md: 5 }, pb: { xs: 6, md: 9 }, ...ENTER_SX }}>
-        <Button component={Link} to="/#projects" startIcon={<ArrowBackIcon />} sx={{ ml: -1, color: TEXT, fontWeight: 700, '&:hover': { bgcolor: 'rgba(35, 24, 21, 0.06)' } }}>
+        <Button component={Link} to="/#projects" startIcon={<ArrowBackIcon />} sx={{ ml: -1, color: TEXT, fontWeight: 700, '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
           Projects
         </Button>
 
@@ -117,11 +117,11 @@ function ProjectDetailPage() {
               </Box>
             )}
             <Box sx={{ mt: project.content ? { xs: 4, md: 5 } : 0, display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-              <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="contained" disableElevation startIcon={<OpenInNewIcon />} sx={{ ...LINK_BUTTON_SX, bgcolor: TEXT, color: 'var(--color-bg-primary)', '&:hover': { bgcolor: POINT, color: '#FFFFFF' } }}>
+              <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="contained" disableElevation startIcon={<OpenInNewIcon />} sx={{ ...LINK_BUTTON_SX, bgcolor: TEXT, color: 'var(--color-bg-primary)', '&:hover': { bgcolor: '#FFFFFF', color: '#4D0E12' } }}>
                 Demo 보러 가기
               </Button>
               {project.github_url && (
-                <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<GitHubIcon />} sx={{ ...LINK_BUTTON_SX, color: TEXT, borderColor: TEXT, borderWidth: 1.5, '&:hover': { borderColor: TEXT, borderWidth: 1.5, bgcolor: 'rgba(35, 24, 21, 0.06)' } }}>
+                <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<GitHubIcon />} sx={{ ...LINK_BUTTON_SX, color: TEXT, borderColor: TEXT, borderWidth: 1.5, '&:hover': { borderColor: TEXT, borderWidth: 1.5, bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
                   GitHub 코드
                 </Button>
               )}
