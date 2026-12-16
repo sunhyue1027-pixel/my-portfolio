@@ -31,6 +31,15 @@ const LINK_BUTTON_SX = {
   transition: 'background-color 0.2s ease, color 0.2s ease',
 }
 
+/** Demo · GitHub 똑같이: 테두리만 있는 버튼 (마우스를 올리면 배경만 살짝) */
+const OUTLINE_BUTTON_SX = {
+  ...LINK_BUTTON_SX,
+  color: TEXT,
+  borderColor: TEXT,
+  borderWidth: 1,
+  '&:hover': { borderColor: TEXT, borderWidth: 1, bgcolor: 'rgba(255, 255, 255, 0.1)' },
+}
+
 /** 줄 노트: 글줄마다 아래에 가는 줄 (홈 CD 노트와 같은 모양, 줄 간격 2em = 줄 무늬 간격) */
 const LINED_SX = {
   fontSize: { xs: 15, sm: 17 },
@@ -111,11 +120,11 @@ function ProjectDetailPage() {
 
         {/* 3. Demo · GitHub: 설명 아래 여백을 두고 가운데, 그림 위 */}
         <Box sx={{ mt: { xs: 5, md: 7 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-          <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="contained" disableElevation startIcon={<OpenInNewIcon />} sx={{ ...LINK_BUTTON_SX, bgcolor: TEXT, color: 'var(--color-bg-primary)', '&:hover': { bgcolor: '#FFFFFF', color: '#4D0E12' } }}>
+          <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<OpenInNewIcon />} sx={OUTLINE_BUTTON_SX}>
             Demo 보러 가기
           </Button>
           {project.github_url && (
-            <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<GitHubIcon />} sx={{ ...LINK_BUTTON_SX, color: TEXT, borderColor: TEXT, borderWidth: 1, '&:hover': { borderColor: TEXT, borderWidth: 1, bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
+            <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<GitHubIcon />} sx={OUTLINE_BUTTON_SX}>
               GitHub 코드
             </Button>
           )}
