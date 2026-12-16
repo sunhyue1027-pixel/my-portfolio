@@ -20,7 +20,10 @@ const POINT = TEXT
 const RULE = 'var(--color-border-strong)'
 
 /** 작은 영문 라벨 (MADE BY · TECH) */
-const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT_SUB }
+const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 9.5, sm: 10 }, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT_SUB, flexShrink: 0 }
+
+/** 줄 노트 한 줄: 작은 라벨은 왼쪽, 값(이름 · 아이콘)은 오른쪽 끝, 아래 가는 줄 */
+const NOTE_ROW_SX = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: { xs: 1.25, sm: 1.5 }, borderBottom: `1px solid ${RULE}` }
 
 /** Demo · GitHub 버튼 (크기 변화 없이 색만) */
 const LINK_BUTTON_SX = {
@@ -53,11 +56,10 @@ const LINED_SX = {
 /**
  * 프로젝트 페이지 (/projects/:id) — 홈 Projects 탭에서 가운데 CD 를 누르면 옴
  * 글씨는 모두 가운데, 굵은 글씨 없이. 위에서 아래로:
- * 1. 프로젝트 이름 → 밑줄 → 줄 노트 모양의 짧은 설명
- * 2. 만든 사람 · 기술: 설명 줄과 같은 높이, 페이지 양쪽 끝 (맨 위 '← Projects' 버튼 없음)
- * 3. Demo · GitHub 버튼 (여백을 두고)
- * 4. 프로젝트 화면 그림 (스크롤 · 틀 없이 그림만)
- * 5. 맨 아래: 다음 프로젝트 이름 + 바로 아래 CD — 계속 스크롤하면 제자리에서 돌다가 다음 프로젝트로
+ * 1. 프로젝트 이름 → 줄 노트 (만든 사람 · 기술: 작은 라벨 왼쪽, 이름 · 아이콘 오른쪽 끝)
+ * 2. Demo · GitHub 버튼
+ * 3. 프로젝트 화면 그림 → 바로 아래 왼쪽에 설명 (줄 노트)
+ * 4. 맨 아래: 다음 프로젝트 CD — 계속 스크롤하면 제자리에서 돌다가 다음 프로젝트로
  */
 function ProjectDetailPage() {
   const { id } = useParams()
@@ -85,41 +87,23 @@ function ProjectDetailPage() {
     // key: 다음 프로젝트로 넘어가면 처음부터 다시 (등장 효과 · 맨 아래 CD 상태 초기화)
     <Box key={project.id} component="article" aria-labelledby="project-title" sx={{ color: TEXT, textAlign: 'center' }}>
       <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 9 }, ...ENTER_SX }}>
-        {/* 1~2. 가운데: 이름 → 밑줄 → 줄 노트 설명 / 설명 줄과 같은 높이의 양쪽 끝: 만든 사람(왼쪽 벽) · 기술(오른쪽 벽) */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr 1fr', md: '1fr minmax(0, 560px) 1fr' },
-            gridTemplateAreas: { xs: '"title title" "desc desc" "maker tech"', md: '". title ." "maker desc tech"' },
-            columnGap: { xs: 2, md: 4 },
-            rowGap: { xs: 3, md: 0 },
-          }}
-        >
-          <Box sx={{ gridArea: 'title' }}>
-            <Box component="h1" id="project-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(1.8rem, 4.2vw, 3.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em', color: POINT, wordBreak: 'keep-all' }}>
-              {project.title}
-            </Box>
-            <Box aria-hidden="true" sx={{ mt: { xs: 2, md: 2.5 }, borderTop: `1px solid ${TEXT}` }} />
+        {/* 1~2. 가운데: 이름 → 밑줄 → 줄 노트 (만든 사람 · 기술 줄: 작은 라벨은 왼쪽, 이름 · 아이콘은 줄 오른쪽 끝) */}
+        <Box sx={{ mx: 'auto', maxWidth: 560 }}>
+          <Box component="h1" id="project-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(1.8rem, 4.2vw, 3.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em', color: POINT, wordBreak: 'keep-all' }}>
+            {project.title}
           </Box>
-          <Box sx={{ gridArea: 'desc' }}>
-            {project.description && (
-              <Box component="p" sx={{ m: 0, ...LINED_SX }}>
-                {project.description}
+          <Box component="ul" sx={{ m: 0, mt: { xs: 2, md: 2.5 }, p: 0, listStyle: 'none', borderTop: `1px solid ${TEXT}` }}>
+            <Box component="li" sx={NOTE_ROW_SX}>
+              <Box component="span" sx={LABEL_SX}>Made by</Box>
+              <Box component="span" sx={{ fontSize: { xs: 15, sm: 17 } }}>{maker}</Box>
+            </Box>
+            {project.tech_stack?.length > 0 && (
+              <Box component="li" sx={{ ...NOTE_ROW_SX, '& ul': { justifyContent: 'flex-end' } }}>
+                <Box component="span" sx={LABEL_SX}>Tech</Box>
+                <TechBadges items={project.tech_stack} size="medium" />
               </Box>
             )}
           </Box>
-          {/* 만든 사람: 설명 첫 줄 높이, 왼쪽 벽에 붙여서 */}
-          <Box sx={{ gridArea: 'maker', textAlign: 'left', pt: { md: 0.75 } }}>
-            <Box sx={LABEL_SX}>Made by</Box>
-            <Box sx={{ mt: 1, fontSize: { xs: 15, sm: 17 } }}>{maker}</Box>
-          </Box>
-          {/* 기술: 설명 첫 줄 높이, 오른쪽 벽에 붙여서 */}
-          {project.tech_stack?.length > 0 && (
-            <Box sx={{ gridArea: 'tech', textAlign: 'right', pt: { md: 0.75 }, '& ul': { justifyContent: 'flex-end' } }}>
-              <Box sx={{ ...LABEL_SX, mb: 1 }}>Tech</Box>
-              <TechBadges items={project.tech_stack} size="medium" />
-            </Box>
-          )}
         </Box>
 
         {/* 3. Demo · GitHub: 설명 아래 여백을 두고 가운데, 그림 위 */}
@@ -141,9 +125,18 @@ function ProjectDetailPage() {
             src={project.thumbnail_url}
             alt={`${project.title} 화면`}
             decoding="async"
-            sx={{ display: 'block', width: '100%', mt: { xs: 5, md: 7 }, mb: { xs: 8, md: 12 }, borderRadius: '6px', bgcolor: '#FFFFFF' }}
+            sx={{ display: 'block', width: '100%', mt: { xs: 5, md: 7 }, borderRadius: '6px', bgcolor: '#FFFFFF' }}
           />
         )}
+
+        {/* 프로젝트 설명: 그림 바로 아래, 왼쪽에 붙여서 (줄 노트) */}
+        <Box sx={{ mt: { xs: 3, md: 4 }, mb: { xs: 8, md: 12 }, maxWidth: 560, textAlign: 'left' }}>
+          {project.description && (
+            <Box component="p" sx={{ m: 0, ...LINED_SX }}>
+              {project.description}
+            </Box>
+          )}
+        </Box>
       </Container>
 
       {/* 5. 다음 프로젝트 CD */}
