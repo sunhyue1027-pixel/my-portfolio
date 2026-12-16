@@ -233,7 +233,7 @@ export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1
  * CD 지름: 참고 사이트처럼 화면에 가득 (오른쪽 위 다음 CD 는 화면 밖으로 반쯤 잘림)
  * - 휴대폰: 화면 너비 기준, 위 · 아래 노트 자리를 남기고
  */
-const DISC_SIZE = { xs: 'min(80vw, 40svh)', sm: 'min(60vh, 620px, 44vw)' } // 가운데 CD 는 조금 작게 (오른쪽 다음 CD 가 1.35배로 크게)
+const DISC_SIZE = { xs: 'min(72vw, 36svh)', sm: 'min(52vh, 540px, 38vw)' } // 가운데 CD 는 조금 작게 (양옆은 한 칸마다 10% 씩 크기 차이)
 
 /** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽 · 아래) */
 const CENTER_X = { xs: '50%', md: '52%' }

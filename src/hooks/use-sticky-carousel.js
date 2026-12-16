@@ -1,26 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /*
- * 배치는 참고 사이트(a24.raviklaassens.com)를 화면 캡처로 재서 맞춤:
- * 가운데 CD 가 크고, 다음 CD 는 오른쪽 위(화면 밖으로 반쯤), 지난 CD 는 왼쪽 아래.
- * 완만하게(약 17°) 올라가며 살짝 휘는 선 위에 CD 가 거의 붙어서 놓임.
+ * 배치 (참고: a24.raviklaassens.com): 에스컬레이터가 내려가는 느낌
+ * - CD 들이 오른쪽 위 → 왼쪽 아래로 곧은 사선 위에 계단처럼 거의 붙어서 놓임 (양쪽에 두 장씩 보임)
+ * - 크기는 비슷하지만 한 칸마다 조금씩 차이: 오른쪽(다음) CD 일수록 조금 크고, 왼쪽(지난) CD 일수록 조금 작음
  */
-/**
- * 왼쪽에서 오른쪽으로 갈수록 커지는 CD (사용자 요청): 지난 CD(왼쪽 아래) 작게 → 가운데 → 다음 CD(오른쪽 위) 크게
- * - 스크롤하면 CD 가 오른쪽(크게) → 가운데 → 왼쪽(작게)으로 넘어가며 크기도 자연스럽게 바뀜
- */
-const PREV_SCALE = 0.72
-const NEXT_SCALE = 1.35
-/** 다음 CD 는 커서 위로 너무 올라가 잘리지 않게, 오르는 높이를 이만큼만 (1 = 기울기 그대로) */
-const NEXT_RISE = 0.72
-/** 카드 중심 사이 거리 (카드 너비 대비): 참고 사이트처럼 거의 붙어서, 옆 CD 가 화면 가장자리에 늘 조금씩 보이게 */
-const SPACING_RATIO = 1.1
-/** 휴대폰: 화면이 좁아서 더 가깝게 (옆 CD 가 양쪽 가장자리에 걸쳐 보이게) */
-const SPACING_RATIO_MOBILE = 0.88
-/** 기울기 (도): 다음 카드는 오른쪽 위로 완만하게 */
+/** 한 칸마다 바뀌는 크기 (0.1 = 10%): 왼쪽 두 번째 0.8 · 왼쪽 0.9 · 가운데 1 · 오른쪽 1.1 · 오른쪽 두 번째 1.2 */
+const STEP_SCALE = 0.1
+/** 크기 차이를 두는 최대 칸 수 */
+const MAX_STEPS = 2
+/** 카드 중심 사이 거리 (카드 너비 대비): 1 보다 조금 작게 → 계단처럼 거의 붙어서 */
+const SPACING_RATIO = 0.96
+/** 휴대폰 */
+const SPACING_RATIO_MOBILE = 0.84
+/** 기울기 (도): 오른쪽 위 → 왼쪽 아래로 내려가는 곧은 사선 */
 const SLOPE_DEG = 24 // 참고 사이트보다 조금 더 사선 (사용자 요청)
-/** 휘는 정도 (카드 간격 대비): 양쪽 끝이 조금씩 더 위로 → 다음 카드는 더 높이, 지난 카드는 덜 낮게 */
-const CURVE = 0.09
 /** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
 const EASE = 0.07
 
@@ -77,16 +71,13 @@ export function useStickyCarousel(count) {
     const stepWidth = () => {
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
       const ratio = window.innerWidth < 600 ? SPACING_RATIO_MOBILE : SPACING_RATIO
-      return cardW * ratio * ((2 + NEXT_SCALE + PREV_SCALE) / 4) * Math.cos((SLOPE_DEG * Math.PI) / 180) // 양쪽 간격의 평균
+      return cardW * ratio * Math.cos((SLOPE_DEG * Math.PI) / 180)
     }
 
     const render = (position) => {
       const isMobile = window.innerWidth < 600
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
       const baseSpacing = cardW * (isMobile ? SPACING_RATIO_MOBILE : SPACING_RATIO)
-      // 크기가 달라서 중심 사이 거리도 양쪽이 다름 (두 CD 반지름 합에 맞춰 거의 붙게)
-      const nextSpacing = baseSpacing * (1 + NEXT_SCALE) / 2
-      const prevSpacing = baseSpacing * (1 + PREV_SCALE) / 2
       const angle = (SLOPE_DEG * Math.PI) / 180
       const dirX = Math.cos(angle)
       const dirY = Math.sin(angle)
@@ -96,18 +87,16 @@ export function useStickyCarousel(count) {
         const offset = i - position
         // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
-        const isNext = offset >= 0
-        const spacing = isNext ? nextSpacing : prevSpacing
-        const x = offset * spacing * dirX
-        // 화면 y 는 아래가 + → 다음 카드는 위로 (조금 덜 올라가게), 지난 카드는 아래로 + 살짝 휨
-        const y = isNext ? -offset * spacing * dirY * NEXT_RISE : -offset * spacing * dirY - CURVE * spacing * offset * offset
-        // 크기: 오른쪽(다음)으로 갈수록 크게, 왼쪽(지난)으로 갈수록 작게 (한 칸까지 바뀌고 그 뒤는 그대로)
-        const reach = Math.min(distanceFromCenter, 1)
-        const scale = isNext ? 1 + (NEXT_SCALE - 1) * reach : 1 - (1 - PREV_SCALE) * reach
+        // 크기: 한 칸마다 STEP_SCALE 씩 (오른쪽 클수록, 왼쪽 작을수록)
+        const steps = Math.max(-MAX_STEPS, Math.min(MAX_STEPS, offset))
+        const scale = 1 + STEP_SCALE * steps
+        // 사선 위 위치: 크기가 조금씩 달라서 이웃끼리 반지름 합만큼 떨어지게 (크기를 따라 적분한 거리)
+        const along = baseSpacing * (steps + (STEP_SCALE * steps * Math.abs(steps)) / 2 + (offset - steps) * scale)
+        const x = along * dirX
+        const y = -along * dirY // 화면 y 는 아래가 + → 다음 카드는 위로
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`
-        // 바로 옆 카드까지는 선명하게 (참고 사이트), 두 칸째부터 사라짐
-        // 바로 옆 CD 는 선명하게, 두 칸째부터 천천히 사라짐 (스크롤하는 동안에도 옆 CD 가 늘 보이게)
-        const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 1.2, 0) * 1.25)
+        // 양쪽 두 장까지 보이고 그 뒤로 사라짐 (에스컬레이터 계단처럼)
+        const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 2.2, 0) * 1.5)
         card.style.opacity = String(lineOpacity)
         card.style.visibility = lineOpacity < 0.02 ? 'hidden' : 'visible'
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
