@@ -43,22 +43,37 @@ const OUTLINE_BUTTON_SX = {
   '&:hover': { borderColor: TEXT, borderWidth: 1, bgcolor: 'rgba(255, 255, 255, 0.1)' },
 }
 
-/** 줄 노트: 글줄마다 아래에 가는 줄 (홈 CD 노트와 같은 모양, 줄 간격 2em = 줄 무늬 간격) */
-const LINED_SX = {
-  fontSize: { xs: 15, sm: 17 },
-  lineHeight: 2,
+/** 그림 아래 프로젝트 설명: 조금 굵게(사이트 전체 300 보다) · 크게 · 최대 두 줄 */
+const DESCRIPTION_SX = {
+  m: 0,
+  fontSize: { xs: 18, sm: 21, md: 23 },
+  fontWeight: '500 !important',
+  lineHeight: 2.1,
   wordBreak: 'keep-all',
-  backgroundImage: `linear-gradient(to bottom, transparent calc(2em - 1px), ${RULE} calc(2em - 1px))`,
-  backgroundSize: '100% 2em',
-  pb: '1px',
+  display: '-webkit-box',
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
+  pb: '0.2em', // 둘째 줄 밑줄이 잘리지 않게
+}
+/** 줄마다 글씨 길이만큼만 밑줄 (줄이 바뀌면 그 줄 글씨 끝에서 같이 끝남) */
+const DESCRIPTION_LINE_SX = {
+  fontWeight: 'inherit !important',
+  backgroundImage: `linear-gradient(${RULE}, ${RULE})`,
+  backgroundSize: '100% 1px',
+  backgroundPosition: '0 100%',
+  backgroundRepeat: 'no-repeat',
+  WebkitBoxDecorationBreak: 'clone',
+  boxDecorationBreak: 'clone',
+  pb: '0.45em',
 }
 
 /**
  * 프로젝트 페이지 (/projects/:id) — 홈 Projects 탭에서 가운데 CD 를 누르면 옴
  * 글씨는 모두 가운데, 굵은 글씨 없이. 위에서 아래로:
  * 1. 프로젝트 이름 → 줄 노트 (만든 사람 · 기술: 작은 라벨 왼쪽, 이름 · 아이콘 오른쪽 끝)
- * 2. Demo · GitHub 버튼
- * 3. 프로젝트 화면 그림 → 바로 아래 왼쪽에 설명 (줄 노트)
+ * 2. Demo · GitHub 버튼 (위 · 아래 짧은 줄)
+ * 3. 프로젝트 화면 그림 → 바로 아래 왼쪽에 설명 (조금 굵게 · 크게 두 줄, 줄은 글씨 끝에서 끝남)
  * 4. 맨 아래: 다음 프로젝트 CD — 계속 스크롤하면 제자리에서 돌다가 다음 프로젝트로
  */
 function ProjectDetailPage() {
@@ -106,8 +121,8 @@ function ProjectDetailPage() {
           </Box>
         </Box>
 
-        {/* 3. Demo · GitHub: 설명 아래 여백을 두고 가운데, 그림 위 */}
-        <Box sx={{ mt: { xs: 5, md: 7 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+        {/* 3. Demo · GitHub: 위 TECH 와 넉넉히 띄우고, 버튼 묶음 너비만큼 짧은 위 · 아래 줄 */}
+        <Box sx={{ mt: { xs: 7, md: 10 }, mx: 'auto', width: 'fit-content', maxWidth: '100%', py: { xs: 2, md: 2.5 }, px: { xs: 1, md: 2 }, borderTop: `1px solid ${TEXT}`, borderBottom: `1px solid ${TEXT}`, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
           <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<OpenInNewIcon />} sx={OUTLINE_BUTTON_SX}>
             Demo 보러 가기
           </Button>
@@ -129,11 +144,11 @@ function ProjectDetailPage() {
           />
         )}
 
-        {/* 프로젝트 설명: 그림 바로 아래, 왼쪽에 붙여서 (줄 노트) */}
-        <Box sx={{ mt: { xs: 3, md: 4 }, mb: { xs: 8, md: 12 }, maxWidth: 560, textAlign: 'left' }}>
+        {/* 프로젝트 설명: 그림 바로 아래 왼쪽, 조금 굵고 크게 두 줄. 줄은 글씨가 끝나는 곳에서 같이 끝남 */}
+        <Box sx={{ mt: { xs: 3, md: 4 }, mb: { xs: 8, md: 12 }, maxWidth: { xs: '100%', md: 600 }, textAlign: 'left' }}>
           {project.description && (
-            <Box component="p" sx={{ m: 0, ...LINED_SX }}>
-              {project.description}
+            <Box component="p" sx={DESCRIPTION_SX}>
+              <Box component="span" sx={DESCRIPTION_LINE_SX}>{project.description}</Box>
             </Box>
           )}
         </Box>
