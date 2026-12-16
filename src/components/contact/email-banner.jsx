@@ -100,12 +100,8 @@ function EmailBanner() {
               color: 'var(--email-ink)',
               textDecoration: 'none',
               overflowWrap: 'anywhere',
-              backgroundImage: 'linear-gradient(var(--email-ink-hover), var(--email-ink-hover))',
-              backgroundSize: '0% 0.12em',
-              backgroundPosition: '0 100%',
-              backgroundRepeat: 'no-repeat',
-              transition: 'background-size 0.35s ease, color 0.2s ease',
-              '&:hover': { color: 'var(--email-ink-hover)', backgroundSize: '100% 0.12em' },
+              // 마우스를 올려도 밑줄 · 색 변화 없음 (사용자 요청)
+              '&:hover, &:active, &:visited': { color: 'var(--email-ink)' },
               '&:focus-visible': { outline: '3px solid var(--email-ink)', outlineOffset: 6, borderRadius: 1 },
               '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}

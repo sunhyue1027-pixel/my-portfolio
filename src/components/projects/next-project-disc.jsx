@@ -19,14 +19,12 @@ const HOLE_MASK = 'radial-gradient(circle, transparent 0 7%, #000 7.3%)'
 /**
  * 프로젝트 페이지 맨 아래: 다음 프로젝트 CD
  * - CD 가 화면 아래에 반쯤 걸쳐 보이며 천천히 돎 (둘레 글씨 'NEXT PROJECT · 이름' 도 함께)
- * - 계속 스크롤하면 CD 가 더 빨리 돌며 위로 올라오고, 위 진행 막대가 차면 다음 프로젝트 페이지로 넘어감
+ * - 계속 스크롤하면 CD 가 위로 올라오지 않고 제자리에서 더 빨리 돌며 조금씩 커지고, 끝까지 내리면 다음 프로젝트 페이지로 넘어감
  * - CD 를 눌러도 바로 넘어감
  *
  * @param {object} project - 다음 프로젝트
- * @param {number} index - 다음 프로젝트 순서 (0부터, CD 색 · 번호)
- * @param {number} total - 전체 프로젝트 수
  */
-function NextProjectDisc({ project, index, total }) {
+function NextProjectDisc({ project }) {
   const navigate = useNavigate()
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
@@ -91,25 +89,17 @@ function NextProjectDisc({ project, index, total }) {
   }, [navigate, to])
 
   const ringText = `NEXT PROJECT · ${project.title} · NEXT PROJECT · ${project.title} · `
-  const counter = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
 
   return (
     <Box ref={sectionRef} component="section" aria-label="다음 프로젝트" sx={{ position: 'relative', height: `calc(100svh + ${SCROLL_VH}vh)`, borderTop: '1.5px solid var(--color-text-primary)' }}>
       <Box ref={stageRef} sx={{ '--p': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden' }}>
-        {/* 위: 다음 프로젝트 이름 + 진행 막대 */}
+        {/* 위: 다음 프로젝트 이름 */}
         <Box sx={{ position: 'relative', zIndex: 2, pt: { xs: 'calc(44px + 6svh)', sm: 'calc(48px + 8svh)' }, px: 2, textAlign: 'center', color: 'var(--color-text-primary)' }}>
-          <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
-            Next Project {counter}
+          <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
+            Next Project
           </Box>
-          <Box component="h2" sx={{ m: 0, mt: 1.5, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--heading-pink-strong)', wordBreak: 'keep-all' }}>
+          <Box component="h2" sx={{ m: 0, mt: 1.5, fontFamily: DISPLAY_FONT, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--heading-pink-strong)', wordBreak: 'keep-all' }}>
             {project.title}
-          </Box>
-          {/* 진행 막대: 끝까지 차면 다음 프로젝트로 */}
-          <Box aria-hidden="true" sx={{ mt: { xs: 2.5, sm: 3.5 }, mx: 'auto', width: 'min(220px, 50vw)', height: 3, borderRadius: 999, bgcolor: 'rgba(245, 239, 198, 0.25)', overflow: 'hidden' }}>
-            <Box sx={{ height: '100%', bgcolor: 'var(--color-text-primary)', transform: 'scaleX(var(--p))', transformOrigin: '0 50%' }} />
-          </Box>
-          <Box sx={{ mt: 1.25, fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase' }}>
-            Keep scrolling ↓
           </Box>
         </Box>
 
@@ -130,9 +120,10 @@ function NextProjectDisc({ project, index, total }) {
             borderRadius: '50%',
             background: 'none',
             cursor: 'pointer',
-            transform: 'translate3d(-50%, calc(50% - var(--p) * 22%), 0)',
+            // 위로 올라오지 않고 제자리(화면 아래에 반쯤)에서 스크롤할수록 조금씩 커짐 → 다 차면 다음 프로젝트
+            transform: 'translate3d(-50%, 50%, 0) scale(calc(1 + var(--p) * 0.45))',
             transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-            '[data-going] > &': { transform: 'translate3d(-50%, 18%, 0) scale(1.06)' },
+            '[data-going] > &': { transform: 'translate3d(-50%, 50%, 0) scale(1.6)' },
             '&:focus-visible': { outline: '2px solid var(--color-text-primary)', outlineOffset: 6 },
           }}
         >
@@ -143,7 +134,7 @@ function NextProjectDisc({ project, index, total }) {
               <defs>
                 <path id={`next-ring-${project.id}`} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
               </defs>
-              <text style={{ fontFamily: DISPLAY_FONT, fontSize: 7.2, fontWeight: 800, letterSpacing: 1.6, fill: 'rgba(35, 24, 21, 0.72)' /* 은빛 CD 위 진한 글씨 */ }}>
+              <text style={{ fontFamily: DISPLAY_FONT, fontSize: 7.2, letterSpacing: 1.6, fill: 'rgba(35, 24, 21, 0.72)' /* 은빛 CD 위 진한 글씨 */ }}>
                 <textPath href={`#next-ring-${project.id}`}>{ringText.toUpperCase()}</textPath>
               </text>
             </Box>

@@ -8,7 +8,6 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Container from '@mui/material/Container'
 
 import NextProjectDisc from '../components/projects/next-project-disc'
-import ProjectLivePreview from '../components/projects/project-live-preview'
 import TechBadges from '../components/projects/tech-badges'
 import { usePortfolio } from '../hooks/use-portfolio'
 import { useProjects } from '../hooks/use-projects'
@@ -17,28 +16,39 @@ import NotFoundPage from './NotFoundPage'
 
 const TEXT = 'var(--color-text-primary)'
 const TEXT_SUB = 'var(--color-text-secondary)'
-const POINT = 'var(--heading-pink-strong)' // Sceptre Red
+const POINT = 'var(--heading-pink-strong)'
+const RULE = 'var(--color-border-strong)'
 
-/** 작은 영문 라벨 (PROJECT 01 / 04, MADE BY 등) */
-const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT_SUB }
+/** 작은 영문 라벨 (MADE BY · TECH) */
+const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT_SUB }
 
-/** Demo · GitHub 버튼: 검정 테두리, 마우스를 올리면 배경색만 (크기 변화 없음) */
+/** Demo · GitHub 버튼 (크기 변화 없이 색만) */
 const LINK_BUTTON_SX = {
   px: { xs: 3, sm: 4 },
-  py: { xs: 1.25, sm: 1.5 },
+  py: { xs: 1.1, sm: 1.3 },
   borderRadius: 999,
-  fontSize: { xs: 15, sm: 17 },
-  fontWeight: 800,
+  fontSize: { xs: 15, sm: 16 },
   transition: 'background-color 0.2s ease, color 0.2s ease',
 }
 
+/** 줄 노트: 글줄마다 아래에 가는 줄 (홈 CD 노트와 같은 모양, 줄 간격 2em = 줄 무늬 간격) */
+const LINED_SX = {
+  fontSize: { xs: 15, sm: 17 },
+  lineHeight: 2,
+  wordBreak: 'keep-all',
+  backgroundImage: `linear-gradient(to bottom, transparent calc(2em - 1px), ${RULE} calc(2em - 1px))`,
+  backgroundSize: '100% 2em',
+  pb: '1px',
+}
+
 /**
- * 프로젝트 페이지 (/projects/:id) — 홈 Projects 탭에서 가운데 CD 를 누르면 옴 (참고: a24.raviklaassens.com)
- * 위에서 아래로:
- * 1. 머리글: 번호 · 프로젝트 이름 · 만든 사람 · 한 줄 설명 · 쓴 기술
- * 2. 스크롤하면 실제 사이트 화면 (브라우저 틀 안, 누르면 직접 둘러보기)
- * 3. 프로젝트 소개 글 + Demo · GitHub (결과물 · 코드 보러 가기)
- * 4. 맨 아래: 다음 프로젝트 CD 가 반쯤 보이며 돌고, 계속 스크롤하면 CD 가 돌며 올라와 다음 프로젝트로 넘어감
+ * 프로젝트 페이지 (/projects/:id) — 홈 Projects 탭에서 가운데 CD 를 누르면 옴
+ * 글씨는 모두 가운데, 굵은 글씨 없이. 위에서 아래로:
+ * 1. 프로젝트 이름 → 밑줄 → 줄 노트 모양의 짧은 설명
+ * 2. 만든 사람 · 기술
+ * 3. Demo · GitHub 버튼 (여백을 두고)
+ * 4. 프로젝트 화면 그림 (스크롤 · 틀 없이 그림만)
+ * 5. 맨 아래: 다음 프로젝트 CD — 계속 스크롤하면 제자리에서 돌며 커지다가 다음 프로젝트로
  */
 function ProjectDetailPage() {
   const { id } = useParams()
@@ -60,83 +70,76 @@ function ProjectDetailPage() {
   if (index < 0) return <NotFoundPage />
   const project = projects[index]
   const nextIndex = (index + 1) % projects.length
-  const counter = `${String(index + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`
   const maker = `${basicInfo.name} (${basicInfo.englishName})`
 
   return (
     // key: 다음 프로젝트로 넘어가면 처음부터 다시 (등장 효과 · 맨 아래 CD 상태 초기화)
-    <Box key={project.id} component="article" aria-labelledby="project-title" sx={{ color: TEXT }}>
-      {/* 1. 머리글 */}
-      <Container maxWidth="lg" sx={{ pt: { xs: 3, md: 5 }, pb: { xs: 6, md: 9 }, ...ENTER_SX }}>
-        <Button component={Link} to="/#projects" startIcon={<ArrowBackIcon />} sx={{ ml: -1, color: TEXT, fontWeight: 700, '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
-          Projects
-        </Button>
-
-        <Box sx={{ mt: { xs: 5, md: 8 } }}>
-          <Box sx={LABEL_SX}>Project {counter}</Box>
-          <Box component="h1" id="project-title" sx={{ m: 0, mt: 1.5, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: 'clamp(2.4rem, 8vw, 6.5rem)', lineHeight: 1.02, letterSpacing: '-0.035em', color: POINT, wordBreak: 'keep-all' }}>
-            {project.title}
-          </Box>
+    <Box key={project.id} component="article" aria-labelledby="project-title" sx={{ color: TEXT, textAlign: 'center' }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 3, md: 5 }, ...ENTER_SX }}>
+        <Box sx={{ textAlign: 'left' }}>
+          <Button component={Link} to="/#projects" startIcon={<ArrowBackIcon />} sx={{ ml: -1, color: TEXT, '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
+            Projects
+          </Button>
         </Box>
 
-        {/* 만든 사람 · 설명 · 기술: 넓은 화면은 세 칸 나란히 */}
-        <Box sx={{ mt: { xs: 4, md: 6 }, pt: { xs: 3, md: 4 }, borderTop: `1.5px solid ${TEXT}`, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 2fr 1.4fr' }, gap: { xs: 3, md: 5 } }}>
-          <Box>
-            <Box sx={LABEL_SX}>Made by</Box>
-            <Box sx={{ mt: 1, fontSize: { xs: 16, sm: 18 }, fontWeight: 800 }}>{maker}</Box>
-            <Box sx={{ mt: 0.5, fontSize: 14, color: TEXT_SUB }}>디자인 · 개발</Box>
+        {/* 1. 이름 → 밑줄 → 줄 노트 설명 (가운데) */}
+        <Box sx={{ mt: { xs: 4, md: 6 }, mx: 'auto', maxWidth: 560 }}>
+          <Box component="h1" id="project-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(1.8rem, 4.2vw, 3.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em', color: POINT, wordBreak: 'keep-all' }}>
+            {project.title}
           </Box>
-          <Box>
-            <Box sx={LABEL_SX}>About</Box>
-            <Box component="p" sx={{ m: 0, mt: 1, fontSize: { xs: 16, sm: 19 }, fontWeight: 600, lineHeight: 1.6, wordBreak: 'keep-all' }}>
+          <Box aria-hidden="true" sx={{ mt: { xs: 2, md: 2.5 }, borderTop: `1px solid ${TEXT}` }} />
+          {project.description && (
+            <Box component="p" sx={{ m: 0, ...LINED_SX }}>
               {project.description}
             </Box>
+          )}
+        </Box>
+
+        {/* 2. 만든 사람 · 기술 (가운데) */}
+        <Box sx={{ mt: { xs: 4, md: 5 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: { xs: 4, md: 8 } }}>
+          <Box>
+            <Box sx={LABEL_SX}>Made by</Box>
+            <Box sx={{ mt: 1, fontSize: { xs: 16, sm: 17 } }}>{maker}</Box>
           </Box>
           {project.tech_stack?.length > 0 && (
-            <Box>
+            <Box sx={{ '& ul': { justifyContent: 'center' } }}>
               <Box sx={{ ...LABEL_SX, mb: 1 }}>Tech</Box>
               <TechBadges items={project.tech_stack} size="medium" />
             </Box>
           )}
         </Box>
-      </Container>
 
-      {/* 2. 실제 사이트 화면 */}
-      <Container maxWidth="lg">
-        <ProjectLivePreview url={project.detail_url} image={project.thumbnail_url} title={project.title} />
-      </Container>
-
-      {/* 3. 소개 글 + Demo · GitHub */}
-      <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' }, gap: { xs: 2, md: 5 } }}>
-          <Box component="h2" sx={{ m: 0, ...LABEL_SX, color: TEXT }}>Project Story</Box>
-          <Box>
-            {project.content && (
-              <Box component="p" sx={{ m: 0, fontSize: { xs: 15.5, sm: 17 }, lineHeight: 1.9, color: TEXT_SUB, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
-                {project.content}
-              </Box>
-            )}
-            <Box sx={{ mt: project.content ? { xs: 4, md: 5 } : 0, display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-              <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="contained" disableElevation startIcon={<OpenInNewIcon />} sx={{ ...LINK_BUTTON_SX, bgcolor: TEXT, color: 'var(--color-bg-primary)', '&:hover': { bgcolor: '#FFFFFF', color: '#4D0E12' } }}>
-                Demo 보러 가기
-              </Button>
-              {project.github_url && (
-                <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<GitHubIcon />} sx={{ ...LINK_BUTTON_SX, color: TEXT, borderColor: TEXT, borderWidth: 1.5, '&:hover': { borderColor: TEXT, borderWidth: 1.5, bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
-                  GitHub 코드
-                </Button>
-              )}
-            </Box>
-          </Box>
+        {/* 3. Demo · GitHub: 설명 아래 여백을 두고 가운데, 그림 위 */}
+        <Box sx={{ mt: { xs: 5, md: 7 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+          <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="contained" disableElevation startIcon={<OpenInNewIcon />} sx={{ ...LINK_BUTTON_SX, bgcolor: TEXT, color: 'var(--color-bg-primary)', '&:hover': { bgcolor: '#FFFFFF', color: '#4D0E12' } }}>
+            Demo 보러 가기
+          </Button>
+          {project.github_url && (
+            <Button component="a" href={project.github_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<GitHubIcon />} sx={{ ...LINK_BUTTON_SX, color: TEXT, borderColor: TEXT, borderWidth: 1, '&:hover': { borderColor: TEXT, borderWidth: 1, bgcolor: 'rgba(255, 255, 255, 0.1)' } }}>
+              GitHub 코드
+            </Button>
+          )}
         </Box>
+
+        {/* 4. 프로젝트 화면 그림 (틀 · 스크롤 없이 그림만) */}
+        {project.thumbnail_url && (
+          <Box
+            component="img"
+            src={project.thumbnail_url}
+            alt={`${project.title} 화면`}
+            decoding="async"
+            sx={{ display: 'block', width: '100%', mt: { xs: 5, md: 7 }, mb: { xs: 8, md: 12 }, borderRadius: '6px', bgcolor: '#FFFFFF' }}
+          />
+        )}
       </Container>
 
-      {/* 4. 다음 프로젝트 CD */}
-      {projects.length > 1 && <NextProjectDisc project={projects[nextIndex]} index={nextIndex} total={projects.length} />}
+      {/* 5. 다음 프로젝트 CD */}
+      {projects.length > 1 && <NextProjectDisc project={projects[nextIndex]} />}
     </Box>
   )
 }
 
-/** 페이지에 들어오면 머리글이 살짝 떠오르며 나타남 */
+/** 페이지에 들어오면 살짝 떠오르며 나타남 */
 const ENTER_SX = {
   animation: 'project-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
   '@keyframes project-enter': { from: { opacity: 0, transform: 'translate3d(0, 28px, 0)' }, to: { opacity: 1, transform: 'none' } },
@@ -144,4 +147,3 @@ const ENTER_SX = {
 }
 
 export default ProjectDetailPage
-

@@ -79,7 +79,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
         {/* 왼쪽 위 줄 노트 (참고 사이트의 정보표 자리): 이름 아래 설명 문장은 모두 오른쪽 정렬, 얇은 명조체 */}
         {shown && (
           <Box key={`top-${shown.key}`} aria-live="polite" sx={{ position: 'absolute', zIndex: 20, ...NOTE_TOP_SX, color: colors.ink, ...fadeInSx }}>
-            <Box sx={{ pb: { xs: 0.5, sm: 0.75 }, borderBottom: `1.5px solid ${colors.ink}`, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 24, lg: 28 }, lineHeight: 1.05, letterSpacing: '-0.02em', textTransform: 'uppercase', wordBreak: 'keep-all' }}>
+            <Box sx={{ pb: { xs: 0.5, sm: 0.75 }, backgroundImage: `linear-gradient(${colors.ink}, ${colors.ink})`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right bottom', ...RULE_DRAW_SX('1.5px'), fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 24, lg: 28 }, lineHeight: 1.05, letterSpacing: '-0.02em', textTransform: 'uppercase', wordBreak: 'keep-all' }}>
               {shown.label}
             </Box>
             {/* 설명 문장은 모두 노트의 오른쪽 끝에 붙여서 (참고 사이트 정보표처럼) */}
@@ -187,6 +187,17 @@ function splitNote(text) {
 /** 줄 노트 글씨체: 조금 얇은 교과서 느낌의 명조 (Google Fonts 'Noto Serif KR', index.html 에서 불러옴) */
 const NOTE_FONT = DISPLAY_FONT // 사이트 전체와 같은 명조
 
+/**
+ * 노트 줄이 오른쪽에서 왼쪽으로 그어지며 나타남 (참고 사이트: CD 가 넘어갈 때 정보표 줄이 새로 그어짐)
+ * @param {string} height - 줄 무늬 한 칸 높이 (background-size 세로)
+ */
+const RULE_DRAW_SX = (height) => ({
+  backgroundSize: `100% ${height}`,
+  animation: `note-rule-${height === '2em' ? 'line' : 'title'} 0.7s cubic-bezier(0.22, 1, 0.36, 1) both`,
+  [`@keyframes note-rule-${height === '2em' ? 'line' : 'title'}`]: { from: { backgroundSize: `0% ${height}` }, to: { backgroundSize: `100% ${height}` } },
+  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+})
+
 /** 줄 노트 글씨: 글줄마다 아래에 가는 줄 (줄 간격 2em = 줄 무늬 간격) */
 const linedSx = (rule) => ({
   fontFamily: NOTE_FONT,
@@ -196,7 +207,9 @@ const linedSx = (rule) => ({
   lineHeight: 2,
   wordBreak: 'keep-all',
   backgroundImage: `linear-gradient(to bottom, transparent calc(2em - 1px), ${rule} calc(2em - 1px))`,
-  backgroundSize: '100% 2em',
+  backgroundRepeat: 'repeat-y',
+  backgroundPosition: 'right top',
+  ...RULE_DRAW_SX('2em'),
   pb: '1px',
 })
 

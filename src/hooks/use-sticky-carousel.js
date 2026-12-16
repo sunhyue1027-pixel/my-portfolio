@@ -11,6 +11,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 const PATH_X = [0.9945, 0.1205]
 const PATH_Y = [-0.287, -0.07] // 화면 y 는 아래가 + → 다음(+) CD 는 위로
 const PATH_SCALE = [0.19, -0.02]
+/** 한 칸 넘어갈 때 CD 가 도는 각도 (참고 사이트 캡처: 오른쪽 -20° → 가운데 -12° → 왼쪽 -3° 정도로 글씨 방향이 바뀜) */
+const ROLL_DEG = 9
 /** 휴대폰: 화면이 좁아서 간격을 조금 좁게 */
 const MOBILE_SPREAD = 0.86
 
@@ -86,7 +88,9 @@ export function useStickyCarousel(count) {
         const x = spread * (PATH_X[0] * o + PATH_X[1] * o * o)
         const y = spread * (PATH_Y[0] * o + PATH_Y[1] * o * o)
         const scale = 1 + PATH_SCALE[0] * os + PATH_SCALE[1] * os * os
-        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`
+        // 굴러가듯 회전: 오른쪽에서 가운데 → 왼쪽으로 넘어가며 CD 가 조금씩 돎 (참고 사이트: 한 칸에 약 9°)
+        const roll = -ROLL_DEG * o
+        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${roll.toFixed(2)}deg) scale(${scale.toFixed(3)})`
         // 양옆 한 장씩 보이고 (참고 사이트) 그 뒤 CD 는 화면 밖에서 사라짐
         const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 1.6, 0) * 2)
         card.style.opacity = String(lineOpacity)
