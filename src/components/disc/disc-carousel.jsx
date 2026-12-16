@@ -72,12 +72,9 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
     >
       {/* 화면에 고정되는 무대 (--disc: CD 지름, --cx · --cy: 가운데 CD 중심) */}
       <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE, '--cx': CENTER_X, '--cy': CENTER_Y }}>
-        {/* 위 가운데: 섹션 제목, 또는 나란한 탭 */}
-        <Box sx={{ position: 'absolute', zIndex: 20, top: { xs: 52, sm: 64 }, left: { xs: 0, md: 'min(440px, 31vw)' }, right: 0, textAlign: 'center' }}>
-          <Box component="h2" id={titleId} sx={tabs ? SR_ONLY_SX : { m: 0, ...titleSx }}>
-            {title}
-          </Box>
-          {tabs && <DiscTabBar tabs={tabs} titleSx={titleSx} colors={colors} />}
+        {/* 섹션 제목: About Me · Projects 탭은 브라운 상단 메뉴 가운데로 옮겨서(Navbar), 여기서는 화면 낭독기용 제목만 */}
+        <Box component="h2" id={titleId} sx={tabs ? SR_ONLY_SX : { position: 'absolute', zIndex: 20, top: 64, left: 0, right: 0, m: 0, textAlign: 'center', ...titleSx }}>
+          {title}
         </Box>
 
         {/* 왼쪽 위 줄 노트: 가운데 CD 의 이름 + 번호, 아래로 줄 친 노트처럼 큰 설명 글씨 (참고 사이트의 정보표 자리) */}
@@ -239,51 +236,6 @@ function ScrollHint({ counter, isLast, colors }) {
   )
 }
 
-/**
- * 제목 자리 탭: 'About Me / Projects' 처럼 나란히 (참고 사이트의 Films · Television)
- * - 고른 탭은 포인트 색, 나머지는 옅게. 마우스를 올리면 색만 조금 진해짐 (크기 · 위치 변화 없음)
- */
-function DiscTabBar({ tabs, titleSx, colors }) {
-  return (
-    <Box role="tablist" aria-label="보고 싶은 CD 고르기" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: { xs: 1.5, sm: 2.5 } }}>
-      {tabs.options.map((option, i) => {
-        const isActive = option.key === tabs.activeKey
-        return (
-          <Box key={option.key} sx={{ display: 'contents' }}>
-            {i > 0 && <Box component="span" aria-hidden="true" sx={{ ...titleSx, ...TAB_FONT_SX, color: colors.rule }}>/</Box>}
-            <Box
-              component="button"
-              type="button"
-              role="tab"
-              id={`disc-tab-${option.key}`}
-              aria-selected={isActive}
-              onClick={() => tabs.onChange(option.key)}
-              sx={{
-                ...titleSx,
-                ...TAB_FONT_SX,
-                p: 0,
-                border: 0,
-                background: 'none',
-                cursor: isActive ? 'default' : 'pointer',
-                color: isActive ? (colors.accent ?? 'var(--heading-pink-strong)') : colors.ink,
-                opacity: isActive ? 1 : 0.32,
-                transition: 'opacity 0.25s ease, color 0.25s ease',
-                '&:hover': { opacity: isActive ? 1 : 0.6 },
-                '&:focus-visible': { outline: `2px solid ${colors.ink}`, outlineOffset: 4, borderRadius: 1 },
-              }}
-            >
-              {option.label}
-            </Box>
-          </Box>
-        )
-      })}
-    </Box>
-  )
-}
-
-/** 탭 글씨 크기: 섹션 제목보다 조금 작게 (두 개가 한 줄에 나란히 들어가도록) */
-const TAB_FONT_SX = { fontSize: { xs: '1.6rem', sm: '2.2rem' }, lineHeight: 1.15 }
-
 /** 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글씨 */
 const SR_ONLY_SX = { position: 'absolute', width: 1, height: 1, p: 0, m: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }
 
@@ -326,11 +278,11 @@ const DISC_SIZE = { xs: 'min(78vw, 38svh)', sm: 'min(62vh, 640px, 46vw)' }
 
 /** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽). 휴대폰은 위 줄 노트 아래로 */
 const CENTER_X = { xs: '50%', md: '52%' }
-const CENTER_Y = { xs: '63%', sm: '52%' }
+const CENTER_Y = { xs: '57%', sm: '52%' }
 
 /** 왼쪽 위 줄 노트 자리 · 너비 (상단 메뉴 아래) */
 const NOTE_POSITION_SX = {
-  top: { xs: 100, sm: 112, md: 76 },
+  top: { xs: 64, sm: 76 },
   left: { xs: 20, sm: 32, md: 36 },
   width: { xs: 'calc(100% - 40px)', sm: 'min(460px, calc(100% - 64px))', md: 'min(400px, 28vw)' },
 }

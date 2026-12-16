@@ -135,8 +135,7 @@ function HomeDiscSection() {
   return (
     <>
       {/* /#projects 로 오면 이 자리(섹션 맨 위)로 스크롤 */}
-      {/* data-nav-reveal: 이 자리가 화면 맨 위에 닿으면 브라운 상단 메뉴가 내려옴 (인트로 · SEOEUN 화면에서는 숨김) */}
-      <Box id="projects" data-nav-reveal aria-hidden="true" sx={{ position: 'relative', height: 0 }} />
+      <Box id="projects" aria-hidden="true" sx={{ position: 'relative', height: 0 }} />
       <DiscCarousel
         key={tab} // 묶음이 바뀌면 처음부터 다시 배치 (CD 수 · 스크롤 길이가 다름)
         id="about"

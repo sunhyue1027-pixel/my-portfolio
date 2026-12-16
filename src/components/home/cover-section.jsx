@@ -18,12 +18,14 @@ const SIDE_TEXT_SX = {
 
 /**
  * 두 번째 화면: 큰 SEOEUN 로고 (턴테이블 인트로 다음)
- * - 화면 하나를 꽉 채우고, 로고는 세로 가운데. 아래 양쪽 구석에 작은 글씨 (참고: a24.raviklaassens.com)
+ * - 화면 하나를 꽉 채우고, 아주 큰 로고는 맨 위 (브라운 상단 메뉴 바로 아래). 아래 양쪽 구석에 작은 글씨
+ * - 이 화면이 맨 위에 닿으면 브라운 상단 메뉴가 내려옴 (data-nav-reveal)
  * - 한 번 더 스크롤하면 About Me · Projects CD 화면으로 넘어감 (usePageSnap)
  */
 function CoverSection() {
   return (
-    <Box component="section" data-page aria-label="SEOEUN" sx={{ position: 'relative', height: '100svh', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden' }}>
+    // data-nav-reveal: 이 화면(= SEOEUN 로고)이 화면 맨 위에 닿으면 브라운 상단 메뉴가 내려옴. 로고는 메뉴 높이만큼 아래에서 시작
+    <Box component="section" data-page data-nav-reveal aria-label="SEOEUN" sx={{ position: 'relative', height: '100svh', pt: { xs: '44px', sm: '48px' }, overflow: 'hidden' }}>
       <BrandMasthead />
       <Box aria-hidden="true" sx={{ ...SIDE_TEXT_SX, left: { xs: 16, sm: 24 } }}>Web Designer</Box>
       <Box aria-hidden="true" sx={{ ...SIDE_TEXT_SX, right: { xs: 16, sm: 24 } }}>Portfolio ©2026</Box>

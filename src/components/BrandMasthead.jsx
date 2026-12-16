@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 import { DISPLAY_FONT } from '../theme/theme'
 
 /** 글자 크기: 화면 폭에 맞춰 커지는 아주 큰 글씨 */
-const FONT_SIZE = 'clamp(3rem, 21vw, 20rem)'
+const FONT_SIZE = 'clamp(3.4rem, 24.5vw, 28rem)' // 화면 폭을 거의 꽉 채우게 (사용자 요청으로 더 크게)
 
 /**
  * 맨 위 큼직한 이름 로고 (레고트 상단 로고처럼)

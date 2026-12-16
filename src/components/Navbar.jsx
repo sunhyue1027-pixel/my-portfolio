@@ -7,70 +7,62 @@ import Toolbar from '@mui/material/Toolbar'
 
 import { DISPLAY_FONT } from '../theme/theme'
 
-/** 메뉴: 홈의 About Me · Projects(CD 섹션 탭) · Contact(방명록) 바로가기 (로고를 누르면 맨 위로) */
-const NAV_ITEMS = [
+/** 가운데 탭: 홈 CD 섹션의 About Me · Projects (참고 사이트 상단 가운데 'Films · Television' 자리) */
+const TABS = [
   { key: 'about', label: 'About Me', to: '/#about' },
   { key: 'projects', label: 'Projects', to: '/#projects' },
-  { key: 'contact', label: 'Contact', to: '/#contact' },
 ]
-/** 지금 보고 있는 메뉴 글씨 색: 베이비 핑크 */
-const NAV_ACTIVE = '#F2B8BF'
+/** 오른쪽 메뉴 */
+const CONTACT = { label: 'Contact', to: '/#contact' }
+
+const NAV_BG = '#231815' // Java Brown
+const NAV_TEXT = '#FFFFFF'
 
 /**
- * 지금 화면에 보이는 홈 섹션 → 메뉴 key
- * - CD 섹션이 화면에 고정돼 있으면 그 탭(About Me / Projects, HomeDiscSection 이 html data-disc-tab 에 적어 둠)
- * - 방명록이 화면 절반 위로 올라오면 Contact
+ * 지금 고른 CD 탭 (about | projects)
+ * - 홈: HomeDiscSection 이 html data-disc-tab 에 적어 두고 'disc-tab' 이벤트로 알림
+ * - 프로젝트 페이지: projects
  */
-function useActiveSection() {
+function useCurrentTab() {
   const { pathname } = useLocation()
-  const [active, setActive] = useState(null)
+  const [homeTab, setHomeTab] = useState(() => document.documentElement.dataset.discTab ?? 'about')
   useEffect(() => {
-    if (pathname !== '/') {
-      setActive(null)
-      return undefined
-    }
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const contact = document.getElementById('contact')
-      const disc = document.getElementById('about')
-      let next = null
-      if (contact && contact.getBoundingClientRect().top <= window.innerHeight * 0.5) next = 'contact'
-      else if (disc) {
-        const rect = disc.getBoundingClientRect()
-        if (rect.top <= 2 && rect.bottom > window.innerHeight * 0.5) next = document.documentElement.dataset.discTab ?? 'about'
-      }
-      setActive(next)
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('disc-tab', schedule)
-    return () => {
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('disc-tab', schedule)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [pathname])
-  return active
+    const update = () => setHomeTab(document.documentElement.dataset.discTab ?? 'about')
+    window.addEventListener('disc-tab', update)
+    return () => window.removeEventListener('disc-tab', update)
+  }, [])
+  if (pathname.startsWith('/projects')) return 'projects'
+  return pathname === '/' ? homeTab : null
+}
+
+/** 메뉴 글씨: 마우스를 올리거나 눌러도 색 변화 없음 */
+const LINK_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  minHeight: 44,
+  color: NAV_TEXT,
+  fontFamily: DISPLAY_FONT,
+  fontWeight: 600,
+  letterSpacing: '0.06em',
+  textTransform: 'uppercase',
+  textDecoration: 'none',
+  whiteSpace: 'nowrap',
+  WebkitTapHighlightColor: 'transparent',
+  // global.css 의 a:hover 링크 색이 덮어쓰지 않도록 같은 색으로 고정
+  '&:hover, &:active, &:visited': { color: NAV_TEXT },
+  '&:focus-visible': { outline: '2px solid #FFFFFF', outlineOffset: 2 },
 }
 
 /**
- * 상단 네비게이션 (레고트 쇼핑몰 GNB 스타일)
- * - 로고는 왼쪽, Contact 메뉴는 오른쪽 (flexbox space-between)
- * - 메뉴는 영문 대문자 + 넓은 자간 (누를 때·마우스 올림 때는 색 변화 없음)
- * - 배경은 브라운(Coconut Shell) + 크림 글씨. 다크모드에서도 같은 색을 씁니다.
- */
-const NAV_BG = '#231815' // Java Brown
-const NAV_TEXT = '#FFFFFF' // Transparent Yellow
-
-/**
- * @param {boolean} [isVisible] - false 면 화면 위로 숨김 (맨 위에서 큰 로고만 보일 때). 스크롤하면 내려옵니다.
+ * 상단 브라운 메뉴
+ * - 왼쪽 로고 · 가운데 About Me / Projects 탭 · 오른쪽 Contact
+ * - 탭은 색 변화 없이, 고른 탭 아래에만 작은 점 (참고 사이트처럼)
+ * - 홈에서는 SEOEUN 로고 화면이 맨 위에 닿으면 내려옴 (Layout · useMastheadScroll)
+ *
+ * @param {boolean} [isVisible] - false 면 화면 위로 숨김
  */
 function Navbar({ isVisible = true }) {
-  const active = useActiveSection()
+  const currentTab = useCurrentTab()
   return (
     <AppBar
       position="fixed"
@@ -79,7 +71,7 @@ function Navbar({ isVisible = true }) {
         bgcolor: NAV_BG,
         color: NAV_TEXT,
         transform: isVisible ? 'translateY(0)' : 'translateY(-100%)',
-        boxShadow: 'none', // 메뉴 아래 그림자 없음
+        boxShadow: 'none',
         transition: 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
         // 키보드(Tab)로 메뉴에 오면 숨겨져 있어도 바로 보이게
         '&:focus-within': { transform: 'translateY(0)' },
@@ -87,63 +79,55 @@ function Navbar({ isVisible = true }) {
       }}
     >
       <Container maxWidth="lg">
-        <Toolbar disableGutters sx={{ justifyContent: 'space-between', gap: 1, minHeight: { xs: 44, sm: 48 } /* 상단 메뉴 높이 (얇게) */ }}>
-          {/* 로고 */}
-          <Box
-            component={Link}
-            to="/"
-            sx={{
-              color: NAV_TEXT,
-              fontFamily: DISPLAY_FONT,
-              fontWeight: 800,
-              fontSize: { xs: 20, sm: 24 },
-              letterSpacing: '-0.02em',
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-              WebkitTapHighlightColor: 'transparent',
-              '&:hover, &:active': { color: NAV_TEXT }, // 로고도 마우스 올림 색 변화 없음
-            }}
-          >
+        <Toolbar disableGutters sx={{ position: 'relative', justifyContent: 'space-between', gap: 1, minHeight: { xs: 44, sm: 48 } }}>
+          {/* 왼쪽: 로고 */}
+          <Box component={Link} to="/" sx={{ ...LINK_SX, fontWeight: 800, fontSize: { xs: 19, sm: 24 }, letterSpacing: '-0.02em', textTransform: 'none' }}>
             SEOEUN
             <Box component="span" sx={{ color: 'var(--pastel-sky)' }}>.</Box>
           </Box>
 
-          {/* 탭 메뉴 */}
-          <Box component="nav" aria-label="주요 메뉴">
-            <Box component="ul" sx={{ display: 'flex', gap: { xs: 0.25, sm: 1 }, m: 0, p: 0, listStyle: 'none' }}>
-              {NAV_ITEMS.map((item) => (
-                <li key={item.key}>
-                  <Box
-                    component={Link}
-                    to={item.to}
-                    aria-current={active === item.key ? 'true' : undefined}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      minHeight: 44,
-                      px: { xs: 0.9, sm: 2 },
-                      borderRadius: 999,
-                      color: active === item.key ? NAV_ACTIVE : NAV_TEXT,
-                      transition: 'color 0.25s ease',
-                      fontFamily: DISPLAY_FONT,
-                      fontSize: { xs: 11.5, sm: 14 },
-                      fontWeight: 600,
-                      letterSpacing: '0.06em',
-                      textTransform: 'uppercase',
-                      textDecoration: 'none',
-                      whiteSpace: 'nowrap',
-                      WebkitTapHighlightColor: 'transparent', // 모바일에서 누를 때 생기는 파란 하이라이트 제거
-                      // 마우스를 올리거나 누를 때는 아무 변화 없이
-                      // (global.css 의 a:hover 링크 색이 덮어쓰지 않도록 hover·active 색을 같은 값으로 고정)
-                      '&:hover, &:active': { color: active === item.key ? NAV_ACTIVE : NAV_TEXT },
-                      '&:focus-visible': { outline: '2px solid var(--pastel-pink)', outlineOffset: 2 },
-                    }}
-                  >
-                    {item.label}
-                  </Box>
-                </li>
-              ))}
-            </Box>
+          {/* 가운데: About Me / Projects 탭 (넓은 화면은 메뉴 정가운데) */}
+          <Box
+            component="nav"
+            aria-label="About Me · Projects"
+            sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, position: { sm: 'absolute' }, left: { sm: '50%' }, transform: { sm: 'translateX(-50%)' } }}
+          >
+            {TABS.map((tab, i) => (
+              <Box key={tab.key} sx={{ display: 'contents' }}>
+                {i > 0 && <Box component="span" aria-hidden="true" sx={{ color: NAV_TEXT, opacity: 0.5, fontSize: { xs: 12, sm: 14 } }}>/</Box>}
+                <Box
+                  component={Link}
+                  to={tab.to}
+                  aria-current={currentTab === tab.key ? 'true' : undefined}
+                  sx={{
+                    ...LINK_SX,
+                    position: 'relative',
+                    fontSize: { xs: 12, sm: 14 },
+                    // 고른 탭: 아래 작은 점 (색은 그대로)
+                    '&::after': {
+                      content: '""',
+                      position: 'absolute',
+                      left: '50%',
+                      bottom: { xs: 5, sm: 6 },
+                      width: 4,
+                      height: 4,
+                      ml: '-2px',
+                      borderRadius: '50%',
+                      bgcolor: NAV_TEXT,
+                      opacity: currentTab === tab.key ? 1 : 0,
+                      transition: 'opacity 0.25s ease',
+                    },
+                  }}
+                >
+                  {tab.label}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+
+          {/* 오른쪽: Contact */}
+          <Box component={Link} to={CONTACT.to} sx={{ ...LINK_SX, fontSize: { xs: 12, sm: 14 }, px: { sm: 1 } }}>
+            {CONTACT.label}
           </Box>
         </Toolbar>
       </Container>
