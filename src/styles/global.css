@@ -4,6 +4,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* 홈: 한 화면씩 넘어가는 사이트라 페이지 스크롤바를 숨김 (usePageSnap 이 html 에 data-page-snap 을 붙임) */
+html[data-page-snap] {
+  scrollbar-width: none;
+}
+html[data-page-snap]::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);

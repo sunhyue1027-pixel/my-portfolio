@@ -50,11 +50,25 @@ function HomeDiscSection() {
   const [projectView, setProjectView] = useState({ isOpen: false, project: null, index: 0 })
   const projects = useProjectDiscItems((project, index) => setProjectView({ isOpen: true, project, index }))
 
-  // 주소의 #about · #projects 가 바뀌면 그 탭으로 (뒤집기 없이 바로)
+  // 주소의 #about · #projects 가 바뀌면 그 탭으로 (상단 메뉴 About Me · Projects)
+  // CD 섹션을 보고 있던 중이면 탭 버튼처럼 뒤집히며 바뀌고, 다른 곳에서 왔으면 바로 바뀜
+  const changeTabRef = useRef(null)
   useEffect(() => {
     const next = tabFromHash(hash)
-    if (next) setTab(next)
+    if (!next) return
+    const section = document.getElementById('about')
+    const rect = section?.getBoundingClientRect()
+    const isViewing = rect && rect.top <= 2 && rect.bottom >= window.innerHeight - 2
+    if (isViewing) changeTabRef.current?.(next)
+    else setTab(next)
   }, [hash, locationKey])
+
+  // 상단 메뉴가 지금 탭을 알 수 있게 html 에 적어 두고 알림
+  useEffect(() => {
+    document.documentElement.dataset.discTab = tab
+    window.dispatchEvent(new Event('disc-tab'))
+  }, [tab])
+  useEffect(() => () => delete document.documentElement.dataset.discTab, [])
 
   // 프로젝트 결과물 화면을 미리 불러 둠 → View 로 창을 열 때 그림이 바로 보이게
   const projectImages = projects.projects.map((project) => project.thumbnail_url).filter(Boolean).join('|')
@@ -114,12 +128,17 @@ function HomeDiscSection() {
     }, didRewind ? REWIND_MS : 0)
   }
 
+  // 주소(#about · #projects)가 바뀔 때 쓰도록 최신 changeTab 을 ref 에 둠
+  useEffect(() => {
+    changeTabRef.current = changeTab
+  })
   const isProjects = tab === 'projects'
 
   return (
     <>
       {/* /#projects 로 오면 이 자리(섹션 맨 위)로 스크롤 */}
-      <Box id="projects" aria-hidden="true" sx={{ position: 'relative', height: 0 }} />
+      {/* data-nav-reveal: 이 자리가 화면 맨 위에 닿으면 브라운 상단 메뉴가 내려옴 (인트로 · SEOEUN 화면에서는 숨김) */}
+      <Box id="projects" data-nav-reveal aria-hidden="true" sx={{ position: 'relative', height: 0 }} />
       <DiscCarousel
         key={tab} // 묶음이 바뀌면 처음부터 다시 배치 (CD 수 · 스크롤 길이가 다름)
         id="about"
@@ -132,6 +151,7 @@ function HomeDiscSection() {
         colors={COLORS}
         hasPanel={false} // About Me · Projects 둘 다 CD 만 (프로젝트 정보는 View 로 여는 창에)
         hasLabel={false} // 프로젝트 이름은 CD 아래 글씨 덩어리 안에 있음
+        layout={isProjects ? 'zoom' : 'line'} // Projects: 스크롤하면 보던 프로젝트가 확대되며 사라지고 다음 프로젝트가 나타남
       />
       {/* Elsie(Profile) CD 를 누르면 뜨는 프로필 창 */}
       <ProfileDialog open={isProfileOpen} onClose={() => setIsProfileOpen(false)} basicInfo={basicInfo} />

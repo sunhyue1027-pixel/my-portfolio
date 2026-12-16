@@ -20,6 +20,16 @@ const CURVE = 0.09
 /** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
 const EASE = 0.07
 
+/** 확대 넘김(zoom): 보던 카드는 이만큼 커지며 사라지고, 다음 카드는 작은 크기에서 커지며 나타남 */
+const ZOOM_OUT_SCALE = 1.9
+const ZOOM_IN_SCALE = 0.55
+
+/**
+ * 섹션 요소 → (방향) => 캐러셀이 이 입력을 직접 처리하는지 (한 화면씩 넘기는 usePageSnap 이 물어봄)
+ * - true: CD 를 한 장 넘기거나, 방금 넘긴 스크롤의 남은 신호를 막는 중 / false: 첫 · 마지막 CD 라 화면을 넘겨도 됨
+ */
+export const discStepGuards = new WeakMap()
+
 /**
  * 세로 스크롤 → 완만한 선을 따라 넘어가는 카드 캐러셀 (참고: a24.raviklaassens.com)
  * - 섹션은 화면보다 길고, 안쪽 무대(sticky)는 화면에 고정됩니다.
@@ -33,9 +43,10 @@ const EASE = 0.07
  *   마지막 장에 도착한 스크롤은 거기서 멈추고, 다 본 뒤 한 번 더 스크롤해야 섹션 밖으로 내려갑니다. (첫 장에서 위로도 같음)
  *
  * @param {number} count - 카드 수
+ * @param {'line' | 'zoom'} [layout] - line: 완만한 선을 따라 옆으로 넘김 / zoom: 보던 카드가 확대되며 사라지고 다음 카드가 가운데서 커지며 나타남 (Projects)
  * @returns {{ sectionRef: object, setCardRef: (i: number) => (el: HTMLElement) => void, activeIndex: number, goTo: (i: number) => void }}
  */
-export function useStickyCarousel(count) {
+export function useStickyCarousel(count, layout = 'line') {
   const sectionRef = useRef(null)
   const cardRefs = useRef([])
   const [activeIndex, setActiveIndex] = useState(0)
@@ -71,7 +82,18 @@ export function useStickyCarousel(count) {
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return
-        const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
+        const offset = i - position
+        if (layout === 'zoom') {
+          // 확대 넘김: 지나간 카드(음수)는 커지며 앞으로 사라지고, 다음 카드(양수)는 작게 뒤에서 커지며 나타남
+          const isPassed = offset < 0
+          const zoomScale = isPassed ? 1 + -offset * (ZOOM_OUT_SCALE - 1) : Math.max(1 - offset * (1 - ZOOM_IN_SCALE), 0.2)
+          const zoomOpacity = Math.max(0, Math.min(1, isPassed ? 1 + offset * 1.15 : 1 - offset * 1.3))
+          card.style.transform = `translate3d(-50%, -50%, 0) scale(${zoomScale.toFixed(3)})`
+          card.style.opacity = zoomOpacity.toFixed(3)
+          card.style.visibility = zoomOpacity < 0.02 ? 'hidden' : 'visible' // 다 사라진 카드가 가운데 CD 클릭을 가로채지 않게
+          card.style.zIndex = String(isPassed ? 12 : 10 - Math.round(offset * 3))
+          return
+        } // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
         const x = offset * spacing * dirX
         const y = -offset * spacing * dirY - CURVE * spacing * offset * offset // 화면 y 는 아래가 + → 다음 카드는 위로
@@ -79,7 +101,9 @@ export function useStickyCarousel(count) {
         const scale = MIN_SCALE + nearness * (maxScale - MIN_SCALE)
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`
         // 바로 옆 카드까지는 선명하게 (참고 사이트), 두 칸째부터 사라짐
-        card.style.opacity = String(Math.max(0, 1 - Math.max(distanceFromCenter - 1, 0)))
+        const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 1, 0))
+        card.style.opacity = String(lineOpacity)
+        card.style.visibility = lineOpacity < 0.02 ? 'hidden' : 'visible'
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
       })
     }
@@ -175,6 +199,8 @@ export function useStickyCarousel(count) {
       if (step(Math.sign(deltaY))) scheduleUnlock()
     }
 
+    discStepGuards.set(section, (direction) => count > 1 && isPinned() && (isLocked || stepTarget(direction) !== null))
+
     tick()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
@@ -191,8 +217,9 @@ export function useStickyCarousel(count) {
       window.removeEventListener('touchend', onTouchEnd)
       clearTimeout(unlockTimer)
       if (frame) cancelAnimationFrame(frame)
+      discStepGuards.delete(section)
     }
-  }, [count])
+  }, [count, layout])
 
   /** i 번째 카드가 가운데 오는 스크롤 위치로 이동 (옆 CD 클릭) */
   const goTo = useCallback(

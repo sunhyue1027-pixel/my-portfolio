@@ -44,11 +44,12 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * @param {DiscTabs} [tabs] - 제목 자리 탭
  * @param {'out' | 'in' | null} [flipPhase] - CD 뒤집기: 'out' 옆으로 돌아 사라짐 → (묶음 교체) → 'in' 반대쪽에서 돌아 나타남
  * @param {string} [emptyText] - CD 가 없을 때 가운데 안내 문구
+ * @param {'line' | 'zoom'} [layout] - CD 넘김 방식: line 옆으로 (About Me) / zoom 확대되며 넘어감 (Projects) [기본값: 'line']
  * @param {boolean} [hasLabel] - CD 아래 설명 위 작은 이름 라벨 표시 여부 [기본값: true]
  */
-function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFrom = 'md', hasPanel = true, hasLabel = true, tabs, flipPhase = null, emptyText = '' }) {
+function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFrom = 'md', hasPanel = true, hasLabel = true, tabs, flipPhase = null, emptyText = '', layout = 'line' }) {
   const count = items.length
-  const { sectionRef, setCardRef, activeIndex } = useStickyCarousel(count)
+  const { sectionRef, setCardRef, activeIndex } = useStickyCarousel(count, layout)
   // 스크롤해서 가운데 온 CD 의 설명 · 정보 (마우스를 올려도 바뀌지 않음)
   const shownIndex = Math.min(activeIndex, Math.max(count - 1, 0))
   const shown = items[shownIndex]
@@ -69,15 +70,16 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
       ref={sectionRef}
       component="section"
       id={id}
+      data-page="pinned" // 한 화면씩 넘기기(usePageSnap): 안에서는 CD 를 한 장씩, 첫 · 마지막 CD 에서 화면이 넘어감
       aria-roledescription="carousel"
       aria-labelledby={titleId}
       sx={{ position: 'relative', height: `calc(100svh + ${Math.max(count - 1, 0) * stepVh}vh)`, bgcolor: colors.bg }}
     >
       {/* 화면에 고정되는 무대 (--disc: CD 지름, 설명 · 정보표 위치도 이 값에 맞춤) */}
-      <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE }}>
+      <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE, '--cy': CENTER_Y }}>
         {/* 위 가운데: 섹션 제목, 또는 나란한 탭 */}
         {/* 휴대폰: 탭을 CD 쪽으로 내려서 탭 · 설명 · CD 가 한 덩어리로 화면 가운데 오게 (위 빈 공간 줄임) */}
-        <Box sx={{ position: 'absolute', zIndex: 20, top: { xs: `max(56px, calc(${CENTER_Y}% - var(--disc) * 0.56 - 112px))`, sm: 64 }, left: 0, right: 0, textAlign: 'center' }}>
+        <Box sx={{ position: 'absolute', zIndex: 20, top: { xs: `max(56px, calc(var(--cy) - var(--disc) * 0.56 - 112px))`, sm: 64 }, left: 0, right: 0, textAlign: 'center' }}>
           <Box component="h2" id={titleId} sx={tabs ? SR_ONLY_SX : { m: 0, ...titleSx }}>
             {title}
           </Box>
@@ -110,13 +112,13 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
           <Box
             key={`top-${shown.key}`}
             aria-live="polite"
-            sx={{ position: 'absolute', zIndex: 20, bottom: `calc(${100 - CENTER_Y}% + ${TEXT_OFFSET_TOP})`, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: TEXT_MAX_WIDTH, textAlign: 'center', color: colors.ink, ...fadeInSx }}
+            sx={{ position: 'absolute', zIndex: 20, bottom: `calc(100% - var(--cy) + ${TEXT_OFFSET_TOP})`, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: TEXT_MAX_WIDTH, textAlign: 'center', color: colors.ink, ...fadeInSx }}
           >
             {shown.descriptionTop}
           </Box>
         )}
 
-        {/* CD 무대: 화면 전체, CD 중심은 CENTER_Y 높이 */}
+        {/* CD 무대: 화면 전체, CD 중심은 --cy 높이 */}
         {count > 0 && (
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', inset: 0 }}>
             {items.map((item, i) => {
@@ -130,7 +132,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
                   ref={setCardRef(i)}
                   aria-roledescription="slide"
                   aria-label={`${i + 1} / ${count} ${item.label}`}
-                  sx={{ position: 'absolute', top: `${CENTER_Y}%`, left: '50%', width: 'var(--disc)', transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
+                  sx={{ position: 'absolute', top: 'var(--cy)', left: '50%', width: 'var(--disc)', transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
                 >
                   {/* 탭 전환 효과 (li 의 위치 transform 과 따로): 가운데(시작) CD 만 대각선으로 뒤집히고, 나머지는 살짝 흐려졌다 나타남 */}
                   <Box sx={flipPhase ? (isActive ? FLIP_SX : FADE_SX)[flipPhase] : undefined}>
@@ -165,7 +167,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, panelFr
           <Box
             key={shown.key}
             aria-live={hasTopText ? undefined : 'polite'}
-            sx={{ position: 'absolute', zIndex: 20, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: TEXT_MAX_WIDTH, top: `calc(${CENTER_Y}% + ${TEXT_OFFSET_BOTTOM})`, textAlign: 'center', color: colors.ink, ...fadeInSx }}
+            sx={{ position: 'absolute', zIndex: 20, left: 0, right: 0, mx: 'auto', px: { xs: 2.5, sm: 4 }, maxWidth: TEXT_MAX_WIDTH, top: `calc(var(--cy) + ${TEXT_OFFSET_BOTTOM})`, textAlign: 'center', color: colors.ink, ...fadeInSx }}
           >
             {/* 작은 이름 라벨: 정보표에 이름이 있는 넓은 화면에서는 숨김 */}
             {!hasTopText && hasLabel && <Box sx={{ ...labelSx, ...(hasPanel ? { display: { xs: 'block', [panelFrom]: 'none' } } : null) }}>{shown.label}</Box>}
@@ -317,8 +319,8 @@ export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1
  */
 const DISC_SIZE = { xs: 'min(86vw, 43svh)', sm: 'min(54vh, 580px, calc(76.5vh - 212px))' }
 
-/** CD 중심 높이 (화면 높이 대비 %): 참고 사이트처럼 거의 가운데 */
-const CENTER_Y = 51
+/** CD 중심 높이 (화면 높이 대비): 참고 사이트처럼 거의 가운데. 휴대폰은 조금 위로 → 긴 설명이 아래 SWIPE UP 안내와 겹치지 않게 */
+const CENTER_Y = { xs: '46%', sm: '51%' }
 
 /**
  * 가운데 CD 중심 → 위 · 아래 설명까지 거리 (CD 에 가깝게)

@@ -52,7 +52,7 @@ function ProjectDialog({ open, project, counter = '', onClose }) {
             <Box component="img" src={project.thumbnail_url} alt={`${project.title} 화면 미리보기`} sx={{ display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', objectPosition: 'top', bgcolor: '#FFFFFF', borderBottom: '1px solid var(--color-border-strong)' }} />
           )}
 
-          <Box sx={{ px: { xs: 3, sm: 4.5 }, pt: { xs: 3, sm: 3.5 }, pb: { xs: 3.5, sm: 4.5 }, overflowY: 'auto' }}>
+          <Box sx={{ px: { xs: 3, sm: 4.5 }, pt: { xs: 3, sm: 3.5 }, pb: { xs: 3.5, sm: 4.5 }, overflowY: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>{/* 글이 길면 스크롤은 되지만 스크롤바는 안 보이게 */}
             <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', mb: 1 }}>
               Project{counter && ` · ${counter}`}
             </Box>

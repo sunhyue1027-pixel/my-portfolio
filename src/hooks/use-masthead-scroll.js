@@ -25,14 +25,10 @@ export function useMastheadScroll(resetKey) {
     const update = () => {
       frame = 0
       const masthead = mastheadRef.current
-      if (!masthead) return
-      const height = masthead.offsetHeight || 1
-      const progress = Math.min(Math.max(window.scrollY / height, 0), 1)
-
       const marker = document.querySelector('[data-nav-reveal]')
-      const isVisible = marker
-        ? marker.getBoundingClientRect().top <= 0 // 브라운 띠가 화면 맨 위에 닿았는지
-        : progress >= REVEAL_AT
+      let isVisible = true
+      if (marker) isVisible = marker.getBoundingClientRect().top <= 1 // 기준 자리(홈 CD 섹션 맨 위)가 화면 맨 위에 닿았는지
+      else if (masthead) isVisible = window.scrollY / (masthead.offsetHeight || 1) >= REVEAL_AT
       setIsNavVisible(isVisible)
     }
     const onScroll = () => {

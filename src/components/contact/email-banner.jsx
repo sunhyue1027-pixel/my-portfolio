@@ -71,8 +71,9 @@ function EmailBanner() {
     <Box
       ref={sectionRef}
       component="section"
+      data-page // 한 화면 (usePageSnap)
       aria-labelledby="email-banner-title"
-      sx={{ '--rise': 1, bgcolor: 'var(--email-bg)', color: 'var(--email-text)', py: { xs: 12, md: 18 }, textAlign: 'center', overflow: 'hidden' }} // 위아래 여백 넉넉히
+      sx={{ '--rise': 1, bgcolor: 'var(--email-bg)', color: 'var(--email-text)', minHeight: '100svh', display: 'flex', flexDirection: 'column', justifyContent: 'center', py: { xs: 8, md: 10 }, textAlign: 'center', overflow: 'hidden' }} // 화면 하나를 채우고 이메일은 세로 가운데
     >
       <Container
         maxWidth="lg"

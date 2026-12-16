@@ -18,6 +18,21 @@ const SCRIBBLE_PATH = (() => {
   return `M${points.join(' L')}`
 })()
 
+/** 둘레 손그림 선 색: 검정 (팔레트 Java Brown) */
+const SCRIBBLE_COLOR = '#231815'
+
+/**
+ * 마우스를 올렸을 때 도는 효과: 평소엔 멈춰 있고(paused), CdDisc 에 마우스를 올리면 running
+ * @param {number} seconds - 한 바퀴 시간
+ */
+const spinSx = (seconds) => ({
+  transformOrigin: '50% 50%',
+  animation: `cd-hover-spin ${seconds}s linear infinite`,
+  animationPlayState: 'paused',
+  '@keyframes cd-hover-spin': { from: { transform: 'rotate(0deg)' }, to: { transform: 'rotate(360deg)' } },
+  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+})
+
 /** CD 가운데 구멍 크기 (지름 대비 반지름 %) */
 const HOLE = 8
 
@@ -25,17 +40,18 @@ const HOLE = 8
  * CD 모양 (참고: a24.raviklaassens.com 의 디스크)
  * - 둥근 판 위에 그림(image) 또는 색(background) + 글씨(children), 가운데 은색 고리와 뚫린 구멍, 은은한 무지갯빛 반사
  * - 비스듬히 기울어진 입체(perspective)로 보여줍니다.
- * - isHighlighted 이면 둘레에 손으로 그린 검은 선이 그려집니다. (마우스 올림 · 키보드 포커스)
+ * - isHighlighted 이면 둘레에 손으로 그린 검은 선이 그려집니다. (스크롤로 가운데 온 CD)
+ * - 마우스를 올리면 CD 판과 둘레 선이 빙글빙글 돌아갑니다. (빛 반사는 그대로라 진짜 CD 가 도는 느낌, 떼면 그 자리에서 멈춤)
  *
  * @param {string} [background] - 판 배경 (CSS 색 · 그라데이션)
  * @param {string} [image] - 판 전체를 덮는 그림 주소
  * @param {string} [imageAlt] - 그림 대체 텍스트
  * @param {boolean} [isHighlighted] - 둘레 선 표시
- * @param {string} [scribbleColor] - 둘레 선 색 [기본값: 흰색 (흰 배경에서도 보이도록 옅은 그림자)]
+ * @param {string} [scribbleColor] - 둘레 선 색 [기본값: 검정(Java Brown)]
  * @param {import('react').ReactNode} [children] - 판 위 글씨 (제목 등)
  * @param {boolean} [isClear] - 그림이 잘 보이는 CD: 가운데 구멍 · 은색 고리 · 반사 무늬 없이, 기울기도 약하게 (프로젝트 화면용)
  */
-function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = '#FFFFFF', isClear = false, children }) {
+function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = false, scribbleColor = SCRIBBLE_COLOR, isClear = false, children }) {
   // 판 가운데 구멍 (isClear 면 구멍 없음)
   const holeMask = isClear ? 'none' : `radial-gradient(circle at center, transparent 0 ${HOLE}%, #000 ${HOLE + 0.3}%)`
 
@@ -48,6 +64,8 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
         aspectRatio: '1',
         transform: isClear ? 'perspective(1100px) rotateX(10deg) rotateY(-6deg) rotateZ(-3deg)' : 'perspective(1100px) rotateX(24deg) rotateY(-14deg) rotateZ(-6deg)',
         transformStyle: 'preserve-3d',
+        // 마우스를 올리면 판 · 둘레 선이 돎 (마우스가 있는 화면만)
+        '@media (hover: hover)': { '&:hover [data-cd-spin]': { animationPlayState: 'running' } },
       }}
     >
       {/* 판: 그림 · 글씨 · 반사. 가운데는 mask 로 뚫어서 뒤 배경이 보임 */}
@@ -57,12 +75,13 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           inset: 0,
           borderRadius: '50%',
           overflow: 'hidden',
-          background,
           boxShadow: '0 34px 60px rgba(28, 31, 51, 0.28)',
           WebkitMask: holeMask,
           mask: holeMask,
         }}
       >
+        {/* 도는 판: 색 · 그림 · 글씨 (마우스를 올리면 회전) */}
+        <Box data-cd-spin sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background, ...spinSx(1.8) }}>
         {image && isClear && (
           <>
             {/* 그림이 잘 보이는 CD: 색 판(background) 위 가는 CD 홈(동심원) + 은은한 빛 반사 */}
@@ -104,6 +123,7 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           <Box component="img" src={image} alt={imageAlt} decoding="async" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
         )}
         {children}
+        </Box>
         {/* 은은한 무지갯빛 반사 + 가는 홈(트랙). 그림이 잘 보여야 하는 CD 는 생략 */}
         {!isClear && <Box
           aria-hidden="true"
@@ -142,7 +162,8 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
         component="svg"
         aria-hidden="true"
         viewBox="0 0 200 200"
-        sx={{ position: 'absolute', inset: '-9%', width: '118%', height: '118%', overflow: 'visible', pointerEvents: 'none', filter: 'drop-shadow(0 1px 1.5px rgba(28, 31, 51, 0.45))' }} // 흰 선이 흰 배경에서도 보이게 옅은 그림자
+        data-cd-spin
+        sx={{ position: 'absolute', inset: '-9%', width: '118%', height: '118%', overflow: 'visible', pointerEvents: 'none', ...spinSx(3.2) }}
       >
         <Box
           component="path"

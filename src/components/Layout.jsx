@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Box from '@mui/material/Box'
-import BrandMasthead from './BrandMasthead'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import { useMastheadScroll } from '../hooks/use-masthead-scroll'
@@ -27,15 +26,10 @@ function Layout() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      {/* 홈: Hero 위 브라운 띠가 화면 맨 위에 닿으면 상단 메뉴가 내려옴 */}
+      {/* 홈: 턴테이블 인트로 · SEOEUN 화면에서는 숨기고, CD 섹션(About Me · Projects)부터 브라운 상단 메뉴가 내려옴 */}
       <Navbar isVisible={!isHome || isNavVisible} />
-      {isHome ? (
-        // 맨 위 큰 이름 로고 (아랫부분이 살짝 가려진 느낌, 스크롤하면 그대로 올라가고 갈색 띠가 맨 위에 닿으면 상단 메뉴가 내려옴)
-        <BrandMasthead ref={mastheadRef} />
-      ) : (
-        // 고정된 상단 메뉴 높이만큼 비워서 페이지 내용이 메뉴 밑에 가려지지 않게
-        <Box aria-hidden sx={{ height: { xs: 44, sm: 48 }, flexShrink: 0 }} />
-      )}
+      {/* 다른 페이지: 고정된 상단 메뉴 높이만큼 비워서 페이지 내용이 메뉴 밑에 가려지지 않게 (홈은 화면마다 꽉 차서 필요 없음) */}
+      {!isHome && <Box ref={mastheadRef} aria-hidden sx={{ height: { xs: 44, sm: 48 }, flexShrink: 0 }} />}
       <Box component="main" sx={{ flex: 1 }}>
         <Outlet />
       </Box>
