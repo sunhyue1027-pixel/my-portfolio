@@ -29,21 +29,13 @@ const SPIN_DECAY = 0.93
 /** 소리 세기 1 이 되는 회전 속도 */
 const LOUD_SPIN = 16
 
-/** 이퀄라이저 막대 수 (휴대폰은 앞쪽 일부만 보임) */
-const BAR_COUNT = 22
-/** 막대마다 흔들리는 속도 · 시작 위치 · 최대 높이 (한 번만 계산 — 가운데가 높은 산 모양) */
-const BARS = Array.from({ length: BAR_COUNT }, (_, i) => ({
-  speed: 0.006 + ((i * 37) % 11) * 0.0011,
-  phase: (i * 1.7) % (Math.PI * 2),
-  peak: 0.45 + 0.55 * Math.sin(((i + 0.5) / BAR_COUNT) * Math.PI),
-}))
 /** 떠오르는 음표 */
 const NOTES = ['♪', '♫', '♬', '♩']
 
 /** 턴테이블 본체: 가로로 긴 판 (가로 ÷ 세로) */
 const PLINTH_RATIO = 1.3
-/** 본체 너비: 화면 높이 · 너비에 맞춤 (컴퓨터는 옆 소리 표시 자리를 남기고) */
-const PLAYER_SIZE = { xs: 'min(92vw, 60svh * 1.3)', md: 'min(640px, 66svh * 1.3, 52vw)' }
+/** 본체 너비: 화면 가운데 크게, 화면 높이 · 너비에 맞춤 (아래 SCROLL 안내 자리만 남기고) */
+const PLAYER_SIZE = { xs: 'min(94vw, 64svh * 1.3)', md: 'min(920px, 76svh * 1.3, 84vw)' }
 /** 판(플래터) 자리: 본체 왼쪽, 세로 가운데 */
 const DECK_LEFT = '5.5%'
 const DECK_WIDTH = '60%'
@@ -67,7 +59,7 @@ const SR_ONLY_SX = { position: 'absolute', width: '1px', height: '1px', p: 0, m:
  * 홈 첫 화면 = 턴테이블 인트로 (참고: a24.raviklaassens.com 첫 화면의 CD)
  * - 화면 가운데 턴테이블 (참고 핀 두 장을 섞음: 빈티지 턴테이블의 호두나무 · 은빛 판 · 검은 LP · 빨간 라벨 · 은색 톤암 · 속도 다이얼
  *   + 아크릴 턴테이블의 모서리 나사 · 소리에 맞춰 번지는 노란 빛). 마우스 휠 · 손가락으로 스크롤하면 CD 가 돌아가고 (위로 올리면 거꾸로),
- *   옆에서 이퀄라이저 막대 · 소리 물결 · 음표로 노래가 나오는 것처럼 보여줌. 스크롤을 멈추면 천천히 잦아듦
+ *   판 위로 음표가 떠오르고 판 아래 노란 빛이 번지며 노래가 나오는 것처럼 보여줌. (옆 이퀄라이저는 사용자 요청으로 뺌) 스크롤을 멈추면 천천히 잦아듦
  * - 처음 스크롤하면 바늘이 CD 위로 내려옴. 바늘을 끌어 CD 밖으로 빼면 소리(막대 · 음표)는 멈추고 CD 만 돎
  * - 인트로를 끝까지 스크롤하면 다음 화면(SEOEUN)으로 넘어감 (usePageSnap, data-page="free")
  */
@@ -79,7 +71,6 @@ function HeroPlayer() {
   const stageRef = useRef(null)
   const deckRef = useRef(null) // 턴테이블(판) 영역: 바늘 축 위치 계산용
   const discRef = useRef(null)
-  const barRefs = useRef([])
   const notesRef = useRef(null)
   const dragRef = useRef({ pointerId: null, startX: 0, startY: 0, hasMoved: false, wasDrag: false, isTouched: false })
 
@@ -126,12 +117,6 @@ function HeroPlayer() {
       // 소리 세기: 스크롤로 빨리 돌수록 큼, 바늘이 올라가 있으면 잔잔하게 계속
       const level = playing ? Math.min(0.22 + Math.abs(spin) / LOUD_SPIN, 1) : 0
       stageRef.current?.style.setProperty('--level', level.toFixed(3))
-      barRefs.current.forEach((bar, i) => {
-        if (!bar) return
-        const { speed, phase, peak } = BARS[i]
-        const wave = 0.5 + 0.5 * Math.sin(now * speed + phase) * Math.sin(now * speed * 0.37 + phase * 2)
-        bar.style.transform = `scaleY(${(0.08 + level * peak * (0.35 + 0.65 * wave)).toFixed(3)})`
-      })
       if (level > 0.3 && now - lastNoteAt > 420 - level * 260) {
         lastNoteAt = now
         spawnNote(level)
@@ -220,7 +205,7 @@ function HeroPlayer() {
         {basicInfo.name} · {basicInfo.englishName} 웹디자이너 포트폴리오
       </Box>
 
-      {/* 화면에 고정되는 무대: 턴테이블 + 옆 소리 표시 */}
+      {/* 화면에 고정되는 무대: 가운데 큰 턴테이블 */}
       <Box
         ref={stageRef}
         sx={{
@@ -233,7 +218,6 @@ function HeroPlayer() {
           flexDirection: { xs: 'column', md: 'row' },
           alignItems: 'center',
           justifyContent: 'center',
-          gap: { xs: 4, md: 'clamp(24px, 5vw, 72px)' },
           px: 2,
         }}
       >
@@ -245,7 +229,7 @@ function HeroPlayer() {
             position: 'absolute',
             zIndex: 3,
             pointerEvents: 'none',
-            left: { xs: '10%', md: '50%' },
+            left: { xs: '10%', md: '55%' },
             right: { xs: '10%', md: 'auto' },
             width: { md: 'min(420px, 34vw)' },
             top: { xs: '38%', md: '30%' },
@@ -374,50 +358,6 @@ function HeroPlayer() {
                 <Box sx={{ position: 'absolute', right: '-42%', top: '20%', width: '45%', height: '14%', borderRadius: 2, bgcolor: '#D8D4CC' }} />
               </Box>
             </Box>
-          </Box>
-        </Box>
-
-        {/* 옆 소리 표시: 소리 물결 ))) + 이퀄라이저 막대 (스크롤해서 CD 가 빨리 돌수록 크게 출렁임) */}
-        <Box aria-hidden="true" sx={{ position: 'relative', display: 'flex', alignItems: 'center', gap: { xs: 0, md: 3 }, width: { xs: PLAYER_SIZE.xs, md: 'min(360px, 26vw)' }, height: { xs: 72, md: 'min(300px, 40svh)' } }}>
-          {/* 소리 물결: 턴테이블 쪽에서 퍼져 나가는 둥근 선 세 겹 */}
-          <Box sx={{ display: { xs: 'none', md: 'block' }, position: 'relative', width: 56, height: '70%', flexShrink: 0, opacity: 'calc(0.15 + var(--level) * 0.85)', transition: 'opacity 0.3s ease' }}>
-            {[0, 1, 2].map((i) => (
-              <Box
-                key={i}
-                sx={{
-                  position: 'absolute',
-                  top: `${12 - i * 6}%`,
-                  bottom: `${12 - i * 6}%`,
-                  left: i * 16,
-                  width: 40,
-                  borderRadius: '0 50% 50% 0 / 0 50% 50% 0',
-                  borderRight: '3px solid #4D0E12',
-                  animation: `intro-wave 1.4s ease-in-out ${i * 0.18}s infinite`,
-                  '@keyframes intro-wave': { '0%, 100%': { opacity: 0.25 }, '50%': { opacity: 1 } },
-                  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-                }}
-              />
-            ))}
-          </Box>
-          {/* 이퀄라이저 막대: 가운데 기준으로 위아래로 늘어남 */}
-          <Box sx={{ flex: 1, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: { xs: '3px', md: '5px' } }}>
-            {BARS.map((bar, i) => (
-              <Box
-                key={i}
-                ref={(element) => {
-                  barRefs.current[i] = element
-                }}
-                sx={{
-                  flex: 1,
-                  height: '100%',
-                  borderRadius: 999,
-                  bgcolor: i % 4 === 1 ? '#4D0E12' : 'var(--brown)',
-                  transform: 'scaleY(0.08)',
-                  transformOrigin: 'center',
-                  willChange: 'transform',
-                }}
-              />
-            ))}
           </Box>
         </Box>
 
