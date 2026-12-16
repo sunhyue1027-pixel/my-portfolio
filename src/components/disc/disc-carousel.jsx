@@ -76,18 +76,15 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
           {title}
         </Box>
 
-        {/* 줄 노트 (참고 사이트의 왼쪽 위 정보표 · 아래 글 자리): 첫 문장은 왼쪽 위(이름 아래), 다음 문장은 오른쪽 아래 */}
+        {/* 왼쪽 위 줄 노트 (참고 사이트의 정보표 자리): 이름 아래에 첫 문장(왼쪽 정렬) · 다음 문장(오른쪽 정렬) */}
         {shown && (
           <Box key={`top-${shown.key}`} aria-live="polite" sx={{ position: 'absolute', zIndex: 20, ...NOTE_TOP_SX, color: colors.ink, ...fadeInSx }}>
             <Box sx={{ pb: { xs: 0.5, sm: 0.75 }, borderBottom: `1.5px solid ${colors.ink}`, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 24, lg: 28 }, lineHeight: 1.05, letterSpacing: '-0.02em', textTransform: 'uppercase', wordBreak: 'keep-all' }}>
               {shown.label}
             </Box>
-            {noteTop && <Box component="p" sx={{ m: 0, ...linedSx(colors.rule) }}>{noteTop}</Box>}
-          </Box>
-        )}
-        {shown && noteBottom && (
-          <Box key={`bottom-${shown.key}`} component="p" sx={{ position: 'absolute', zIndex: 20, m: 0, ...NOTE_BOTTOM_SX, textAlign: 'right' /* 아래 문장은 오른쪽 정렬 (위 문장은 왼쪽) */, color: colors.ink, borderTop: `1.5px solid ${colors.ink}`, ...linedSx(colors.rule), ...fadeInSx }}>
-            {noteBottom}
+            {/* 첫 문장은 노트 왼쪽 끝에 붙여서, 다음 문장은 같은 노트의 오른쪽 끝에 붙여서 (참고 사이트 정보표처럼) */}
+            {noteTop && <Box component="p" sx={{ m: 0, textAlign: 'left', ...linedSx(colors.rule) }}>{noteTop}</Box>}
+            {noteBottom && <Box component="p" sx={{ m: 0, textAlign: 'right', ...linedSx(colors.rule) }}>{noteBottom}</Box>}
           </Box>
         )}
 
@@ -172,7 +169,7 @@ function resetTilt(event) {
 
 /**
  * 설명 글 → [왼쪽 위 문장, 오른쪽 아래 문장]
- * - 문장이 둘 이상이면 첫 문장은 왼쪽 위, 나머지는 오른쪽 아래
+ * - 문장이 둘 이상이면 첫 문장은 노트 왼쪽 정렬, 나머지는 오른쪽 정렬
  * - 한 문장이면 줄바꿈 기준으로 첫 줄 / 나머지, 그것도 없으면 모두 왼쪽 위
  * @param {string} [text]
  * @returns {[string, string]}
@@ -242,17 +239,10 @@ const DISC_SIZE = { xs: 'min(80vw, 40svh)', sm: 'min(60vh, 620px, 44vw)' } // �
 const CENTER_X = { xs: '50%', md: '52%' }
 const CENTER_Y = { xs: '52%', sm: '51%' }
 
-/** 왼쪽 위 노트 (상단 메뉴 아래): 이름 + 첫 문장 */
+/** 왼쪽 위 노트 (상단 메뉴 아래): 이름 + 설명 */
 const NOTE_TOP_SX = {
   top: { xs: 60, sm: 72 },
   left: { xs: 20, sm: 32 },
   width: { xs: 'calc(100% - 40px)', sm: 'min(420px, calc(100% - 64px))', md: 'min(340px, 24vw)' },
 }
-/** 오른쪽 아래 노트: 다음 문장 */
-const NOTE_BOTTOM_SX = {
-  bottom: { xs: 20, sm: 32 },
-  right: { xs: 20, sm: 32 },
-  width: { xs: 'calc(100% - 40px)', sm: 'min(420px, calc(100% - 64px))', md: 'min(340px, 24vw)' },
-}
-
 export default DiscCarousel
