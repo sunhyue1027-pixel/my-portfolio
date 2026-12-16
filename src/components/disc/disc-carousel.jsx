@@ -76,14 +76,14 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
           {title}
         </Box>
 
-        {/* 왼쪽 위 줄 노트 (참고 사이트의 정보표 자리): 이름 아래에 첫 문장(왼쪽 정렬) · 다음 문장(오른쪽 정렬) */}
+        {/* 왼쪽 위 줄 노트 (참고 사이트의 정보표 자리): 이름 아래 설명 문장은 모두 오른쪽 정렬, 얇은 명조체 */}
         {shown && (
           <Box key={`top-${shown.key}`} aria-live="polite" sx={{ position: 'absolute', zIndex: 20, ...NOTE_TOP_SX, color: colors.ink, ...fadeInSx }}>
             <Box sx={{ pb: { xs: 0.5, sm: 0.75 }, borderBottom: `1.5px solid ${colors.ink}`, fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: 20, sm: 24, lg: 28 }, lineHeight: 1.05, letterSpacing: '-0.02em', textTransform: 'uppercase', wordBreak: 'keep-all' }}>
               {shown.label}
             </Box>
-            {/* 첫 문장은 노트 왼쪽 끝에 붙여서, 다음 문장은 같은 노트의 오른쪽 끝에 붙여서 (참고 사이트 정보표처럼) */}
-            {noteTop && <Box component="p" sx={{ m: 0, textAlign: 'left', ...linedSx(colors.rule) }}>{noteTop}</Box>}
+            {/* 설명 문장은 모두 노트의 오른쪽 끝에 붙여서 (참고 사이트 정보표처럼) */}
+            {noteTop && <Box component="p" sx={{ m: 0, textAlign: 'right', ...linedSx(colors.rule) }}>{noteTop}</Box>}
             {noteBottom && <Box component="p" sx={{ m: 0, textAlign: 'right', ...linedSx(colors.rule) }}>{noteBottom}</Box>}
           </Box>
         )}
@@ -184,10 +184,15 @@ function splitNote(text) {
   return [flat, '']
 }
 
+/** 줄 노트 글씨체: 조금 얇은 교과서 느낌의 명조 (Google Fonts 'Noto Serif KR', index.html 에서 불러옴) */
+const NOTE_FONT = "'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif"
+
 /** 줄 노트 글씨: 글줄마다 아래에 가는 줄 (줄 간격 2em = 줄 무늬 간격) */
 const linedSx = (rule) => ({
-  fontSize: { xs: 14, sm: 16, lg: 17 },
-  fontWeight: 600,
+  fontFamily: NOTE_FONT,
+  fontSize: { xs: 14.5, sm: 16, lg: 17 },
+  fontWeight: 400,
+  letterSpacing: '-0.01em',
   lineHeight: 2,
   wordBreak: 'keep-all',
   backgroundImage: `linear-gradient(to bottom, transparent calc(2em - 1px), ${rule} calc(2em - 1px))`,
@@ -237,7 +242,7 @@ const DISC_SIZE = { xs: 'min(72vw, 36svh)', sm: 'min(52vh, 540px, 38vw)' } // �
 
 /** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽 · 아래) */
 const CENTER_X = { xs: '50%', md: '52%' }
-const CENTER_Y = { xs: '52%', sm: '51%' }
+const CENTER_Y = { xs: '57%', sm: '51%' }
 
 /** 왼쪽 위 노트 (상단 메뉴 아래): 이름 + 설명 */
 const NOTE_TOP_SX = {
