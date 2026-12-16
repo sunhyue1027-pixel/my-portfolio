@@ -45,10 +45,10 @@ const LINED_SX = {
  * 프로젝트 페이지 (/projects/:id) — 홈 Projects 탭에서 가운데 CD 를 누르면 옴
  * 글씨는 모두 가운데, 굵은 글씨 없이. 위에서 아래로:
  * 1. 프로젝트 이름 → 밑줄 → 줄 노트 모양의 짧은 설명
- * 2. 만든 사람 · 기술
+ * 2. 만든 사람(설명 왼쪽 끝) · 기술(설명 오른쪽 끝)
  * 3. Demo · GitHub 버튼 (여백을 두고)
  * 4. 프로젝트 화면 그림 (스크롤 · 틀 없이 그림만)
- * 5. 맨 아래: 다음 프로젝트 CD — 계속 스크롤하면 제자리에서 돌며 커지다가 다음 프로젝트로
+ * 5. 맨 아래: 다음 프로젝트 이름 + 바로 아래 CD — 계속 스크롤하면 제자리에서 돌다가 다음 프로젝트로
  */
 function ProjectDetailPage() {
   const { id } = useParams()
@@ -95,14 +95,14 @@ function ProjectDetailPage() {
           )}
         </Box>
 
-        {/* 2. 만든 사람 · 기술 (가운데) */}
-        <Box sx={{ mt: { xs: 4, md: 5 }, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: { xs: 4, md: 8 } }}>
-          <Box>
+        {/* 2. 만든 사람은 설명 왼쪽 끝, 기술은 설명 오른쪽 끝에 붙여서 */}
+        <Box sx={{ mt: { xs: 3, md: 4 }, mx: 'auto', maxWidth: 560, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 3 }}>
+          <Box sx={{ textAlign: 'left' }}>
             <Box sx={LABEL_SX}>Made by</Box>
-            <Box sx={{ mt: 1, fontSize: { xs: 16, sm: 17 } }}>{maker}</Box>
+            <Box sx={{ mt: 1, fontSize: { xs: 15, sm: 17 } }}>{maker}</Box>
           </Box>
           {project.tech_stack?.length > 0 && (
-            <Box sx={{ '& ul': { justifyContent: 'center' } }}>
+            <Box sx={{ textAlign: 'right', '& ul': { justifyContent: 'flex-end' } }}>
               <Box sx={{ ...LABEL_SX, mb: 1 }}>Tech</Box>
               <TechBadges items={project.tech_stack} size="medium" />
             </Box>

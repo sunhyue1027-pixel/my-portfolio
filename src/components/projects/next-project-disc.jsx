@@ -19,7 +19,7 @@ const HOLE_MASK = 'radial-gradient(circle, transparent 0 7%, #000 7.3%)'
 /**
  * 프로젝트 페이지 맨 아래: 다음 프로젝트 CD
  * - CD 가 화면 아래에 반쯤 걸쳐 보이며 천천히 돎 (둘레 글씨 'NEXT PROJECT · 이름' 도 함께)
- * - 계속 스크롤하면 CD 가 위로 올라오지 않고 제자리에서 더 빨리 돌며 조금씩 커지고, 끝까지 내리면 다음 프로젝트 페이지로 넘어감
+ * - 다음 프로젝트 이름 바로 아래 CD. 계속 스크롤하면 제자리에서 더 빨리 돌고(크기는 아주 살짝만), 끝까지 내리면 다음 프로젝트 페이지로 넘어감
  * - CD 를 눌러도 바로 넘어감
  *
  * @param {object} project - 다음 프로젝트
@@ -92,43 +92,40 @@ function NextProjectDisc({ project }) {
 
   return (
     <Box ref={sectionRef} component="section" aria-label="다음 프로젝트" sx={{ position: 'relative', height: `calc(100svh + ${SCROLL_VH}vh)`, borderTop: '1.5px solid var(--color-text-primary)' }}>
-      <Box ref={stageRef} sx={{ '--p': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden' }}>
+      <Box ref={stageRef} sx={{ '--p': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         {/* 위: 다음 프로젝트 이름 */}
         <Box sx={{ position: 'relative', zIndex: 2, pt: { xs: 'calc(44px + 6svh)', sm: 'calc(48px + 8svh)' }, px: 2, textAlign: 'center', color: 'var(--color-text-primary)' }}>
-          <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'var(--color-text-secondary)' }}>
-            Next Project
-          </Box>
-          <Box component="h2" sx={{ m: 0, mt: 1.5, fontFamily: DISPLAY_FONT, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--heading-pink-strong)', wordBreak: 'keep-all' }}>
+          <Box component="h2" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--heading-pink-strong)', wordBreak: 'keep-all' }}>
             {project.title}
           </Box>
         </Box>
 
-        {/* 아래: 반쯤 보이는 CD. 스크롤하면 돌며 올라옴 (누르면 바로 다음 프로젝트) */}
+        {/* 이름 바로 아래 CD (아랫부분은 화면 밖으로 잘림). 스크롤하면 제자리에서 돌다가 다음 프로젝트로 (누르면 바로) */}
         <Box
           component="button"
           type="button"
           onClick={() => goRef.current?.()}
           aria-label={`다음 프로젝트 ${project.title} 보기`}
           sx={{
-            position: 'absolute',
-            left: '50%',
-            bottom: 0,
-            width: { xs: 'min(140vw, 88svh)', sm: 'min(92vw, 780px, 96svh)' }, // 휴대폰은 화면보다 크게 (양옆이 살짝 잘림)
+            position: 'relative',
+            flexShrink: 0,
+            mt: { xs: 3, sm: 4 }, // 이름과 가깝게
+            width: { xs: 'min(110vw, 70svh)', sm: 'min(80vw, 760px, 82svh)' },
             aspectRatio: '1',
             p: 0,
             border: 0,
             borderRadius: '50%',
             background: 'none',
             cursor: 'pointer',
-            // 위로 올라오지 않고 제자리(화면 아래에 반쯤)에서 스크롤할수록 조금씩 커짐 → 다 차면 다음 프로젝트
-            transform: 'translate3d(-50%, 50%, 0) scale(calc(1 + var(--p) * 0.45))',
+            // 제자리에서 돌기만 하고 크기는 아주 살짝만 (스크롤 끝까지 1.06배) → 다 내리면 다음 프로젝트
+            transform: 'scale(calc(1 + var(--p) * 0.06))',
             transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-            '[data-going] > &': { transform: 'translate3d(-50%, 50%, 0) scale(1.6)' },
+            '[data-going] > &': { transform: 'scale(1.08)' },
             '&:focus-visible': { outline: '2px solid var(--color-text-primary)', outlineOffset: 6 },
           }}
         >
           {/* 도는 판: 색 + 홈 + 둘레 글씨 */}
-          <Box ref={discRef} aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: SILVER_CD /* 모든 CD 은빛으로 통일 */, WebkitMask: HOLE_MASK, mask: HOLE_MASK, boxShadow: '0 -20px 60px rgba(35, 24, 21, 0.25)', willChange: 'transform' }}>
+          <Box ref={discRef} aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: SILVER_CD /* 모든 CD 은빛으로 통일 */, WebkitMask: HOLE_MASK, mask: HOLE_MASK, boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)', willChange: 'transform' }}>
             <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'repeating-radial-gradient(circle, rgba(255,255,255,0) 0 4px, rgba(255,255,255,0.06) 4px 5px)' }} />
             <Box component="svg" viewBox="0 0 200 200" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
               <defs>
