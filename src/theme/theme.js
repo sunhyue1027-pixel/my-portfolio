@@ -1,7 +1,11 @@
 import { createTheme } from '@mui/material/styles'
 
-/** 사이트 전체 글씨체: 조금 얇은 교과서 느낌의 명조 Noto Serif KR 로 통일 (사용자 요청, index.html 에서 Google Fonts 로 불러옴) */
-export const DISPLAY_FONT = '"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif'
+/**
+ * 사이트 전체 글씨체 (index.html 에서 불러옴)
+ * - 영문 · 숫자: 명조 Noto Serif (한글 글자가 없어서 한글은 다음 글씨체로 넘어감)
+ * - 한글: Pretendard Light (사용자 요청, 굵기는 global.css 에서 300 으로 통일)
+ */
+export const DISPLAY_FONT = '"Noto Serif", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
 
 /**
  * 홈 섹션 제목 공통 스타일 (Explore by Category · About Me · Main Skills 가 똑같은 크기·굵기)
@@ -48,7 +52,7 @@ const theme = createTheme({
     },
   },
   typography: {
-    // 사이트 전체 글씨체 = Noto Serif KR (제목 · 메뉴 · 본문 모두 통일)
+    // 사이트 전체 글씨체 = 영문 Noto Serif + 한글 Pretendard Light (제목 · 메뉴 · 본문 모두 통일)
     fontFamily: DISPLAY_FONT,
     h1: { fontFamily: DISPLAY_FONT, fontWeight: 800, letterSpacing: '-0.02em' },
     h2: { fontFamily: DISPLAY_FONT, fontWeight: 700, letterSpacing: '-0.02em' },

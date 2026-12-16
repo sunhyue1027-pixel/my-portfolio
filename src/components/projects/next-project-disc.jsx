@@ -95,7 +95,7 @@ function NextProjectDisc({ project }) {
       <Box ref={stageRef} sx={{ '--p': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', '--next-disc': { xs: 'min(120vw, 90svh)', sm: 'min(84vw, 820px, 100svh)' } }}>
         {/* 위: 다음 프로젝트 이름 */}
         <Box sx={{ position: 'relative', zIndex: 2, px: 2, textAlign: 'center', color: 'var(--color-text-primary)' }}>
-          <Box component="h2" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--heading-pink-strong)', wordBreak: 'keep-all' }}>
+          <Box component="h2" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--color-text-primary)', wordBreak: 'keep-all' }}>
             {project.title}
           </Box>
         </Box>

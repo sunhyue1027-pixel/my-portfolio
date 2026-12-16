@@ -184,7 +184,7 @@ function splitNote(text) {
   return [flat, '']
 }
 
-/** 줄 노트 글씨체: 조금 얇은 교과서 느낌의 명조 (Google Fonts 'Noto Serif KR', index.html 에서 불러옴) */
+/** 줄 노트 글씨체: 사이트 전체와 같음 (영문 Noto Serif · 한글 Pretendard Light) */
 const NOTE_FONT = DISPLAY_FONT // 사이트 전체와 같은 명조
 
 /**

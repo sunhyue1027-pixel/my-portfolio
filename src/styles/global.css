@@ -25,11 +25,11 @@ a:hover {
   color: var(--color-link-hover);
 }
 
-/* 굵은 글씨 없이: 사이트 전체 글씨는 보통 굵기 (사용자 요청 — 컴포넌트마다 적힌 굵기보다 우선) */
+/* 굵은 글씨 없이: 사이트 전체 글씨는 Light(300) 굵기 — 한글 Pretendard Light (사용자 요청, 컴포넌트마다 적힌 굵기보다 우선) */
 *,
 *::before,
 *::after {
-  font-weight: 400 !important;
+  font-weight: 300 !important;
 }
 
 /* 키보드 포커스 표시 (접근성) */
