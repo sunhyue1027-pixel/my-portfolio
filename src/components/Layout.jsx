@@ -2,12 +2,11 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Box from '@mui/material/Box'
 import Navbar from './Navbar'
-import Footer from './Footer'
 import { useMastheadScroll } from '../hooks/use-masthead-scroll'
 
 /**
- * 모든 페이지 공통 틀: 네비게이션 + 페이지 내용(Outlet) + 푸터
- * 푸터가 항상 화면 아래에 붙도록 세로 flex 레이아웃을 사용합니다.
+ * 모든 페이지 공통 틀: 네비게이션 + 페이지 내용(Outlet)
+ * (Contact 아래 푸터 — 로고 · 설명 · 사이트 정보 — 는 사용자 요청으로 삭제)
  */
 function Layout() {
   const { pathname, hash, key } = useLocation()
@@ -33,7 +32,6 @@ function Layout() {
       <Box component="main" sx={{ flex: 1 }}>
         <Outlet />
       </Box>
-      <Footer />
     </Box>
   )
 }
