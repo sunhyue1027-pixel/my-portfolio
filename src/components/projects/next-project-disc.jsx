@@ -91,16 +91,16 @@ function NextProjectDisc({ project }) {
   const ringText = `NEXT PROJECT · ${project.title} · NEXT PROJECT · ${project.title} · `
 
   return (
-    <Box ref={sectionRef} component="section" aria-label="다음 프로젝트" sx={{ position: 'relative', height: `calc(100svh + ${SCROLL_VH}vh)`, borderTop: '1.5px solid var(--color-text-primary)' }}>
-      <Box ref={stageRef} sx={{ '--p': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <Box ref={sectionRef} component="section" aria-label="다음 프로젝트" sx={{ position: 'relative', height: `calc(100svh + ${SCROLL_VH}vh)` }}>{/* 위 구분선 없음 (사용자 요청) */}
+      <Box ref={stageRef} sx={{ '--p': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', '--next-disc': { xs: 'min(120vw, 90svh)', sm: 'min(84vw, 820px, 100svh)' } }}>
         {/* 위: 다음 프로젝트 이름 */}
-        <Box sx={{ position: 'relative', zIndex: 2, pt: { xs: 'calc(44px + 6svh)', sm: 'calc(48px + 8svh)' }, px: 2, textAlign: 'center', color: 'var(--color-text-primary)' }}>
+        <Box sx={{ position: 'relative', zIndex: 2, px: 2, textAlign: 'center', color: 'var(--color-text-primary)' }}>
           <Box component="h2" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(2rem, 6vw, 4.6rem)', lineHeight: 1.05, letterSpacing: '-0.03em', color: 'var(--heading-pink-strong)', wordBreak: 'keep-all' }}>
             {project.title}
           </Box>
         </Box>
 
-        {/* 이름 바로 아래 CD (아랫부분은 화면 밖으로 잘림). 스크롤하면 제자리에서 돌다가 다음 프로젝트로 (누르면 바로) */}
+        {/* 이름 바로 아래 CD, 화면 아래에 반만 보임. 스크롤하면 제자리에서 돌다가 다음 프로젝트로 (누르면 바로) */}
         <Box
           component="button"
           type="button"
@@ -109,18 +109,19 @@ function NextProjectDisc({ project }) {
           sx={{
             position: 'relative',
             flexShrink: 0,
-            mt: { xs: 3, sm: 4 }, // 이름과 가깝게
-            width: { xs: 'min(110vw, 70svh)', sm: 'min(80vw, 760px, 82svh)' },
+            mt: { xs: 2.5, sm: 3 }, // 이름과 가깝게
+            mb: 'calc(var(--next-disc) * -0.5)', // 아래 절반은 화면 밖 → 반만 보임
+            width: 'var(--next-disc)',
             aspectRatio: '1',
             p: 0,
             border: 0,
             borderRadius: '50%',
             background: 'none',
             cursor: 'pointer',
-            // 제자리에서 돌기만 하고 크기는 아주 살짝만 (스크롤 끝까지 1.06배) → 다 내리면 다음 프로젝트
-            transform: 'scale(calc(1 + var(--p) * 0.06))',
+            // 제자리에서 돌기만 하고 크기는 아주 살짝만 (스크롤 끝까지 1.03배) → 다 내리면 다음 프로젝트
+            transform: 'scale(calc(1 + var(--p) * 0.03))',
             transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-            '[data-going] > &': { transform: 'scale(1.08)' },
+            '[data-going] > &': { transform: 'scale(1.04)' },
             '&:focus-visible': { outline: '2px solid var(--color-text-primary)', outlineOffset: 6 },
           }}
         >
