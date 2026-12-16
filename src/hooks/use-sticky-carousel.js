@@ -17,7 +17,19 @@ const ROLL_DEG = 9
 const MOBILE_SPREAD = 0.86
 
 /** 부드럽게 따라가기: 한 프레임마다 남은 거리의 이만큼씩 다가감 (작을수록 더 미끄러지듯 천천히) */
-const EASE = 0.14 // 참고 사이트처럼 약 0.4초 안에 빠르게 넘어가고 끝에서 천천히 멈춤
+/**
+ * 공중에 떠서 넘어가는 움직임 (스프링): 목표 위치 쪽으로 당기는 힘(SPRING)과 속도가 줄어드는 정도(DAMPING)
+ * → 부드럽게 가속했다가 끝에서 살짝 넘칠 듯 사뿐히 멈춤
+ */
+const SPRING = 0.05
+const DAMPING = 0.8
+/** 움직이는 동안 진행 방향으로 기우는 정도 · 최대 각도 (도) */
+const MOVE_TILT = 260
+const MOVE_TILT_MAX = 16
+/** 가만히 있을 때도 둥둥 떠 있는 움직임: 위아래 폭(px) · 기울기(도) · 빠르기 */
+const FLOAT_Y = 7
+const FLOAT_TILT = 1.6
+const FLOAT_SPEED = 0.0011
 
 
 /**
@@ -34,7 +46,7 @@ export const discStepGuards = new WeakMap()
  *   보던 카드는 왼쪽 아래로 비켜납니다. (참고 사이트 배치)
  * - 보고 있는 카드는 조금 크게, 옆 카드는 조금 작게.
  * - 스크롤마다 React 를 다시 그리지 않고 카드 transform 만 직접 바꿉니다. (가운데 카드 번호가 바뀔 때만 state 갱신)
- * - 스크롤 위치에 바로 붙지 않고 목표 위치를 부드럽게 따라가서(EASE) 미끄러지듯 넘어갑니다. (움직임 줄이기 설정이면 바로)
+ * - 스크롤 위치에 바로 붙지 않고 목표 위치를 스프링처럼 따라가서(SPRING) 공중에 떠서 넘어가듯 부드럽게 움직입니다. (움직임 줄이기 설정이면 바로)
  * - 섹션이 화면에 고정된 동안은 휠 한 번(휴대폰은 한 번 밀기)에 CD 한 장씩 차례로 넘어가고, 설명도 함께 바로 바뀝니다.
  * - 마우스로 옆으로 끌어도 CD 가 따라 움직이고, 놓으면 가까운 CD 로 넘어갑니다. (왼쪽으로 끌면 다음 CD)
  *   마지막 장에 도착한 스크롤은 거기서 멈추고, 다 본 뒤 한 번 더 스크롤해야 섹션 밖으로 내려갑니다. (첫 장에서 위로도 같음)
@@ -56,7 +68,8 @@ export function useStickyCarousel(count) {
     if (!section) return undefined
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
-    let current = null // 지금 화면에 그려진 카드 위치 (스크롤 위치를 부드럽게 따라감)
+    let current = null // 지금 화면에 그려진 카드 위치 (스크롤 위치를 스프링처럼 따라감)
+    let velocity = 0 // 한 프레임에 움직이는 양 (카드 몇 장)
 
     /** 스크롤 위치 → 목표 카드 위치 (0 ~ 카드 수 - 1) */
     const readTarget = () => {
@@ -74,27 +87,35 @@ export function useStickyCarousel(count) {
       return cardW * PATH_X[0] * (window.innerWidth < 600 ? MOBILE_SPREAD : 1)
     }
 
-    const render = (position) => {
+    const render = (position, now = 0) => {
       const isMobile = window.innerWidth < 600
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
       const spread = cardW * (isMobile ? MOBILE_SPREAD : 1)
+      const isMoving = Math.abs(velocity) > 0.002 || dragShift !== 0
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return
         const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
-        const o = Math.max(-2.2, Math.min(2.2, offset))
+        const o = Math.max(-4, Math.min(4, offset)) // 지나간 CD 도 곡선을 따라 그대로 화면 밖으로 나감
         const os = Math.max(-1.5, Math.min(1.5, offset)) // 크기는 한 칸 반까지만 바뀜
         const x = spread * (PATH_X[0] * o + PATH_X[1] * o * o)
         const y = spread * (PATH_Y[0] * o + PATH_Y[1] * o * o)
         const scale = 1 + PATH_SCALE[0] * os + PATH_SCALE[1] * os * os
         // 굴러가듯 회전: 오른쪽에서 가운데 → 왼쪽으로 넘어가며 CD 가 조금씩 돎 (참고 사이트: 한 칸에 약 9°)
         const roll = -ROLL_DEG * o
-        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${roll.toFixed(2)}deg) scale(${scale.toFixed(3)})`
-        // 양옆 한 장씩 보이고 (참고 사이트) 그 뒤 CD 는 화면 밖에서 사라짐
-        const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 1.6, 0) * 2)
-        card.style.opacity = String(lineOpacity)
-        card.style.visibility = lineOpacity < 0.02 ? 'hidden' : 'visible'
+        // 공중에 떠 있는 느낌: CD 마다 박자가 조금씩 다르게 위아래로 둥둥 + 살짝 흔들림
+        const phase = now * FLOAT_SPEED + i * 1.7
+        const bob = isMoving ? 0 : Math.sin(phase) * FLOAT_Y
+        const sway = isMoving ? 0 : Math.sin(phase * 0.8 + 1) * FLOAT_TILT
+        // 넘어가는 동안: 진행 방향으로 기울고(공중에서 밀려가듯) 살짝 들림
+        const tiltY = Math.max(-MOVE_TILT_MAX, Math.min(MOVE_TILT_MAX, -velocity * MOVE_TILT))
+        const tiltX = Math.max(-MOVE_TILT_MAX, Math.min(MOVE_TILT_MAX, velocity * MOVE_TILT * 0.5))
+        const lift = 1 + Math.min(Math.abs(velocity) * 1.2, 0.05)
+        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + bob).toFixed(1)}px), 0) perspective(1400px) rotateX(${(tiltX + sway).toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotate(${roll.toFixed(2)}deg) scale(${(scale * lift).toFixed(3)})`
+        // 지나간 CD 도 투명해지지 않고 그대로 보임 (화면 밖으로 나갈 뿐)
+        card.style.opacity = '1'
+        card.style.visibility = distanceFromCenter > 3.5 ? 'hidden' : 'visible'
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
       })
     }
@@ -105,16 +126,29 @@ export function useStickyCarousel(count) {
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex))
     }
 
-    /** 한 프레임: 목표 위치로 조금씩 다가가며 그리고, 아직 덜 왔으면 다음 프레임도 예약 */
-    const tick = () => {
+    /**
+     * 한 프레임: 스프링처럼 목표 위치로 다가가며 그림
+     * - 섹션이 화면에 보이는 동안은 계속 돌아서 CD 가 둥둥 떠 있음 (안 보이면 쉼)
+     */
+    const tick = (now = performance.now()) => {
       frame = 0
       const target = readTarget()
-      if (current === null || reducedMotion.matches) current = target // 처음 · 움직임 줄이기: 바로
-      else current += (target - current) * EASE
-      if (Math.abs(target - current) < 0.0005) current = target
-      render(current + dragShift)
+      if (current === null || reducedMotion.matches) {
+        current = target // 처음 · 움직임 줄이기: 바로
+        velocity = 0
+      } else {
+        velocity = (velocity + (target - current) * SPRING) * DAMPING
+        current += velocity
+        if (Math.abs(target - current) < 0.0005 && Math.abs(velocity) < 0.0005) {
+          current = target
+          velocity = 0
+        }
+      }
+      render(current + dragShift, reducedMotion.matches ? 0 : now)
       updateActive(target + dragShift) // 끄는 중에도 가까운 CD 의 설명으로 바뀜
-      if (current !== target) frame = requestAnimationFrame(tick)
+      const rect = section.getBoundingClientRect()
+      const isVisible = rect.bottom > 0 && rect.top < window.innerHeight
+      if (!reducedMotion.matches && (isVisible || current !== target)) frame = requestAnimationFrame(tick)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(tick)
@@ -158,6 +192,7 @@ export function useStickyCarousel(count) {
       if (index === Math.round(position) && Math.abs(dragShift) > 0.12) index += Math.sign(dragShift)
       index = Math.min(Math.max(index, 0), count - 1)
       if (current !== null) current += dragShift // 놓은 자리에서 부드럽게 이어서 움직이게
+      velocity = 0
       dragShift = 0
       isClickBlocked = true
       setTimeout(() => { isClickBlocked = false }, 80)
@@ -182,7 +217,7 @@ export function useStickyCarousel(count) {
       const next = direction > 0 ? Math.floor(position + 0.001) + 1 : Math.ceil(position - 0.001) - 1
       return next < 0 || next > count - 1 ? null : next
     }
-    /** CD 번호로 바로 스크롤 (CD 는 EASE 로 부드럽게 따라감) */
+    /** CD 번호로 바로 스크롤 (CD 는 스프링으로 부드럽게 따라감) */
     const jumpTo = (index) => {
       const distance = section.offsetHeight - window.innerHeight
       const sectionTop = section.getBoundingClientRect().top + window.scrollY
@@ -275,7 +310,7 @@ export function useStickyCarousel(count) {
       const target = Math.min(Math.max(i, 0), count - 1)
       const distance = section.offsetHeight - window.innerHeight
       const sectionTop = section.getBoundingClientRect().top + window.scrollY
-      // 스크롤은 바로 이동하고, CD 는 EASE 로 부드럽게 따라감
+      // 스크롤은 바로 이동하고, CD 는 스프링으로 부드럽게 따라감
       window.scrollTo({ top: sectionTop + (distance * target) / (count - 1), behavior: 'instant' })
     },
     [count],
