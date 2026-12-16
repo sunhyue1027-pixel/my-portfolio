@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
 
-import { SILVER_CD } from '../disc/disc-gradients'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
 
@@ -10,16 +9,17 @@ const INTRO_SCROLL_VH = 50
 
 /** 바늘(톤암) 각도: 쉬는 자리(CD 밖) ↔ 재생 자리(CD 바깥쪽 홈 위) */
 const ARM_REST_DEG = -6
-const ARM_PLAY_DEG = 24
+const ARM_PLAY_DEG = 31
 /** 끌어서 옮길 수 있는 가장 안쪽 (가운데 라벨에 닿기 전) */
-const ARM_MAX_DEG = 36
+const ARM_MAX_DEG = 42
 /** 바늘 끝이 CD 위에 들어오는 각도: 이보다 크면 재생 */
-const PLAY_MIN_DEG = 16
+const PLAY_MIN_DEG = 25
 /** 키보드 ← → 한 번에 움직이는 각도 */
 const KEY_STEP_DEG = 4
 
-/** 바늘 축 위치 (턴테이블 영역 너비 · 높이 대비) */
-const PIVOT_X = 1.04
+/** 바늘 축 위치 (판 영역 너비 · 높이 대비): 판 오른쪽 검은 띠 위 (ARM_LEFT 116% - 4% + 바늘 너비 16% 의 절반) */
+const ARM_LEFT = '116%'
+const PIVOT_X = 1.2
 const PIVOT_Y = -0.02 + 0.84 * 0.07
 
 /** CD 회전 (한 프레임당 도): 바늘이 올라가 있을 때 기본 속도 / 스크롤 1px 당 더해지는 속도 / 줄어드는 비율 */
@@ -40,18 +40,33 @@ const BARS = Array.from({ length: BAR_COUNT }, (_, i) => ({
 /** 떠오르는 음표 */
 const NOTES = ['♪', '♫', '♬', '♩']
 
-/** CD 가운데 구멍 */
-const DISC_HOLE_MASK = 'radial-gradient(circle, transparent 0 3.5%, #000 4%)'
+/** 턴테이블 본체: 가로로 긴 판 (가로 ÷ 세로) */
+const PLINTH_RATIO = 1.3
+/** 본체 너비: 화면 높이 · 너비에 맞춤 (컴퓨터는 옆 소리 표시 자리를 남기고) */
+const PLAYER_SIZE = { xs: 'min(92vw, 60svh * 1.3)', md: 'min(640px, 66svh * 1.3, 52vw)' }
+/** 판(플래터) 자리: 본체 왼쪽, 세로 가운데 */
+const DECK_LEFT = '5.5%'
+const DECK_WIDTH = '60%'
 
-/** 턴테이블 본체 크기: 화면 높이 · 너비에 맞춤 (컴퓨터는 옆 소리 표시 자리를 남기고) */
-const PLAYER_SIZE = { xs: 'min(86vw, 50svh)', md: 'min(520px, 68svh, 46vw)' }
+/** 호두나무 테두리 (나뭇결 + 빛) */
+const WOOD = [
+  'repeating-linear-gradient(100deg, rgba(0,0,0,0) 0 7px, rgba(0,0,0,0.06) 7px 9px, rgba(0,0,0,0) 9px 16px)',
+  'linear-gradient(135deg, #7A4F2D 0%, #4A2C17 38%, #6B4426 64%, #3E2412 100%)',
+].join(', ')
+
+/** 검은 LP: 가는 홈 + 바깥 가장자리 */
+const VINYL = [
+  'radial-gradient(circle, rgba(0,0,0,0) 0 96%, #0A0909 97% 100%)',
+  'repeating-radial-gradient(circle, #151313 0 1.4px, #232020 1.8px 2.6px)',
+].join(', ')
 
 /** 화면에는 안 보이고 화면 낭독기만 읽는 글씨 */
 const SR_ONLY_SX = { position: 'absolute', width: '1px', height: '1px', p: 0, m: '-1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }
 
 /**
  * 홈 첫 화면 = 턴테이블 인트로 (참고: a24.raviklaassens.com 첫 화면의 CD)
- * - 화면 가운데 갈색 턴테이블. 마우스 휠 · 손가락으로 스크롤하면 CD 가 돌아가고 (위로 올리면 거꾸로),
+ * - 화면 가운데 턴테이블 (참고 핀 두 장을 섞음: 빈티지 턴테이블의 호두나무 · 은빛 판 · 검은 LP · 빨간 라벨 · 은색 톤암 · 속도 다이얼
+ *   + 아크릴 턴테이블의 모서리 나사 · 소리에 맞춰 번지는 노란 빛). 마우스 휠 · 손가락으로 스크롤하면 CD 가 돌아가고 (위로 올리면 거꾸로),
  *   옆에서 이퀄라이저 막대 · 소리 물결 · 음표로 노래가 나오는 것처럼 보여줌. 스크롤을 멈추면 천천히 잦아듦
  * - 처음 스크롤하면 바늘이 CD 위로 내려옴. 바늘을 끌어 CD 밖으로 빼면 소리(막대 · 음표)는 멈추고 CD 만 돎
  * - 인트로를 끝까지 스크롤하면 다음 화면(SEOEUN)으로 넘어감 (usePageSnap, data-page="free")
@@ -251,76 +266,112 @@ function HeroPlayer() {
           }}
         />
 
-        {/* 턴테이블 본체: 정사각형, 맨 위 상단 메뉴와 같은 갈색(--brown) */}
+        {/* 턴테이블 본체 (참고 두 장을 섞음): 호두나무 테두리 + 은빛 아크릴 윗판(모서리 나사) + 검은 LP · 빨간 라벨 + 은색 톤암 · 오른쪽 검은 띠 · 속도 다이얼 */}
         <Box
           sx={{
             position: 'relative',
             flexShrink: 0,
             width: PLAYER_SIZE,
-            aspectRatio: '1',
-            display: 'flex',
-            flexDirection: 'column',
-            bgcolor: 'var(--brown)',
-            borderRadius: { xs: '20px', md: '28px' },
-            overflow: 'hidden',
-            boxShadow: '0 26px 60px rgba(35, 24, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+            aspectRatio: String(PLINTH_RATIO),
+            borderRadius: { xs: '14px', md: '22px' },
+            background: WOOD,
+            boxShadow: '0 30px 70px rgba(35, 24, 21, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(0, 0, 0, 0.25)',
           }}
         >
-          <Box aria-hidden="true" sx={{ height: { xs: '20px', md: '28px' }, flexShrink: 0 }} />
-
-          {/* 본체 장식: 왼쪽 아래 속도 다이얼 + 작은 표시등 (재생 중이면 켜짐) */}
-          <Box aria-hidden="true" sx={{ position: 'absolute', left: '7%', bottom: '7%', display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Box sx={{ width: { xs: 24, md: 32 }, aspectRatio: '1', borderRadius: '50%', bgcolor: '#3A2C28', boxShadow: 'inset 0 0 0 3px rgba(255,255,255,0.12), 0 3px 6px rgba(0,0,0,0.35)' }} />
-            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: isPlaying ? '#F2B8BF' : 'rgba(255,255,255,0.2)', boxShadow: isPlaying ? '0 0 8px #F2B8BF' : 'none', transition: 'all 0.3s ease' }} />
+          {/* 은빛 아크릴 윗판: 비스듬한 유리 반사 */}
+          <Box
+            aria-hidden="true"
+            sx={{
+              position: 'absolute',
+              inset: '3.2%',
+              borderRadius: { xs: '8px', md: '12px' },
+              background: [
+                'linear-gradient(115deg, rgba(255,255,255,0) 32%, rgba(255,255,255,0.55) 40%, rgba(255,255,255,0) 48%)',
+                'linear-gradient(160deg, #F7F6F3 0%, #E6E3DE 55%, #D3CFC8 100%)',
+              ].join(', '),
+              boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.9), inset 0 -8px 18px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.3)',
+            }}
+          >
+            {/* 모서리 나사 (아크릴 턴테이블처럼) */}
+            {[{ top: '4%', left: '2.5%' }, { top: '4%', right: '2.5%' }, { bottom: '4%', left: '2.5%' }, { bottom: '4%', right: '2.5%' }].map((pos) => (
+              <Box key={Object.keys(pos).join() + Object.values(pos).join()} sx={{ position: 'absolute', ...pos, width: '1.8%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle at 35% 35%, #FFFFFF, #9C9890 70%)', boxShadow: '0 0 0 1px rgba(0,0,0,0.15)' }} />
+            ))}
+            {/* 오른쪽 검은 띠: 톤암 받침 (빈티지 턴테이블처럼) */}
+            <Box sx={{ position: 'absolute', left: '71%', width: '13%', top: '5%', bottom: '5%', borderRadius: { xs: '5px', md: '8px' }, background: 'linear-gradient(90deg, #1A1615, #2A2422 50%, #1A1615)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)' }} />
+            {/* 속도 다이얼 33 · 45 (오른쪽 아래) */}
+            <Box sx={{ position: 'absolute', left: '86.5%', bottom: '8%', width: '10%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle at 40% 35%, #FFFFFF, #C9C5BD 55%, #8F8A82)', boxShadow: '0 2px 5px rgba(0,0,0,0.3), inset 0 0 0 2px rgba(0,0,0,0.12)', transform: `rotate(${isPlaying ? 40 : -40}deg)`, transition: 'transform 0.6s ease' }}>
+              <Box sx={{ position: 'absolute', left: '50%', top: '10%', width: '8%', height: '30%', ml: '-4%', borderRadius: 2, bgcolor: '#4D0E12' }} />
+            </Box>
+            <Box sx={{ position: 'absolute', left: '86.5%', width: '10%', bottom: '19.5%', display: 'flex', justifyContent: 'space-between', fontFamily: DISPLAY_FONT, fontSize: { xs: 7, md: 10 }, fontWeight: 800, color: '#5C4F49' }}>
+              <span>33</span>
+              <span>45</span>
+            </Box>
+            {/* 재생 표시등: 빨간 네모 (재생 중이면 켜짐) */}
+            <Box sx={{ position: 'absolute', left: '86.5%', top: '9%', width: '10%', height: '3.2%', borderRadius: '2px', bgcolor: isPlaying ? '#D23A3A' : '#7A2A30', boxShadow: isPlaying ? '0 0 10px rgba(255, 70, 70, 0.75)' : 'inset 0 1px 2px rgba(0,0,0,0.4)', transition: 'all 0.3s ease' }} />
           </Box>
 
-          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', pb: { xs: '20px', md: '28px' } }}>
-            {/* 턴테이블: 판 + CD + 바늘 */}
-            <Box ref={deckRef} sx={{ position: 'relative', width: '64%' }}>
-              <Box sx={{ position: 'relative', width: '100%', aspectRatio: '1', borderRadius: '50%', bgcolor: '#120D0B', p: '5%', boxShadow: '0 14px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.1)' }}>
-                {/* CD: 스크롤하면 돎 (회전은 위 효과에서 직접 transform) */}
-                <Box ref={discRef} aria-hidden="true" sx={{ position: 'relative', width: '100%', height: '100%', borderRadius: '50%', background: SILVER_CD, WebkitMask: DISC_HOLE_MASK, mask: DISC_HOLE_MASK, willChange: 'transform' }}>
-                  <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'repeating-radial-gradient(circle, rgba(255,255,255,0) 0 5px, rgba(255,255,255,0.06) 5px 6px)' }} />
-                  <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: '30%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.55) 0 30%, rgba(255,255,255,0.18) 31% 60%, rgba(255,255,255,0.35) 61% 64%, rgba(255,255,255,0) 65%)' }} />
+          {/* 턴테이블: 판 + LP + 바늘 (왼쪽), 바늘 축은 오른쪽 검은 띠 위 */}
+          <Box ref={deckRef} sx={{ position: 'absolute', left: DECK_LEFT, top: '50%', width: DECK_WIDTH, aspectRatio: '1', transform: 'translateY(-50%)' }}>
+            {/* 음악 소리에 맞춰 판 아래에서 번지는 노란 빛 (반투명 LP 턴테이블처럼) */}
+            <Box aria-hidden="true" sx={{ position: 'absolute', inset: '2%', borderRadius: '50%', boxShadow: '0 0 calc(12px + var(--level) * 80px) calc(var(--level) * 18px) rgba(255, 205, 90, calc(0.1 + var(--level) * 0.6))', transition: 'box-shadow 0.15s linear' }} />
+            {/* 판(플래터): 검정 + 은색 테두리 */}
+            <Box sx={{ position: 'relative', width: '100%', height: '100%', borderRadius: '50%', bgcolor: '#141211', p: '2.5%', boxShadow: '0 12px 26px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #BDB8AF, inset 0 0 0 4px #2A2624' }}>
+              {/* LP: 스크롤하면 돎 (회전은 위 효과에서 직접 transform) */}
+              <Box ref={discRef} aria-hidden="true" sx={{ position: 'relative', width: '100%', height: '100%', borderRadius: '50%', background: VINYL, willChange: 'transform' }}>
+                {/* 빨간 라벨 + 인쇄된 글줄 (돌아가는 게 보이도록) */}
+                <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: '34%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(circle, #5E1419 0 58%, #7A2A30 59% 62%, #4D0E12 63%)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.15)' }}>
+                  <Box sx={{ position: 'absolute', left: '22%', right: '22%', top: '20%', height: '7%', borderRadius: 2, bgcolor: 'rgba(245, 239, 198, 0.85)' }} />
+                  <Box sx={{ position: 'absolute', left: '30%', right: '30%', top: '31%', height: '4%', borderRadius: 2, bgcolor: 'rgba(245, 239, 198, 0.6)' }} />
+                  <Box sx={{ position: 'absolute', left: '26%', right: '40%', bottom: '24%', height: '4%', borderRadius: 2, bgcolor: 'rgba(245, 239, 198, 0.5)' }} />
+                  <Box sx={{ position: 'absolute', right: '18%', top: '46%', width: '9%', aspectRatio: '1', borderRadius: '50%', bgcolor: 'rgba(245, 239, 198, 0.7)' }} />
                 </Box>
-                {/* 가운데 축 */}
-                <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: '5%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', bgcolor: '#C9C2B2', boxShadow: '0 0 0 2px #231815' }} />
               </Box>
+              {/* LP 빛 반사: 돌지 않음 → 진짜 LP 가 도는 느낌 */}
+              <Box aria-hidden="true" sx={{ position: 'absolute', inset: '2.5%', borderRadius: '50%', background: 'conic-gradient(from 35deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.16) 22deg, rgba(255,255,255,0) 48deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.12) 202deg, rgba(255,255,255,0) 228deg)', pointerEvents: 'none' }} />
+              {/* 가운데 축 */}
+              <Box sx={{ position: 'absolute', left: '50%', top: '50%', width: '3.5%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(circle at 35% 35%, #FFFFFF, #9C9890)', boxShadow: '0 0 0 1.5px #231815' }} />
+            </Box>
 
-              {/* 바늘(톤암): 끌어서 CD 위에 올리면 재생, 밖으로 빼면 멈춤. 그냥 누르면 올리기 · 내리기, 키보드는 ← → */}
-              <Box
-                component="button"
-                type="button"
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
-                onClick={handleClick}
-                onKeyDown={handleKeyDown}
-                aria-label={isPlaying ? '바늘: 재생 중 (끌어서 CD 밖으로 빼면 멈춤)' : '바늘: 멈춤 (끌어서 CD 위에 올리면 재생)'}
-                aria-pressed={isPlaying}
-                sx={{
-                  position: 'absolute',
-                  top: '-2%',
-                  left: '100%',
-                  width: '16%',
-                  height: '84%',
-                  ml: '-4%',
-                  p: 0,
-                  border: 0,
-                  background: 'none',
-                  cursor: isDragging ? 'grabbing' : 'grab',
-                  touchAction: 'none',
-                  transformOrigin: '50% 7%',
-                  transform: `rotate(${angle}deg)`,
-                  transition: isDragging ? 'none' : 'transform 0.9s cubic-bezier(0.45, 0, 0.2, 1)',
-                  '&:focus-visible': { outline: '2px solid var(--color-text-primary)', outlineOffset: 2, borderRadius: 2 },
-                  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-                }}
-              >
-                <Box sx={{ position: 'absolute', left: '50%', top: 0, width: '100%', aspectRatio: '1', transform: 'translateX(-50%)', borderRadius: '50%', bgcolor: '#E8E2D6', boxShadow: '0 4px 10px rgba(35,24,21,0.3), inset 0 0 0 4px #B8AE9C' }} />
-                <Box sx={{ position: 'absolute', left: '50%', top: '7%', bottom: '10%', width: '13%', transform: 'translateX(-50%)', borderRadius: 999, bgcolor: '#D8D2C4', boxShadow: '2px 0 0 rgba(35,24,21,0.15)' }} />
-                <Box sx={{ position: 'absolute', left: '50%', bottom: 0, width: '46%', height: '13%', transform: 'translateX(-50%) rotate(-8deg)', borderRadius: '4px', bgcolor: '#4D0E12', boxShadow: '0 3px 6px rgba(35,24,21,0.35)' }} />
+            {/* 바늘(톤암): 끌어서 LP 위에 올리면 재생, 밖으로 빼면 멈춤. 그냥 누르면 올리기 · 내리기, 키보드는 ← → */}
+            <Box
+              component="button"
+              type="button"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onClick={handleClick}
+              onKeyDown={handleKeyDown}
+              aria-label={isPlaying ? '바늘: 재생 중 (끌어서 LP 밖으로 빼면 멈춤)' : '바늘: 멈춤 (끌어서 LP 위에 올리면 재생)'}
+              aria-pressed={isPlaying}
+              sx={{
+                position: 'absolute',
+                top: '-2%',
+                left: ARM_LEFT,
+                width: '16%',
+                height: '84%',
+                ml: '-4%',
+                p: 0,
+                border: 0,
+                background: 'none',
+                cursor: isDragging ? 'grabbing' : 'grab',
+                touchAction: 'none',
+                transformOrigin: '50% 7%',
+                transform: `rotate(${angle}deg)`,
+                transition: isDragging ? 'none' : 'transform 0.9s cubic-bezier(0.45, 0, 0.2, 1)',
+                filter: 'drop-shadow(3px 6px 5px rgba(0, 0, 0, 0.35))',
+                '&:focus-visible': { outline: '2px solid var(--color-text-primary)', outlineOffset: 2, borderRadius: 2 },
+                '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+              }}
+            >
+              {/* 축 받침: 은색 원 + 검은 고리, 위쪽 무게추 */}
+              <Box sx={{ position: 'absolute', left: '50%', top: '-9%', width: '44%', height: '11%', transform: 'translateX(-50%)', borderRadius: '4px', background: 'linear-gradient(90deg, #3A3533, #6B6460 50%, #3A3533)' }} />
+              <Box sx={{ position: 'absolute', left: '50%', top: 0, width: '100%', aspectRatio: '1', transform: 'translateX(-50%)', borderRadius: '50%', background: 'radial-gradient(circle at 38% 35%, #FFFFFF, #CFCAC2 45%, #8F8A82 100%)', boxShadow: 'inset 0 0 0 3px #2A2624' }} />
+              {/* 은색 막대 */}
+              <Box sx={{ position: 'absolute', left: '50%', top: '7%', bottom: '11%', width: '10%', transform: 'translateX(-50%)', borderRadius: 999, background: 'linear-gradient(90deg, #8F8A82, #F2F0EC 45%, #A9A49C)' }} />
+              {/* 헤드셸: 검정 + 은색 손잡이 */}
+              <Box sx={{ position: 'absolute', left: '50%', bottom: 0, width: '50%', height: '15%', transform: 'translateX(-50%) rotate(-10deg)', borderRadius: '3px', background: 'linear-gradient(90deg, #121010, #2E2927)' }}>
+                <Box sx={{ position: 'absolute', right: '-42%', top: '20%', width: '45%', height: '14%', borderRadius: 2, bgcolor: '#D8D4CC' }} />
               </Box>
             </Box>
           </Box>

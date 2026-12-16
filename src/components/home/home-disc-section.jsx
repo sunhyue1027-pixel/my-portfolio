@@ -5,7 +5,7 @@ import Box from '@mui/material/Box'
 import DiscCarousel, { FLIP_MS } from '../disc/disc-carousel'
 import { useAboutDiscItems } from '../about/about-carousel'
 import ProfileDialog from '../about/profile-dialog'
-import ProjectDialog from './project-dialog'
+
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { useProjectDiscItems } from './home-projects-section'
 import { HOME_TITLE_SX } from '../../theme/theme'
@@ -46,9 +46,7 @@ function HomeDiscSection() {
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const { basicInfo } = usePortfolio().aboutMeData
   const aboutItems = useAboutDiscItems(() => setIsProfileOpen(true))
-  // 프로젝트 창: 닫히는 동안에도 내용이 남도록 마지막 프로젝트는 유지하고 열림 여부만 따로
-  const [projectView, setProjectView] = useState({ isOpen: false, project: null, index: 0 })
-  const projects = useProjectDiscItems((project, index) => setProjectView({ isOpen: true, project, index }))
+  const projects = useProjectDiscItems() // 가운데 CD 를 누르면 프로젝트 페이지로
 
   // 주소의 #about · #projects 가 바뀌면 그 탭으로 (상단 메뉴 About Me · Projects)
   // CD 섹션을 보고 있던 중이면 탭 버튼처럼 뒤집히며 바뀌고, 다른 곳에서 왔으면 바로 바뀜
@@ -155,13 +153,6 @@ function HomeDiscSection() {
       />
       {/* Elsie(Profile) CD 를 누르면 뜨는 프로필 창 */}
       <ProfileDialog open={isProfileOpen} onClose={() => setIsProfileOpen(false)} basicInfo={basicInfo} />
-      {/* Projects CD 의 View 를 누르면 뜨는 프로젝트 창 */}
-      <ProjectDialog
-        open={projectView.isOpen}
-        project={projectView.project}
-        counter={`${String(projectView.index + 1).padStart(2, '0')} / ${String(projects.projects.length).padStart(2, '0')}`}
-        onClose={() => setProjectView((prev) => ({ ...prev, isOpen: false }))}
-      />
     </>
   )
 }

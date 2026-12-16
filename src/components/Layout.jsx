@@ -21,7 +21,7 @@ function Layout() {
   useEffect(() => {
     const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
     if (target) target.scrollIntoView()
-    else window.scrollTo(0, 0)
+    else window.scrollTo({ top: 0, behavior: 'instant' }) // 다음 프로젝트로 넘어갈 때 긴 페이지를 거슬러 올라가는 움직임 없이 바로 맨 위
   }, [pathname, hash, key])
 
   return (
