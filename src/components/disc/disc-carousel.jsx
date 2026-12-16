@@ -29,7 +29,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * - 화면이 고정된 채 세로로 스크롤하면 CD 가 완만한 선을 따라 넘어갑니다. 다음 CD 는 오른쪽 위, 지난 CD 는 왼쪽 아래에 늘 조금씩 보임 (useStickyCarousel)
  * - 가운데 CD 의 이름 · 설명은 화면 왼쪽 위 줄 노트에 큰 글씨로 적힘 (참고 사이트의 왼쪽 위 정보표 자리)
  * - 가운데 온 CD 둘레에 가는 검은 손그림 선. 마우스를 올리면 CD 는 그대로, 둘레 선만 돎 (CdDisc)
- * - 가운데 CD 에 마우스를 올리면 CD 가 마우스를 따라 살짝 움직임 (마우스가 있는 화면만)
+ * - 마우스를 움직이면 CD 들이 제자리에서 마우스 쪽으로 살짝 기울어짐 (마우스가 있는 화면만)
  * - CD 는 스크롤로만 넘어갑니다. 가운데 CD 에 주소(to)가 있으면 그 페이지로, onOpen 이 있으면 창을 엽니다.
  * - tabs 가 있으면 제목 대신 탭이 나란히 보이고, flipPhase 로 CD 가 뒤집히며 바뀌는 효과를 줍니다.
  *
@@ -69,7 +69,8 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
       sx={{ position: 'relative', height: `calc(100svh + ${Math.max(count - 1, 0) * stepVh}vh)`, bgcolor: colors.bg }}
     >
       {/* 화면에 고정되는 무대 (--disc: CD 지름, --cx · --cy: 가운데 CD 중심) */}
-      <Box sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE, '--cx': CENTER_X, '--cy': CENTER_Y }}>
+      {/* 마우스를 움직이면 CD 들이 제자리에서 마우스 쪽으로 살짝 기울어짐 (--tilt-x · --tilt-y: -1 ~ 1) */}
+      <Box onPointerMove={tiltToPointer} onPointerLeave={resetTilt} sx={{ position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', '--disc': DISC_SIZE, '--cx': CENTER_X, '--cy': CENTER_Y, '--tilt-x': 0, '--tilt-y': 0 }}>
         {/* 섹션 제목: About Me · Projects 탭은 브라운 상단 메뉴 가운데로 옮겨서(Navbar), 여기서는 화면 낭독기용 제목만 */}
         <Box component="h2" id={titleId} sx={tabs ? SR_ONLY_SX : { position: 'absolute', zIndex: 20, top: 64, left: 0, right: 0, m: 0, textAlign: 'center', ...titleSx }}>
           {title}
@@ -123,11 +124,11 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
                         : canOpen
                           ? { component: 'button', type: 'button', onClick: item.onOpen, 'aria-label': `${item.label} 자세히 보기` }
                           : { component: 'div' })}
-                      onPointerMove={isActive ? followPointer : undefined}
-                      onPointerLeave={resetFollow}
                       sx={{
                         display: 'block', width: '100%', p: 0, border: 0, background: 'none', cursor: isLink || canOpen ? 'pointer' : 'default', color: 'inherit', textDecoration: 'none', borderRadius: '50%', WebkitTapHighlightColor: 'transparent',
-                        transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+                        // 제자리에서 마우스 쪽으로 기울기 (위치는 그대로, 방향만 따라감)
+                        transform: `perspective(1400px) rotateX(calc(var(--tilt-y) * ${-TILT_DEG}deg)) rotateY(calc(var(--tilt-x) * ${TILT_DEG}deg))`,
+                        transition: 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)',
                         '&:focus-visible': { outline: `2px solid ${colors.ink}`, outlineOffset: 6 },
                         '& [data-disc-pill]': { opacity: isActive ? 1 : 0, transition: 'opacity 0.3s ease' },
                         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
@@ -150,24 +151,23 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
   )
 }
 
-/** 마우스를 따라 움직이는 정도: CD 크기 대비 (가운데에서 끝까지 옮기면 CD 의 FOLLOW 만큼) */
-const FOLLOW = 0.14
+/** 마우스 쪽으로 기우는 최대 각도 (도) */
+const TILT_DEG = 12
 
 /**
- * 가운데 CD 에 마우스를 올리면 CD 가 마우스 쪽으로 살짝 끌려옴 (마우스만, 손가락 터치는 제외)
- * - 기준은 움직이지 않는 li 의 위치 (CD 가 움직여도 계산이 흔들리지 않게)
+ * 마우스 위치(화면 가운데 기준 -1 ~ 1)를 무대에 적어 둠 → 모든 CD 가 제자리에서 그쪽으로 살짝 기울어짐 (참고 사이트)
+ * - 마우스만 (손가락 터치는 제외), 움직임 줄이기 설정이면 안 함
  */
-function followPointer(event) {
+function tiltToPointer(event) {
   if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const target = event.currentTarget
-  const rect = target.closest('li').getBoundingClientRect()
-  const dx = (event.clientX - (rect.left + rect.width / 2)) / rect.width
-  const dy = (event.clientY - (rect.top + rect.height / 2)) / rect.height
-  target.style.transform = `translate3d(${(dx * FOLLOW * rect.width).toFixed(1)}px, ${(dy * FOLLOW * rect.height).toFixed(1)}px, 0) rotate(${(dx * 6).toFixed(2)}deg)`
+  const stage = event.currentTarget
+  stage.style.setProperty('--tilt-x', ((event.clientX / window.innerWidth - 0.5) * 2).toFixed(3))
+  stage.style.setProperty('--tilt-y', ((event.clientY / window.innerHeight - 0.5) * 2).toFixed(3))
 }
-/** 마우스가 나가면 제자리로 */
-function resetFollow(event) {
-  event.currentTarget.style.transform = ''
+/** 마우스가 무대를 나가면 똑바로 */
+function resetTilt(event) {
+  event.currentTarget.style.setProperty('--tilt-x', '0')
+  event.currentTarget.style.setProperty('--tilt-y', '0')
 }
 
 /**
