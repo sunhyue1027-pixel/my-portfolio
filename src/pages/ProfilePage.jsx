@@ -11,6 +11,13 @@ const RULE = 'var(--color-border-strong)'
 /** 노트 위 작은 영문 라벨 (ABOUT · SKILLS) */
 const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT, pb: { xs: 1, sm: 1.25 }, borderBottom: `1px solid ${TEXT}` }
 
+/** 넓은 화면 한 줄: 왼쪽 380px(ABOUT) · 가운데 빈칸 · 오른쪽 380px(SKILLS), 줄은 전체 너비로 이어짐 */
+const WIDE_ROW_SX = { display: 'grid', gridTemplateColumns: 'minmax(0, 380px) 1fr minmax(0, 380px)', alignItems: 'baseline', columnGap: 4, py: 1.5, borderBottom: `1px solid ${RULE}`, fontSize: 17 }
+/** 넓은 화면 위 라벨 글씨 (줄은 행이 그림) */
+const LABEL_TEXT_SX = { fontFamily: DISPLAY_FONT, fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase' }
+/** 넓은 화면에서 스킬 한 줄에 놓는 개수 */
+const SKILLS_PER_LINE = 4
+
 /** 스킬 줄 노트: 이름을 이어 쓰고 줄마다 가는 줄 (왼쪽 노트 한 줄 높이와 맞춰 3em 간격) */
 const SKILL_LINES_SX = {
   m: 0,
@@ -38,8 +45,8 @@ function NoteRow({ label, value }) {
 /**
  * 프로필 페이지 (/profile) — 홈 About Me 의 MY CD 를 누르면 옴 (프로젝트 페이지와 같은 글씨체 · 색)
  * - 가운데 제목 'Profile' → 밑줄
- * - 왼쪽 줄 노트: 이름 · 나이 · 경력 (값은 줄 오른쪽 끝에)
- * - 오른쪽 줄 노트: 스킬 이름을 일렬로 이어서 2~3줄 (가운데는 비움)
+ * - 줄 노트는 왼쪽 끝부터 오른쪽 끝까지 이어지고, 글씨만 양쪽 끝에: 왼쪽 이름 · 나이 · 경력, 오른쪽 스킬 (가운데는 비움)
+ * - 휴대폰은 ABOUT · SKILLS 를 위아래로
  */
 function ProfilePage() {
   const { basicInfo, skills } = usePortfolio().aboutMeData
@@ -48,6 +55,11 @@ function ProfilePage() {
     { label: '나이', value: basicInfo.age || '2006년생 (만 20세)' },
     { label: '경력', value: basicInfo.experience || '신입' },
   ].filter((row) => row.value)
+  // 스킬 이름을 한 줄에 4개씩 (넓은 화면 오른쪽 끝에 줄마다)
+  const skillNames = skills.map((skill) => skill.name)
+  const skillLines = []
+  for (let i = 0; i < skillNames.length; i += SKILLS_PER_LINE) skillLines.push(skillNames.slice(i, i + SKILLS_PER_LINE).join(' · '))
+  const rowCount = Math.max(infoRows.length, skillLines.length)
 
   return (
     <Box component="article" aria-labelledby="profile-title" sx={{ color: TEXT, minHeight: 'calc(100svh - 48px)' }}>
@@ -60,18 +72,39 @@ function ProfilePage() {
           <Box aria-hidden="true" sx={{ mt: { xs: 2, md: 2.5 }, borderTop: `1px solid ${TEXT}` }} />
         </Box>
 
-        {/* 같은 높이에서 시작: 왼쪽 기본 정보 노트 · 가운데는 비우고 · 오른쪽 스킬 노트 */}
-        <Box sx={{ mt: { xs: 6, md: 9 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 380px) 1fr minmax(0, 380px)' }, gridTemplateAreas: { xs: '"info" "skills"', md: '"info . skills"' }, alignItems: 'start', gap: { xs: 6, md: 4 } }}>
-          <Box component="section" aria-labelledby="profile-info" sx={{ gridArea: 'info' }}>
-            <Box id="profile-info" sx={LABEL_SX}>About</Box>
+        {/* 넓은 화면: 줄은 왼쪽 끝부터 오른쪽 끝까지 이어지고, 글씨만 양쪽 끝에 (왼쪽 ABOUT · 오른쪽 SKILLS, 가운데는 비움) */}
+        <Box sx={{ display: { xs: 'none', md: 'block' }, mt: 9 }}>
+          <Box sx={{ ...WIDE_ROW_SX, py: 0, pb: 1.25, borderBottom: `1px solid ${TEXT}` }}>
+            <Box id="profile-info" sx={LABEL_TEXT_SX}>About</Box>
+            <Box id="profile-skills" sx={{ ...LABEL_TEXT_SX, gridColumn: 3, textAlign: 'right' }}>Skills</Box>
+          </Box>
+          <Box component="ul" aria-labelledby="profile-info" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+            {Array.from({ length: rowCount }, (_, i) => (
+              <Box component="li" key={i} sx={WIDE_ROW_SX}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                  {infoRows[i] && (
+                    <>
+                      <span>{infoRows[i].label}</span>
+                      <span>{infoRows[i].value}</span>
+                    </>
+                  )}
+                </Box>
+                <Box sx={{ gridColumn: 3, textAlign: 'right' }}>{skillLines[i] ?? ''}</Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+
+        {/* 휴대폰: 옆에 놓을 자리가 없어서 ABOUT · SKILLS 노트를 위아래로 */}
+        <Box sx={{ display: { xs: 'grid', md: 'none' }, mt: 6, gap: 6 }}>
+          <Box component="section">
+            <Box sx={LABEL_SX}>About</Box>
             <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
               {infoRows.map((row) => <NoteRow key={row.label} label={row.label} value={row.value} />)}
             </Box>
           </Box>
-
-          <Box component="section" aria-labelledby="profile-skills" sx={{ gridArea: 'skills' }}>
-            <Box id="profile-skills" sx={LABEL_SX}>Skills</Box>
-            {/* 스킬 이름만 일렬로 이어서 2~3줄 (분야 글씨 없음), 왼쪽 노트와 같은 줄 간격 */}
+          <Box component="section">
+            <Box sx={LABEL_SX}>Skills</Box>
             <Box component="p" sx={SKILL_LINES_SX}>
               {skills.map((skill) => skill.name).join(' · ')}
             </Box>
