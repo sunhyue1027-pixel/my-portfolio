@@ -147,8 +147,6 @@ function HomeDiscSection() {
         items={isProjects ? projects.items : aboutItems}
         emptyText={isProjects ? projects.message : ''}
         colors={COLORS}
-        hasPanel={false} // About Me · Projects 둘 다 CD 만 (프로젝트 정보는 View 로 여는 창에)
-        hasLabel={false} // 프로젝트 이름은 CD 아래 글씨 덩어리 안에 있음
         layout={isProjects ? 'zoom' : 'line'} // Projects: 스크롤하면 보던 프로젝트가 확대되며 사라지고 다음 프로젝트가 나타남
       />
       {/* Elsie(Profile) CD 를 누르면 뜨는 프로필 창 */}

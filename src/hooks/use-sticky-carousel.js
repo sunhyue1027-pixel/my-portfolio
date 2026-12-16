@@ -10,9 +10,11 @@ const MAX_SCALE = 1.05
 /** 휴대폰 */
 const MAX_SCALE_MOBILE = 1.03
 /** 옆 카드 크기 배율 (참고 사이트처럼 가운데와 크게 차이 나지 않게) */
-const MIN_SCALE = 0.85
-/** 카드 중심 사이 거리 (카드 너비 대비) — 거의 붙어 보이게 */
-const SPACING_RATIO = 1.05
+const MIN_SCALE = 0.88
+/** 카드 중심 사이 거리 (카드 너비 대비): 참고 사이트처럼 거의 붙어서, 옆 CD 가 화면 가장자리에 늘 조금씩 보이게 */
+const SPACING_RATIO = 1.1
+/** 휴대폰: 화면이 좁아서 더 가깝게 (옆 CD 가 양쪽 가장자리에 걸쳐 보이게) */
+const SPACING_RATIO_MOBILE = 0.88
 /** 기울기 (도): 다음 카드는 오른쪽 위로 완만하게 */
 const SLOPE_DEG = 17
 /** 휘는 정도 (카드 간격 대비): 양쪽 끝이 조금씩 더 위로 → 다음 카드는 더 높이, 지난 카드는 덜 낮게 */
@@ -22,7 +24,6 @@ const EASE = 0.07
 
 /** 확대 넘김(zoom): 보던 카드는 이만큼 커지며 사라지고, 다음 카드는 작은 크기에서 커지며 나타남 */
 const ZOOM_OUT_SCALE = 1.9
-const ZOOM_IN_SCALE = 0.55
 
 /**
  * 섹션 요소 → (방향) => 캐러셀이 이 입력을 직접 처리하는지 (한 화면씩 넘기는 usePageSnap 이 물어봄)
@@ -75,7 +76,7 @@ export function useStickyCarousel(count, layout = 'line') {
       // 보고 있는 카드는 크게(MAX_SCALE), 지나갔거나 아직 안 본 카드는 작게(MIN_SCALE)
       const maxScale = isMobile ? MAX_SCALE_MOBILE : MAX_SCALE
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
-      const spacing = cardW * SPACING_RATIO
+      const spacing = cardW * (isMobile ? SPACING_RATIO_MOBILE : SPACING_RATIO)
       const angle = (SLOPE_DEG * Math.PI) / 180
       const dirX = Math.cos(angle)
       const dirY = Math.sin(angle)
@@ -83,15 +84,14 @@ export function useStickyCarousel(count, layout = 'line') {
       cardRefs.current.forEach((card, i) => {
         if (!card) return
         const offset = i - position
-        if (layout === 'zoom') {
-          // 확대 넘김: 지나간 카드(음수)는 커지며 앞으로 사라지고, 다음 카드(양수)는 작게 뒤에서 커지며 나타남
-          const isPassed = offset < 0
-          const zoomScale = isPassed ? 1 + -offset * (ZOOM_OUT_SCALE - 1) : Math.max(1 - offset * (1 - ZOOM_IN_SCALE), 0.2)
-          const zoomOpacity = Math.max(0, Math.min(1, isPassed ? 1 + offset * 1.15 : 1 - offset * 1.3))
+        if (layout === 'zoom' && offset < 0) {
+          // 확대 넘김: 지나간 카드는 커지며 앞으로 사라짐. 다음 카드들은 아래 line 배치대로 오른쪽 위에 조금씩 보이다 가운데로 옴
+          const zoomScale = 1 + -offset * (ZOOM_OUT_SCALE - 1)
+          const zoomOpacity = Math.max(0, Math.min(1, 1 + offset * 1.15))
           card.style.transform = `translate3d(-50%, -50%, 0) scale(${zoomScale.toFixed(3)})`
           card.style.opacity = zoomOpacity.toFixed(3)
           card.style.visibility = zoomOpacity < 0.02 ? 'hidden' : 'visible' // 다 사라진 카드가 가운데 CD 클릭을 가로채지 않게
-          card.style.zIndex = String(isPassed ? 12 : 10 - Math.round(offset * 3))
+          card.style.zIndex = '12'
           return
         } // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
@@ -101,7 +101,8 @@ export function useStickyCarousel(count, layout = 'line') {
         const scale = MIN_SCALE + nearness * (maxScale - MIN_SCALE)
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`
         // 바로 옆 카드까지는 선명하게 (참고 사이트), 두 칸째부터 사라짐
-        const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 1, 0))
+        // 바로 옆 CD 는 선명하게, 두 칸째부터 천천히 사라짐 (스크롤하는 동안에도 옆 CD 가 늘 보이게)
+        const lineOpacity = Math.max(0, 1 - Math.max(distanceFromCenter - 1.2, 0) * 1.25)
         card.style.opacity = String(lineOpacity)
         card.style.visibility = lineOpacity < 0.02 ? 'hidden' : 'visible'
         card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))

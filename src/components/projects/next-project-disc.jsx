@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import Box from '@mui/material/Box'
 
-import { DISC_GRADIENTS } from '../disc/disc-gradients'
+import { SILVER_CD } from '../disc/disc-gradients'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /** 이 섹션 안에서 스크롤하는 길이(vh): 끝까지 내리면 다음 프로젝트로 넘어감 */
@@ -137,13 +137,13 @@ function NextProjectDisc({ project, index, total }) {
           }}
         >
           {/* 도는 판: 색 + 홈 + 둘레 글씨 */}
-          <Box ref={discRef} aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: DISC_GRADIENTS[index % DISC_GRADIENTS.length], WebkitMask: HOLE_MASK, mask: HOLE_MASK, boxShadow: '0 -20px 60px rgba(35, 24, 21, 0.25)', willChange: 'transform' }}>
+          <Box ref={discRef} aria-hidden="true" sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: SILVER_CD /* 모든 CD 은빛으로 통일 */, WebkitMask: HOLE_MASK, mask: HOLE_MASK, boxShadow: '0 -20px 60px rgba(35, 24, 21, 0.25)', willChange: 'transform' }}>
             <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'repeating-radial-gradient(circle, rgba(255,255,255,0) 0 4px, rgba(255,255,255,0.06) 4px 5px)' }} />
             <Box component="svg" viewBox="0 0 200 200" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
               <defs>
                 <path id={`next-ring-${project.id}`} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
               </defs>
-              <text style={{ fontFamily: DISPLAY_FONT, fontSize: 7.2, fontWeight: 800, letterSpacing: 1.6, fill: index % DISC_GRADIENTS.length === 1 ? 'rgba(35, 24, 21, 0.72)' : 'rgba(255, 255, 255, 0.85)' /* 밝은 하늘색 CD 는 진한 글씨 */ }}>
+              <text style={{ fontFamily: DISPLAY_FONT, fontSize: 7.2, fontWeight: 800, letterSpacing: 1.6, fill: 'rgba(35, 24, 21, 0.72)' /* 은빛 CD 위 진한 글씨 */ }}>
                 <textPath href={`#next-ring-${project.id}`}>{ringText.toUpperCase()}</textPath>
               </text>
             </Box>

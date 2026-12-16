@@ -41,7 +41,7 @@ const HOLE = 8
  * - 둥근 판 위에 그림(image) 또는 색(background) + 글씨(children), 가운데 은색 고리와 뚫린 구멍, 은은한 무지갯빛 반사
  * - 비스듬히 기울어진 입체(perspective)로 보여줍니다.
  * - isHighlighted 이면 둘레에 손으로 그린 검은 선이 그려집니다. (스크롤로 가운데 온 CD)
- * - 마우스를 올리면 CD 판과 둘레 선이 빙글빙글 돌아갑니다. (빛 반사는 그대로라 진짜 CD 가 도는 느낌, 떼면 그 자리에서 멈춤)
+ * - 마우스를 올리면 CD 는 그대로 있고 둘레 선만 빙글빙글 돌아갑니다. (참고 사이트, 떼면 그 자리에서 멈춤)
  *
  * @param {string} [background] - 판 배경 (CSS 색 · 그라데이션)
  * @param {string} [image] - 판 전체를 덮는 그림 주소
@@ -64,7 +64,7 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
         aspectRatio: '1',
         transform: isClear ? 'perspective(1100px) rotateX(10deg) rotateY(-6deg) rotateZ(-3deg)' : 'perspective(1100px) rotateX(24deg) rotateY(-14deg) rotateZ(-6deg)',
         transformStyle: 'preserve-3d',
-        // 마우스를 올리면 판 · 둘레 선이 돎 (마우스가 있는 화면만)
+        // 마우스를 올리면 둘레 선만 돎 (마우스가 있는 화면만)
         '@media (hover: hover)': { '&:hover [data-cd-spin]': { animationPlayState: 'running' } },
       }}
     >
@@ -80,8 +80,8 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           mask: holeMask,
         }}
       >
-        {/* 도는 판: 색 · 그림 · 글씨 (마우스를 올리면 회전) */}
-        <Box data-cd-spin sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background, ...spinSx(1.8) }}>
+        {/* 판: 색 · 그림 · 글씨 (CD 는 돌지 않음 — 마우스를 올리면 둘레 선만 돎) */}
+        <Box sx={{ position: 'absolute', inset: 0, borderRadius: '50%', background }}>
         {image && isClear && (
           <>
             {/* 그림이 잘 보이는 CD: 색 판(background) 위 가는 CD 홈(동심원) + 은은한 빛 반사 */}
@@ -172,7 +172,7 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
           sx={{
             fill: 'none',
             stroke: scribbleColor,
-            strokeWidth: 1.6,
+            strokeWidth: 0.55, // 가는 선 (참고 사이트)
             strokeLinecap: 'round',
             strokeLinejoin: 'round',
             strokeDasharray: 1,

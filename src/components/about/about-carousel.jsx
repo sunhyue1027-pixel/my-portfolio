@@ -1,22 +1,21 @@
 import Box from '@mui/material/Box'
 
-import { BLUE_CD, BROWN_CD, RED_CD, SOIL_CD } from '../disc/disc-gradients'
+import { SILVER_CD } from '../disc/disc-gradients'
 import DiscPill from '../disc/disc-pill'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /** Pinterest 팔레트 (colors.css 와 같은 값) */
 const INK = '#231815' // Java Brown: 글씨
-const CREAM = '#FFFFFF' // Transparent Yellow: 어두운 CD 위 글씨
 
-/** 1번 Profile CD: Sceptre Red */
-const PROFILE = { background: RED_CD, ink: CREAM }
+/** 1번 Profile CD: 모든 CD 는 은빛으로 통일 (사용자 요청), 글씨는 진한 색 */
+const PROFILE = { background: SILVER_CD, ink: INK }
 
-/** 소개 섹션 id → 영문 제목 · CD 판 색 · 판 위 글씨 색 (어두운 CD 는 밝은 글씨) — 2 · 3 · 4번 CD */
+/** 소개 섹션 id → 영문 제목 · CD 판 · 판 위 글씨 색 — 2 · 3 · 4번 CD */
 const CHAPTERS = {
-  'dev-story': { label: 'Design Story', background: BLUE_CD, ink: INK },
-  philosophy: { label: 'Philosophy', background: SOIL_CD, ink: CREAM },
-  personal: { label: 'Personal', background: BROWN_CD, ink: CREAM },
+  'dev-story': { label: 'Design Story', background: SILVER_CD, ink: INK },
+  philosophy: { label: 'Philosophy', background: SILVER_CD, ink: INK },
+  personal: { label: 'Personal', background: SILVER_CD, ink: INK },
 }
 
 /** CD 판 위 큰 제목 (구멍 위쪽, 참고 사이트의 'Backrooms' 글씨 자리) */
@@ -28,10 +27,10 @@ function DiscTitle({ children, top = '17%', color = INK }) {
   )
 }
 
-/** 설명 글 (CD 아래 배경) */
+/** 설명 글 (왼쪽 위 줄 노트에 적힘 — 글씨 크기 · 줄 간격은 노트가 정함) */
 function DescriptionText({ children }) {
   return (
-    <Box component="p" sx={{ m: 0, mx: 'auto', maxWidth: 760, fontSize: { xs: 14, sm: 16, lg: 17 }, fontWeight: 500, lineHeight: { xs: 1.55, sm: 1.65 }, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
+    <Box component="p" sx={{ m: 0, whiteSpace: 'pre-line', wordBreak: 'keep-all' }}>
       {children}
     </Box>
   )
@@ -40,8 +39,8 @@ function DescriptionText({ children }) {
 /**
  * 홈 About Me 탭의 소개 CD 4장 (참고: a24.raviklaassens.com) — HomeDiscSection 의 DiscCarousel 에 넣을 목록
  * - Profile(영어 이름, 누르면 프로필 창) →Design Story → Philosophy → Personal
- * - CD 판은 진짜 CD 처럼 빛이 도는 그라데이션, 한 장에 한 색 (Sceptre Red · Cerulean Blue · Potting Soil · Java Brown)
- * - 모든 CD 의 설명은 위 · 아래로 나누지 않고 CD 아래에 한 번에 보입니다.
+ * - CD 판은 모두 은빛 CD (SILVER_CD)
+ * - 설명은 화면 왼쪽 위 줄 노트에 적힙니다. (DiscCarousel)
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
  * @param {() => void} [onOpenProfile] - Profile(Elsie) CD 를 누르면 실행 (프로필 창 열기)
  * @returns {import('../disc/disc-carousel').DiscItem[]}
