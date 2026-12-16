@@ -33,10 +33,9 @@ function DiscTitle({ children, top = '17%', color = INK }) {
  * - CD 판은 모두 은빛 CD (SILVER_CD)
  * - 설명(글자)은 첫 문장은 왼쪽 위, 다음 문장은 오른쪽 아래 줄 노트에 적힙니다. (DiscCarousel)
  * - 데이터는 PortfolioContext (About Me 기본 정보 + 소개 섹션)
- * @param {() => void} [onOpenProfile] - Profile(Elsie) CD 를 누르면 실행 (프로필 창 열기)
  * @returns {import('../disc/disc-carousel').DiscItem[]}
  */
-export function useAboutDiscItems(onOpenProfile) {
+export function useAboutDiscItems() {
   const { basicInfo, sections } = usePortfolio().aboutMeData
 
   return [
@@ -55,7 +54,7 @@ export function useAboutDiscItems(onOpenProfile) {
         ),
       },
       // 가운데 온 이 CD 를 누르면 프로필 창(이름 · 경력 · 나이)이 열림
-      onOpen: onOpenProfile,
+      to: '/profile', // 가운데 온 MY CD 를 누르면 프로필 페이지로 (이름 · 나이 · 경력 · 스킬)
       // Hero 한 줄 소개와 겹치지 않게 CD 전용 짧은 소개 (CD 아래에 한 번에)
       description: basicInfo.discIntro || basicInfo.tagline,
     },

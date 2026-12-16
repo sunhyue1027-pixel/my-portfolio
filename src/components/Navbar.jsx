@@ -32,6 +32,7 @@ function useCurrentTab() {
     return () => window.removeEventListener('disc-tab', update)
   }, [])
   if (pathname.startsWith('/projects')) return 'projects'
+  if (pathname.startsWith('/profile')) return 'about'
   return pathname === '/' ? homeTab : null
 }
 
