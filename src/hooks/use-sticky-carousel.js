@@ -5,12 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * 가운데 CD 가 크고, 다음 CD 는 오른쪽 위(화면 밖으로 반쯤), 지난 CD 는 왼쪽 아래.
  * 완만하게(약 17°) 올라가며 살짝 휘는 선 위에 CD 가 거의 붙어서 놓임.
  */
-/** 보고 있는(가운데) 카드 크기 배율 */
-const MAX_SCALE = 1.05
-/** 휴대폰 */
-const MAX_SCALE_MOBILE = 1.03
-/** 옆 카드 크기 배율 (참고 사이트처럼 가운데와 크게 차이 나지 않게) */
-const MIN_SCALE = 0.88
+/**
+ * 왼쪽에서 오른쪽으로 갈수록 커지는 CD (사용자 요청): 지난 CD(왼쪽 아래) 작게 → 가운데 → 다음 CD(오른쪽 위) 크게
+ * - 스크롤하면 CD 가 오른쪽(크게) → 가운데 → 왼쪽(작게)으로 넘어가며 크기도 자연스럽게 바뀜
+ */
+const PREV_SCALE = 0.72
+const NEXT_SCALE = 1.35
+/** 다음 CD 는 커서 위로 너무 올라가 잘리지 않게, 오르는 높이를 이만큼만 (1 = 기울기 그대로) */
+const NEXT_RISE = 0.72
 /** 카드 중심 사이 거리 (카드 너비 대비): 참고 사이트처럼 거의 붙어서, 옆 CD 가 화면 가장자리에 늘 조금씩 보이게 */
 const SPACING_RATIO = 1.1
 /** 휴대폰: 화면이 좁아서 더 가깝게 (옆 CD 가 양쪽 가장자리에 걸쳐 보이게) */
@@ -75,15 +77,16 @@ export function useStickyCarousel(count) {
     const stepWidth = () => {
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
       const ratio = window.innerWidth < 600 ? SPACING_RATIO_MOBILE : SPACING_RATIO
-      return cardW * ratio * Math.cos((SLOPE_DEG * Math.PI) / 180)
+      return cardW * ratio * ((2 + NEXT_SCALE + PREV_SCALE) / 4) * Math.cos((SLOPE_DEG * Math.PI) / 180) // 양쪽 간격의 평균
     }
 
     const render = (position) => {
       const isMobile = window.innerWidth < 600
-      // 보고 있는 카드는 크게(MAX_SCALE), 지나갔거나 아직 안 본 카드는 작게(MIN_SCALE)
-      const maxScale = isMobile ? MAX_SCALE_MOBILE : MAX_SCALE
       const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
-      const spacing = cardW * (isMobile ? SPACING_RATIO_MOBILE : SPACING_RATIO)
+      const baseSpacing = cardW * (isMobile ? SPACING_RATIO_MOBILE : SPACING_RATIO)
+      // 크기가 달라서 중심 사이 거리도 양쪽이 다름 (두 CD 반지름 합에 맞춰 거의 붙게)
+      const nextSpacing = baseSpacing * (1 + NEXT_SCALE) / 2
+      const prevSpacing = baseSpacing * (1 + PREV_SCALE) / 2
       const angle = (SLOPE_DEG * Math.PI) / 180
       const dirX = Math.cos(angle)
       const dirY = Math.sin(angle)
@@ -93,10 +96,14 @@ export function useStickyCarousel(count) {
         const offset = i - position
         // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
         const distanceFromCenter = Math.abs(offset)
+        const isNext = offset >= 0
+        const spacing = isNext ? nextSpacing : prevSpacing
         const x = offset * spacing * dirX
-        const y = -offset * spacing * dirY - CURVE * spacing * offset * offset // 화면 y 는 아래가 + → 다음 카드는 위로
-        const nearness = 1 - Math.min(distanceFromCenter, 1) // 가운데 1 → 한 칸 떨어지면 0
-        const scale = MIN_SCALE + nearness * (maxScale - MIN_SCALE)
+        // 화면 y 는 아래가 + → 다음 카드는 위로 (조금 덜 올라가게), 지난 카드는 아래로 + 살짝 휨
+        const y = isNext ? -offset * spacing * dirY * NEXT_RISE : -offset * spacing * dirY - CURVE * spacing * offset * offset
+        // 크기: 오른쪽(다음)으로 갈수록 크게, 왼쪽(지난)으로 갈수록 작게 (한 칸까지 바뀌고 그 뒤는 그대로)
+        const reach = Math.min(distanceFromCenter, 1)
+        const scale = isNext ? 1 + (NEXT_SCALE - 1) * reach : 1 - (1 - PREV_SCALE) * reach
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`
         // 바로 옆 카드까지는 선명하게 (참고 사이트), 두 칸째부터 사라짐
         // 바로 옆 CD 는 선명하게, 두 칸째부터 천천히 사라짐 (스크롤하는 동안에도 옆 CD 가 늘 보이게)
