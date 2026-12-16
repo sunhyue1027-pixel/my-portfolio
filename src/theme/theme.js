@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles'
 
-/** 영문 제목·메뉴용 폰트 (index.html 에서 Google Fonts 로 불러옴) */
-export const DISPLAY_FONT = '"Outfit", "SUIT Variable", "Pretendard", sans-serif'
+/** 사이트 전체 글씨체: 조금 얇은 교과서 느낌의 명조 Noto Serif KR 로 통일 (사용자 요청, index.html 에서 Google Fonts 로 불러옴) */
+export const DISPLAY_FONT = '"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif'
 
 /**
  * 홈 섹션 제목 공통 스타일 (Explore by Category · About Me · Main Skills 가 똑같은 크기·굵기)
@@ -48,18 +48,8 @@ const theme = createTheme({
     },
   },
   typography: {
-    // 한글은 SUIT, 없으면 시스템 한글 폰트
-    fontFamily: [
-      '"SUIT Variable"',
-      'SUIT',
-      'Pretendard',
-      '-apple-system',
-      'BlinkMacSystemFont',
-      '"Apple SD Gothic Neo"',
-      '"Malgun Gothic"',
-      '"Noto Sans KR"',
-      'sans-serif',
-    ].join(','),
+    // 사이트 전체 글씨체 = Noto Serif KR (제목 · 메뉴 · 본문 모두 통일)
+    fontFamily: DISPLAY_FONT,
     h1: { fontFamily: DISPLAY_FONT, fontWeight: 800, letterSpacing: '-0.02em' },
     h2: { fontFamily: DISPLAY_FONT, fontWeight: 700, letterSpacing: '-0.02em' },
     h3: { fontFamily: DISPLAY_FONT, fontWeight: 700, letterSpacing: '-0.01em' },

@@ -4,7 +4,7 @@
  */
 
 /** 영문 타이틀 폰트 (index.html 에서 Google Fonts 로 불러옴, 레고트 스타일의 둥근 산세리프) */
-export const TITLE_FONT = '"Outfit", "SUIT Variable", "Pretendard", sans-serif';
+export { DISPLAY_FONT as TITLE_FONT } from '../../theme/theme'; // 사이트 전체와 같은 명조로 통일
 
 /** 네이비 테두리 카드 */
 export const outlinedCardSx = {

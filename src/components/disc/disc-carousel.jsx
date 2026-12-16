@@ -185,7 +185,7 @@ function splitNote(text) {
 }
 
 /** 줄 노트 글씨체: 조금 얇은 교과서 느낌의 명조 (Google Fonts 'Noto Serif KR', index.html 에서 불러옴) */
-const NOTE_FONT = "'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif"
+const NOTE_FONT = DISPLAY_FONT // 사이트 전체와 같은 명조
 
 /** 줄 노트 글씨: 글줄마다 아래에 가는 줄 (줄 간격 2em = 줄 무늬 간격) */
 const linedSx = (rule) => ({
@@ -238,7 +238,7 @@ export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1
  * CD 지름: 참고 사이트처럼 화면에 가득 (오른쪽 위 다음 CD 는 화면 밖으로 반쯤 잘림)
  * - 휴대폰: 화면 너비 기준, 위 · 아래 노트 자리를 남기고
  */
-const DISC_SIZE = { xs: 'min(72vw, 36svh)', sm: 'min(52vh, 540px, 38vw)' } // 가운데 CD 는 조금 작게 (양옆은 한 칸마다 10% 씩 크기 차이)
+const DISC_SIZE = { xs: 'min(74vw, 37svh)', sm: 'min(60vh, 640px, 42vw)' } // 참고 사이트: 화면 높이의 60% (1440×900 에서 540px)
 
 /** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽 · 아래) */
 const CENTER_X = { xs: '50%', md: '52%' }

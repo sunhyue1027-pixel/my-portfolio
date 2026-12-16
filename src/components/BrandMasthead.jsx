@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 import { DISPLAY_FONT } from '../theme/theme'
 
 /** 글자 크기: 화면 폭에 맞춰 커지는 아주 큰 글씨 */
-const FONT_SIZE = 'clamp(3.4rem, 24.5vw, 28rem)' // 화면 폭을 거의 꽉 채우게 (사용자 요청으로 더 크게)
+const FONT_SIZE = 'clamp(3rem, 20.5vw, 24rem)' // 화면 폭을 거의 꽉 채우게 (명조체는 글자가 넓어서 조금 작게)
 
 /**
  * 맨 위 큼직한 이름 로고 (레고트 상단 로고처럼)
@@ -23,7 +23,7 @@ function BrandMasthead({ ref }) {
         bgcolor: 'var(--color-bg-primary)',
         overflow: 'hidden',
         // 글자 아랫부분이 정말 살짝(몇 px)만 가려지도록 높이를 맞춥니다
-        height: `calc(${FONT_SIZE} * 0.8)`,
+        height: `calc(${FONT_SIZE} * 0.92)`, // 명조체: 글자 아래 획(세리프)까지 보이게
         pt: { xs: 1, md: 2 },
         boxSizing: 'content-box',
         userSelect: 'none',
@@ -35,7 +35,7 @@ function BrandMasthead({ ref }) {
           fontWeight: 800,
           fontSize: FONT_SIZE,
           lineHeight: 0.9,
-          letterSpacing: '-0.05em',
+          letterSpacing: '-0.03em',
           textAlign: 'center',
           whiteSpace: 'nowrap',
           color: 'var(--masthead-ink)',
