@@ -85,7 +85,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
           </Box>
         )}
         {shown && noteBottom && (
-          <Box key={`bottom-${shown.key}`} component="p" sx={{ position: 'absolute', zIndex: 20, m: 0, ...NOTE_BOTTOM_SX, color: colors.ink, borderTop: `1.5px solid ${colors.ink}`, ...linedSx(colors.rule), ...fadeInSx }}>
+          <Box key={`bottom-${shown.key}`} component="p" sx={{ position: 'absolute', zIndex: 20, m: 0, ...NOTE_BOTTOM_SX, textAlign: 'right' /* 아래 문장은 오른쪽 정렬 (위 문장은 왼쪽) */, color: colors.ink, borderTop: `1.5px solid ${colors.ink}`, ...linedSx(colors.rule), ...fadeInSx }}>
             {noteBottom}
           </Box>
         )}

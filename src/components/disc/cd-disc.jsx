@@ -45,7 +45,7 @@ const HOLE = 8
  * CD 모양 (참고: a24.raviklaassens.com 의 디스크)
  * - 둥근 판 위에 그림(image) 또는 색(background) + 글씨(children), 가운데 은색 고리와 뚫린 구멍, 은은한 무지갯빛 반사
  * - 비스듬히 기울어진 입체(perspective)로 보여줍니다.
- * - isHighlighted 이면 둘레에 손으로 그린 검은 선이 그려집니다. (스크롤로 가운데 온 CD)
+ * - 둘레 손그림 선은 마우스를 올린 CD 에만 나타납니다. (마우스가 없는 휴대폰은 isHighlighted 인 가운데 CD 에 그려 둠)
  * - 마우스를 올리면 CD 는 그대로, 둘레 선이 펜으로 그려졌다 지워지며 CD 둘레를 계속 따라 돕니다. (참고 사이트)
  *
  * @param {string} [background] - 판 배경 (CSS 색 · 그라데이션)
@@ -181,7 +181,10 @@ function CdDisc({ background = '#F4F6FA', image, imageAlt = '', isHighlighted = 
             strokeLinecap: 'round',
             strokeLinejoin: 'round',
             strokeDasharray: 1,
-            strokeDashoffset: isHighlighted ? 0 : 1,
+            // 평소엔 안 보이고, 마우스를 올린 CD 에만 펜으로 그려지며 따라 돎 (SCRIBBLE_TRACE_SX)
+            // 마우스가 없는 휴대폰 · 태블릿은 올릴 수 없어서 가운데 CD 에 선을 그려 둠
+            strokeDashoffset: 1,
+            '@media (hover: none)': { strokeDashoffset: isHighlighted ? 0 : 1 },
             transition: 'stroke-dashoffset 0.7s cubic-bezier(0.45, 0, 0.2, 1)',
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}
