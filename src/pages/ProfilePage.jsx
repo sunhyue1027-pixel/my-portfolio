@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 
@@ -57,6 +58,15 @@ function NoteRow({ label, value }) {
  * - 휴대폰은 ABOUT · SKILLS 를 위아래로
  */
 function ProfilePage() {
+  // 이 페이지에 있는 동안 오른쪽 스크롤바 숨김 (global.css html[data-hide-scrollbar], 스크롤은 그대로 됨)
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.hideScrollbar = ''
+    return () => {
+      delete root.dataset.hideScrollbar
+    }
+  }, [])
+
   const { basicInfo, skills } = usePortfolio().aboutMeData
   const infoRows = [
     { label: '이름', value: basicInfo.name },
