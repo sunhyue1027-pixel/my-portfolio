@@ -6,13 +6,10 @@ const DISC_COLORS = ['#FFFFFF', '#DCE5EF', '#EFE3D8', '#E8DECB'];
 /** 판마다 빛 반사 방향을 조금씩 다르게 (고정, 마우스를 올려도 크기 · 위치 변화 없음) */
 const SHINE_ANGLES = [20, 110, 200, 290];
 
-/** CD 가운데 구멍 (뒤 배경이 비쳐 보임) */
-const HOLE_MASK = 'radial-gradient(circle, transparent 0 5.5%, #000 5.8%)';
-
 /**
- * 방명록 글 1개 = 동그란 CD
- * - 팔레트 색 판 + 가는 홈 + 빛 반사 + 가운데 구멍과 은색 고리
- * - 남긴 말은 구멍 위쪽에 (최대 두 줄), 아래쪽엔 작은 번호. 누르면 그 글의 정보 창이 열립니다. (onOpen)
+ * 방명록 글 1개 = 동그란 CD 모양 (가운데 구멍 없음, 사용자 요청)
+ * - 팔레트 색 판 + 가는 홈 + 빛 반사
+ * - 남긴 말은 판 한가운데 (최대 세 줄), 그 아래 작은 번호. 누르면 그 글의 정보 창이 열립니다. (onOpen)
  *
  * Props:
  * @param {{ id: number, message: string }} entry - 방명록 글 [Required]
@@ -34,51 +31,37 @@ function GuestbookCard({ entry, index, onOpen }) {
       aria-label={`방명록 자세히 보기: ${entry.message.slice(0, 30)}`}
       sx={{
         position: 'relative',
-        display: 'block',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1,
         width: '100%',
         aspectRatio: '1',
-        p: 0,
+        p: '0 16%', // 동그라미 안쪽에만 글씨가 오도록 양옆 여백
         border: 0,
         borderRadius: '50%',
-        background: 'none',
+        // 판: 빛 반사 + 가는 홈 + 가장자리 + 팔레트 색
+        background: [
+          `conic-gradient(from ${shine}deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.75) 26deg, rgba(255,255,255,0) 60deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.55) 208deg, rgba(255,255,255,0) 240deg)`,
+          'repeating-radial-gradient(circle, rgba(35,24,21,0) 0 3px, rgba(35,24,21,0.035) 3px 4px)',
+          'radial-gradient(circle closest-side, rgba(0,0,0,0) 0 97%, rgba(35,24,21,0.12) 98% 100%)',
+          color,
+        ].join(', '),
         color: '#231815',
         cursor: 'pointer',
-        filter: 'drop-shadow(0 10px 16px rgba(0, 0, 0, 0.3))',
-        transition: 'filter 0.25s ease',
-        '&:hover': { filter: 'drop-shadow(0 14px 22px rgba(0, 0, 0, 0.42))' },
+        boxShadow: '0 10px 22px rgba(0, 0, 0, 0.3)',
+        transition: 'box-shadow 0.25s ease',
+        '&:hover': { boxShadow: '0 14px 30px rgba(0, 0, 0, 0.42)' },
         '&:focus-visible': { outline: '3px solid #FFFFFF', outlineOffset: 4 },
       }}
     >
-      {/* 판: 색 + 가는 홈 + 빛 반사 (가운데 구멍은 뚫림) */}
-      <Box
-        aria-hidden="true"
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          borderRadius: '50%',
-          background: [
-            `conic-gradient(from ${shine}deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.75) 26deg, rgba(255,255,255,0) 60deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.55) 208deg, rgba(255,255,255,0) 240deg)`,
-            'repeating-radial-gradient(circle, rgba(35,24,21,0) 0 3px, rgba(35,24,21,0.035) 3px 4px)',
-            `radial-gradient(circle closest-side, rgba(0,0,0,0) 0 97%, rgba(35,24,21,0.12) 98% 100%)`,
-            color,
-          ].join(', '),
-          WebkitMask: HOLE_MASK,
-          mask: HOLE_MASK,
-        }}
-      />
-      {/* 가운데 은색 고리 */}
-      <Box aria-hidden="true" sx={{ position: 'absolute', left: '50%', top: '50%', width: '22%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(circle closest-side, transparent 0 50%, rgba(236, 239, 245, 0.95) 52% 84%, rgba(180, 186, 198, 0.95) 86% 100%)' }} />
-
-      {/* 남긴 말: 구멍 위쪽, 가운데 정렬 */}
+      {/* 남긴 말: 판 한가운데 */}
       <Box
         component="span"
         sx={{
-          position: 'absolute',
-          left: '17%',
-          right: '17%',
-          bottom: '60%',
           display: '-webkit-box',
-          WebkitLineClamp: 2, // 동그란 판 위쪽이 좁아서 두 줄까지 (전체 글은 정보 창에서)
+          WebkitLineClamp: 3, // 넓은 가운데라 세 줄까지 (전체 글은 정보 창에서)
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
           textAlign: 'center',
@@ -91,8 +74,8 @@ function GuestbookCard({ entry, index, onOpen }) {
       >
         {entry.message}
       </Box>
-      {/* 아래쪽: 작은 번호 (CD 인쇄 글씨처럼) */}
-      <Box component="span" aria-hidden="true" sx={{ position: 'absolute', left: 0, right: 0, top: '66%', textAlign: 'center', fontSize: { xs: 10, md: 11 }, letterSpacing: '0.24em', opacity: 0.55 }}>
+      {/* 작은 번호 (CD 인쇄 글씨처럼) */}
+      <Box component="span" aria-hidden="true" sx={{ fontSize: { xs: 10, md: 11 }, letterSpacing: '0.24em', opacity: 0.55 }}>
         No. {String(index + 1).padStart(2, '0')}
       </Box>
     </Box>
