@@ -4,11 +4,15 @@ html {
   scroll-behavior: smooth;
 }
 
-/* 홈: 한 화면씩 넘어가는 사이트라 페이지 스크롤바를 숨김 (usePageSnap 이 html 에 data-page-snap 을 붙임) */
-html[data-page-snap] {
+/* 페이지 스크롤바 숨김 (스크롤은 그대로 됨)
+   - 홈: 한 화면씩 넘어가는 사이트라 (usePageSnap 이 html 에 data-page-snap 을 붙임)
+   - 프로젝트 페이지: 사용자 요청 (ProjectDetailPage 가 html 에 data-hide-scrollbar 를 붙임) */
+html[data-page-snap],
+html[data-hide-scrollbar] {
   scrollbar-width: none;
 }
-html[data-page-snap]::-webkit-scrollbar {
+html[data-page-snap]::-webkit-scrollbar,
+html[data-hide-scrollbar]::-webkit-scrollbar {
   display: none;
 }
 

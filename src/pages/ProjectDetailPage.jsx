@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
@@ -103,6 +104,15 @@ function splitInTwo(text) {
  */
 function ProjectDetailPage() {
   const { id } = useParams()
+
+  // 이 페이지에 있는 동안 오른쪽 스크롤바 숨김 (global.css html[data-hide-scrollbar], 스크롤은 그대로 됨)
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.hideScrollbar = ''
+    return () => {
+      delete root.dataset.hideScrollbar
+    }
+  }, [])
   const { projects, isLoading, errorText } = useProjects()
   const { basicInfo } = usePortfolio().aboutMeData
 
