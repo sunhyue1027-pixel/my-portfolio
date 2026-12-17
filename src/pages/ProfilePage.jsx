@@ -17,8 +17,10 @@ const EDGE_PX = { xs: 2, sm: 3, md: 5 }
 /** 넓은 화면 한 줄: 왼쪽 380px(ABOUT) · 가운데 빈칸 · 오른쪽 380px(SKILLS), 줄은 화면 전체 너비로 이어짐 */
 const WIDE_ROW_SX = { display: 'grid', gridTemplateColumns: 'minmax(0, 380px) 1fr minmax(0, 380px)', alignItems: 'baseline', columnGap: 4, py: 1.5, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: 17 }
 /** 넓은 화면 위 라벨 글씨 (줄은 행이 그림) */
-/** 이름 · 나이 · 경력 글씨: 스킬(17px)보다 작게 (사용자 요청) */
+/** 항목 이름(이름 · 나이 · 경력) 글씨: 값 · 스킬(17px)보다 작게 (사용자 요청) */
 const INFO_FONT_SIZE = { xs: 13, sm: 14 }
+/** 값(배서은 · 2006년생 · 신입)은 예전 크기 그대로 */
+const VALUE_FONT_SIZE = { xs: 15, sm: 17 }
 
 const LABEL_TEXT_SX = { fontFamily: DISPLAY_FONT, fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase' }
 /** 넓은 화면에서 스킬 한 줄에 놓는 개수 */
@@ -43,7 +45,7 @@ function NoteRow({ label, value }) {
   return (
     <Box component="li" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: { xs: 1.25, sm: 1.5 }, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: INFO_FONT_SIZE }}>
       <Box component="span">{label}</Box>
-      <Box component="span" sx={{ textAlign: 'right', wordBreak: 'keep-all' }}>{value}</Box>
+      <Box component="span" sx={{ textAlign: 'right', wordBreak: 'keep-all', fontSize: VALUE_FONT_SIZE }}>{value}</Box>
     </Box>
   )
 }
@@ -94,7 +96,7 @@ function ProfilePage() {
                   {infoRows[i] && (
                     <>
                       <span>{infoRows[i].label}</span>
-                      <span>{infoRows[i].value}</span>
+                      <Box component="span" sx={{ fontSize: VALUE_FONT_SIZE }}>{infoRows[i].value}</Box>
                     </>
                   )}
                 </Box>
