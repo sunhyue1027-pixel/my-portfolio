@@ -63,6 +63,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
       ref={sectionRef}
       component="section"
       id={id}
+      data-nav-reveal // 이 화면이 맨 위에 닿으면 브라운 상단 메뉴가 내려옴 (SEOEUN 로고 화면 삭제 후 여기로)
       data-page="pinned" // 한 화면씩 넘기기(usePageSnap): 안에서는 CD 를 한 장씩, 첫 · 마지막 CD 에서 화면이 넘어감
       aria-roledescription="carousel"
       aria-labelledby={titleId}

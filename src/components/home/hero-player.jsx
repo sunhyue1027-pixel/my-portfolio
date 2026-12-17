@@ -5,8 +5,12 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
 
-/** 인트로 안에서 스크롤하는 길이(vh): 이만큼 스크롤하며 CD 를 돌린 뒤 다음 화면(SEOEUN)으로 */
-const INTRO_SCROLL_VH = 50
+/** 인트로 안에서 스크롤하는 길이(vh): 이만큼 스크롤하며 LP 를 돌리고, 뒷부분에서 LP 가 넘어가며 다음 화면(CD)으로 */
+const INTRO_SCROLL_VH = 100
+/** 인트로 스크롤 중 이 지점(0 ~ 1)부터 LP 가 넘어가기 시작 */
+const LEAVE_FROM = 0.4
+
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
 /** 바늘(톤암) 각도: 아래쪽 = 0°, 왼쪽(LP 안쪽)으로 갈수록 + */
 /** 쉬는 자리: LP 밖. 오른쪽 안내 네모와 겹치지 않게 세로 화면은 더 안쪽(왼쪽)으로 */
@@ -26,8 +30,9 @@ const LOUD_SPIN = 16
 /** 떠오르는 음표 */
 const NOTES = ['♪', '♫', '♬', '♩']
 
-/** LP 라벨 둘레 글씨 */
-const LABEL_TEXT = 'SEOEUN · UI/UX DESIGNER · PORTFOLIO · 2026 · '
+/** LP 라벨 둘레 글씨: 바깥 줄 (LP 와 같이 돎) · 안쪽 줄 (반대로 돎) */
+const LABEL_TEXT = 'SEOEUN · UI/UX DESIGNER · PORTFOLIO · '
+const LABEL_INNER_TEXT = 'WEB DESIGN · WEB DESIGN · WEB DESIGN · '
 
 /**
  * 장면 배치 (참고 핀: 위에서 가까이 찍은 버건디 LP 턴테이블)
@@ -92,7 +97,9 @@ const centered = (x, y, d) => ({ position: 'absolute', left: x, top: y, width: d
  * - 위에서 가까이 본 은빛 턴테이블: 버건디 LP 가 화면 왼쪽 밖까지 크게, 오른쪽 위 톤암 축에서 은색 바늘이 사선으로 내려옴
  * - 마우스 휠 · 손가락으로 스크롤하면 LP 가 돌고 (위로 올리면 거꾸로) 음표가 떠오름. 스크롤을 멈추면 천천히 잦아듦
  * - 처음 스크롤하면 바늘이 LP 위로 내려옴. 바늘을 끌어 LP 밖으로 빼면 소리(음표)는 멈추고 LP 만 돎
- * - 인트로를 끝까지 스크롤하면 다음 화면(SEOEUN)으로 넘어감 (usePageSnap, data-page="free")
+ * - 인트로 뒷부분에서 LP 가 빨리 돌며 작아져 왼쪽 위로 날아가고 배경이 버건디로 바뀌며, 다음 화면(About Me · Projects CD)으로 넘어감
+ * - 라벨 글씨 두 줄: 바깥 'SEOEUN · UI/UX DESIGNER · PORTFOLIO' 는 LP 와 같이, 안쪽 'WEB DESIGN' 은 반대로 돎
+ * - (usePageSnap, data-page="free")
  */
 function HeroPlayer() {
   const { basicInfo } = usePortfolio().aboutMeData
@@ -104,6 +111,8 @@ function HeroPlayer() {
   const stageRef = useRef(null)
   const pivotRef = useRef(null) // 바늘 축 (각도 계산용)
   const discRef = useRef(null)
+  const discGroupRef = useRef(null) // 판 테두리 + LP 묶음 (넘어갈 때 함께 날아감)
+  const innerRingRef = useRef(null) // 라벨 안쪽 글씨 줄 (반대로 돎)
   const notesRef = useRef(null)
   const dragRef = useRef({ pointerId: null, startX: 0, startY: 0, hasMoved: false, wasDrag: false, isTouched: false })
 
@@ -147,11 +156,24 @@ function HeroPlayer() {
       frame = requestAnimationFrame(tick)
       const rect = section.getBoundingClientRect()
       if (rect.bottom < 0 || rect.top > window.innerHeight) return // 화면 밖이면 쉼
+
+      // 넘어가기: 인트로 뒷부분에서 LP 가 빨리 돌며 작아져 왼쪽 위로 날아가고, 은빛 몸체는 버건디 배경으로 바뀜
+      // → 다음 화면(버건디 배경의 CD 들)으로 CD 가 넘어가는 느낌
+      const distance = section.offsetHeight - window.innerHeight
+      const progress = distance > 0 ? Math.min(Math.max(-rect.top / distance, 0), 1) : 0
+      const leave = easeInOutCubic(Math.min(Math.max((progress - LEAVE_FROM) / (1 - LEAVE_FROM), 0), 1))
+      stageRef.current?.style.setProperty('--leave', leave.toFixed(4))
+      if (discGroupRef.current) {
+        discGroupRef.current.style.transform = leave > 0 ? `translate(${(-leave * 55).toFixed(2)}vw, ${(-leave * 95).toFixed(2)}vh) scale(${(1 - leave * 0.6).toFixed(4)})` : ''
+      }
+
       if (reducedMotion.matches) return
       spin *= SPIN_DECAY
       const playing = isPlayingRef.current
-      discAngle = (discAngle + spin + (playing ? BASE_SPIN : 0)) % 360
+      discAngle = (discAngle + spin + (playing ? BASE_SPIN : 0) + leave * 9) % 360
       if (discRef.current) discRef.current.style.transform = `rotate(${discAngle.toFixed(2)}deg)`
+      // 안쪽 글씨 줄: LP 와 반대로 (LP 회전을 되돌리고 같은 만큼 거꾸로)
+      if (innerRingRef.current) innerRingRef.current.style.transform = `rotate(${(-2 * discAngle).toFixed(2)}deg)`
       // 소리 세기: 스크롤로 빨리 돌수록 큼, 바늘이 올라가 있으면 잔잔하게 계속
       const level = playing ? Math.min(0.22 + Math.abs(spin) / LOUD_SPIN, 1) : 0
       stageRef.current?.style.setProperty('--level', level.toFixed(3))
@@ -244,7 +266,22 @@ function HeroPlayer() {
       </Box>
 
       {/* 화면에 고정되는 무대: 은빛 턴테이블이 화면을 꽉 채움 */}
-      <Box ref={stageRef} sx={{ '--level': 0, position: 'sticky', top: 0, height: '100svh', overflow: 'hidden', background: PLINTH }}>
+      <Box
+        ref={stageRef}
+        sx={{
+          '--level': 0,
+          '--leave': 0,
+          position: 'sticky',
+          top: 0,
+          height: '100svh',
+          overflow: 'hidden',
+          background: PLINTH,
+          // 넘어갈 때 LP 말고 나머지(바늘 · 받침 · 안내 네모 · 음표)는 먼저 사라짐
+          '& [data-fade-on-leave]': { opacity: 'calc(1 - var(--leave) * 2.2)' },
+        }}
+      >
+        {/* 넘어갈 때 LP 자리에서 동그랗게 퍼지는 버건디 (다음 화면 배경색, 색이 섞여 탁해지지 않게 흐리기 대신 원으로) */}
+        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, zIndex: 1, bgcolor: 'var(--color-bg-primary)', clipPath: 'circle(calc(var(--leave) * 160%) at 30% 50%)', pointerEvents: 'none' }} />
         {/* 장면 상자: 화면을 덮는 크기(cover), 오른쪽 기준 · 넘치는 높이는 위 30% 아래 70% 로 잘림 (톤암 축이 안 잘리게) */}
         <Box
           sx={{
@@ -252,12 +289,15 @@ function HeroPlayer() {
             '@media (orientation: portrait)': SCENE_PORTRAIT,
             '--scene-w': 'max(100vw, 100svh * var(--ratio))',
             position: 'absolute',
+            zIndex: 2, // 버건디 번짐 위
             right: 0,
             top: 'calc((100svh - var(--scene-w) / var(--ratio)) * 0.3)',
             width: 'var(--scene-w)',
             aspectRatio: 'var(--ratio)',
           }}
         >
+          {/* 판 테두리 + LP 묶음: 넘어갈 때 함께 작아지며 왼쪽 위로 날아감 (transform 은 위 효과에서) */}
+          <Box ref={discGroupRef} sx={{ position: 'absolute', inset: 0, transformOrigin: 'var(--disc-x) var(--disc-y)', willChange: 'transform', pointerEvents: 'none' }}>
           {/* 판(플래터) 은색 테두리: LP 보다 조금 크게 */}
           <Box
             aria-hidden="true"
@@ -277,10 +317,22 @@ function HeroPlayer() {
                   <defs>
                     <path id="hero-label-path" d="M 50 50 m -37 0 a 37 37 0 1 1 74 0 a 37 37 0 1 1 -74 0" />
                   </defs>
-                  <text fill="#4D0E12" fontSize="6.2" style={{ fontFamily: DISPLAY_FONT }}>
+                  <text fill="#4D0E12" fontSize="5" style={{ fontFamily: DISPLAY_FONT }}>
                     {/* 둘레(2π × 37 ≈ 232) 한 바퀴에 꼭 맞게 글자 간격을 늘림 */}
                     <textPath href="#hero-label-path" textLength="230" lengthAdjust="spacing">
                       {LABEL_TEXT}
+                    </textPath>
+                  </text>
+                </Box>
+                {/* 안쪽 줄 'WEB DESIGN': LP 와 반대로 돎 (회전은 위 효과에서) */}
+                <Box ref={innerRingRef} component="svg" viewBox="0 0 100 100" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', willChange: 'transform' }}>
+                  <defs>
+                    <path id="hero-label-inner-path" d="M 50 50 m -27 0 a 27 27 0 1 1 54 0 a 27 27 0 1 1 -54 0" />
+                  </defs>
+                  <text fill="#4D0E12" fillOpacity="0.7" fontSize="4.2" style={{ fontFamily: DISPLAY_FONT }}>
+                    {/* 둘레(2π × 27 ≈ 170) 한 바퀴에 꼭 맞게 */}
+                    <textPath href="#hero-label-inner-path" textLength="168" lengthAdjust="spacing">
+                      {LABEL_INNER_TEXT}
                     </textPath>
                   </text>
                 </Box>
@@ -301,9 +353,11 @@ function HeroPlayer() {
             {/* 가운데 축 */}
             <Box sx={{ ...centered('50%', '50%', '1.6%'), background: 'radial-gradient(circle at 35% 35%, #FFFFFF, #8F8B85)', boxShadow: '0 1px 3px rgba(0,0,0,0.4)' }} />
           </Box>
+          </Box>
 
           {/* 오른쪽 네모 (참고 사진의 큐 레버 상자) 안에: 스크롤하면 LP 가 돈다는 안내 */}
           <Box
+            data-fade-on-leave
             aria-hidden="true"
             sx={{
               position: 'absolute',
@@ -351,6 +405,7 @@ function HeroPlayer() {
 
           {/* 톤암 받침: 구멍 뚫린 은색 원판 + 은색 축 (돌지 않음) */}
           <Box
+            data-fade-on-leave
             aria-hidden="true"
             sx={{
               position: 'absolute',
@@ -376,6 +431,7 @@ function HeroPlayer() {
           {/* 떠오르는 음표 (LP 오른쪽 위로) */}
           <Box
             ref={notesRef}
+            data-fade-on-leave
             aria-hidden="true"
             sx={{
               position: 'absolute',
@@ -405,6 +461,7 @@ function HeroPlayer() {
           <Box
             component="button"
             type="button"
+            data-fade-on-leave
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

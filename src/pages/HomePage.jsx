@@ -5,7 +5,6 @@ import Stack from '@mui/material/Stack'
 import ScrollBlend from '../components/ScrollBlend'
 import AboutTabs from '../components/about/about-tabs'
 import ProfileCard from '../components/about/profile-card'
-import CoverSection from '../components/home/cover-section'
 import ContactSection from '../components/contact/contact-section'
 import EmailBanner from '../components/contact/email-banner'
 import HeroPlayer from '../components/home/hero-player'
@@ -19,7 +18,7 @@ const EMAIL_BG = 'var(--email-bg)'
 
 /**
  * 홈 = 한 페이지 포트폴리오 (위에서 아래로 스크롤하며 모두 볼 수 있음)
- * 한 화면씩 넘어감(usePageSnap): 턴테이블 인트로 → SEOEUN 로고 → About Me · Projects(탭으로 바꾸는 CD) → 이메일 배너
+ * 한 화면씩 넘어감(usePageSnap): 턴테이블 인트로(LP 가 넘어가며) → About Me · Projects(탭으로 바꾸는 CD) → 이메일 배너
  * → Contact(방명록: CD 플레이어 폼 + 포스트잇) → 푸터
  * - About Me · Projects 는 한 섹션의 CD 캐러셀, 제목 자리 탭으로 전환 (참고: a24.raviklaassens.com, src/components/disc)
  * - 예전 About Me · Projects 페이지 내용을 모두 홈으로 옮겼습니다. (/about, /projects 는 홈의 해당 섹션으로 이동)
@@ -33,9 +32,6 @@ function HomePage() {
     <>
       {/* 1. 턴테이블 인트로: 스크롤하면 CD 가 돌고 옆에 이퀄라이저 · 소리 물결 · 음표 */}
       <HeroPlayer />
-
-      {/* 2. 큰 SEOEUN 로고 화면 */}
-      <CoverSection />
 
       {/* About Me · Projects: 제목 자리 탭으로 CD 묶음을 바꿈 (CD 가 뒤집히며 바뀜).
           스크롤하면 다음 CD 가 오른쪽 위에서 넘어오고 (가운데 CD 둘레에 흰 선 + 그 CD 설명) */}
