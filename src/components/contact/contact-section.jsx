@@ -37,6 +37,23 @@ function ContactSection({ isTransparent = false }) {
   const [loaded, setLoaded] = useState(null);
 
   /**
+   * CD 꺼내기: 글쓰기 칸으로 돌아오면 플레이어가 다시 길어지므로,
+   * 아래가 화면 밖으로 잘리지 않게 플레이어 전체가 보이도록 살짝 올려 줌 (위는 상단 메뉴 아래까지만)
+   */
+  const ejectDisc = () => {
+    setLoaded(null);
+    requestAnimationFrame(() => {
+      const player = getDeck()?.closest('form');
+      if (!player) return;
+      const rect = player.getBoundingClientRect();
+      const overflow = rect.bottom - (window.innerHeight - 24); // 화면 아래로 넘친 만큼
+      const room = rect.top - 72; // 상단 메뉴 아래까지 올릴 수 있는 만큼
+      const by = Math.min(overflow, room);
+      if (by > 0) window.scrollBy({ top: by, behavior: 'smooth' });
+    });
+  };
+
+  /**
    * 방명록 CD 를 플레이어에 올림
    * - from 이 떠 있는 CD(끌어다 놓은 것)면 그 자리에서, 자리(DOMRect)면 새로 띄워서 플레이어 CD 자리로 날아가 내려앉음
    */
@@ -88,7 +105,7 @@ function ContactSection({ isTransparent = false }) {
 
             {isEnabled ? (
               <>
-                <GuestbookForm onSubmit={addEntry} loaded={loaded} onEject={() => setLoaded(null)} />
+                <GuestbookForm onSubmit={addEntry} loaded={loaded} onEject={ejectDisc} />
                 <Box sx={{ mt: { xs: 6, md: 8 }, '&:empty': { display: 'none' } }}>{/* 글이 없으면 빈 여백도 없앰 */}
                   <GuestbookList entries={entries} isLoading={isLoading} errorText={loadError} loadedId={loaded?.entry.id ?? null} onLoad={loadDisc} />
                 </Box>
