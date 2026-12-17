@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -167,15 +167,6 @@ function GuestbookForm({ onSubmit, loaded = null, onEject }) {
     slotProps: { htmlInput: { maxLength } },
   });
 
-  // 플레이어 화면(오른쪽 판) 높이: 글쓰기 칸일 때 높이를 기억해 두고, CD 정보로 바뀌어도 같은 높이 유지 (화면이 덜컥 줄지 않게)
-  const screenRef = useRef(null);
-  const [screenHeight, setScreenHeight] = useState(0);
-  useLayoutEffect(() => {
-    if (loaded || !screenRef.current) return;
-    const height = screenRef.current.offsetHeight;
-    if (height !== screenHeight) setScreenHeight(height);
-  });
-
   const isPlaying = Boolean(loaded) || values.message.trim().length > 0 || isSubmitting;
   const statusText = loaded ? `PLAYING ${discNumber(loaded.index)}` : isSubmitting ? 'SENDING' : isPlaying ? 'PLAYING' : 'READY';
 
@@ -254,7 +245,7 @@ function GuestbookForm({ onSubmit, loaded = null, onEject }) {
       </Box>
 
       {/* 오른쪽: 화면(LCD) 같은 밝은 판 위에 입력칸 */}
-      <Box ref={screenRef} sx={{ bgcolor: 'var(--pastel-sky-light)', borderRadius: { xs: '20px', md: '24px' }, p: { xs: 2.5, md: 3 }, boxShadow: 'inset 0 2px 6px rgba(35,24,21,0.18)', boxSizing: 'border-box', minHeight: loaded && screenHeight ? screenHeight : undefined }}>
+      <Box sx={{ bgcolor: 'var(--pastel-sky-light)', borderRadius: { xs: '20px', md: '24px' }, p: { xs: 2.5, md: 3 }, boxShadow: 'inset 0 2px 6px rgba(35,24,21,0.18)' }}>
         {/* 방명록 CD 가 올라와 있으면: 그 글의 정보 (꺼내면 다시 글쓰기 칸) */}
         {loaded ? (
           <NowPlaying entry={loaded.entry} index={loaded.index} onEject={onEject} />
