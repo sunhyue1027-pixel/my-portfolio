@@ -17,6 +17,9 @@ const EDGE_PX = { xs: 2, sm: 3, md: 5 }
 /** 넓은 화면 한 줄: 왼쪽 380px(ABOUT) · 가운데 빈칸 · 오른쪽 380px(SKILLS), 줄은 화면 전체 너비로 이어짐 */
 const WIDE_ROW_SX = { display: 'grid', gridTemplateColumns: 'minmax(0, 380px) 1fr minmax(0, 380px)', alignItems: 'baseline', columnGap: 4, py: 1.5, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: 17 }
 /** 넓은 화면 위 라벨 글씨 (줄은 행이 그림) */
+/** 이름 · 나이 · 경력 글씨: 스킬(17px)보다 작게 (사용자 요청) */
+const INFO_FONT_SIZE = { xs: 13, sm: 14 }
+
 const LABEL_TEXT_SX = { fontFamily: DISPLAY_FONT, fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase' }
 /** 넓은 화면에서 스킬 한 줄에 놓는 개수 */
 const SKILLS_PER_LINE = 4
@@ -38,7 +41,7 @@ const SKILL_LINES_SX = {
  */
 function NoteRow({ label, value }) {
   return (
-    <Box component="li" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: { xs: 1.25, sm: 1.5 }, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: { xs: 15, sm: 17 } }}>
+    <Box component="li" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: { xs: 1.25, sm: 1.5 }, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: INFO_FONT_SIZE }}>
       <Box component="span">{label}</Box>
       <Box component="span" sx={{ textAlign: 'right', wordBreak: 'keep-all' }}>{value}</Box>
     </Box>
@@ -87,7 +90,7 @@ function ProfilePage() {
           <Box component="ul" aria-labelledby="profile-info" sx={{ m: 0, p: 0, listStyle: 'none' }}>
             {Array.from({ length: rowCount }, (_, i) => (
               <Box component="li" key={i} sx={WIDE_ROW_SX}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, fontSize: INFO_FONT_SIZE }}>
                   {infoRows[i] && (
                     <>
                       <span>{infoRows[i].label}</span>
@@ -95,7 +98,7 @@ function ProfilePage() {
                     </>
                   )}
                 </Box>
-                <Box sx={{ gridColumn: 3, textAlign: 'right' }}>{skillLines[i] ?? ''}</Box>
+                <Box sx={{ gridColumn: 3, textAlign: 'right' }}>{skillLines[i] ?? '\u00A0' /* 스킬이 없는 줄도 같은 높이 */}</Box>
               </Box>
             ))}
           </Box>
