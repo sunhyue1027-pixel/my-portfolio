@@ -58,7 +58,7 @@ const LINK_SX = {
  * 상단 브라운 메뉴
  * - 왼쪽 로고 · 가운데 About Me / Projects 탭 · 오른쪽 Contact
  * - 탭은 색 변화 없이, 고른 탭 아래에만 작은 점 (참고 사이트처럼)
- * - 홈에서는 SEOEUN 로고 화면이 맨 위에 닿으면 내려옴 (Layout · useMastheadScroll)
+ * - 홈에서는 CD 화면이 맨 위에 닿으면 내려옴 (Layout · useMastheadScroll)
  *
  * @param {boolean} [isVisible] - false 면 화면 위로 숨김
  */
@@ -81,9 +81,9 @@ function Navbar({ isVisible = true }) {
     >
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ position: 'relative', justifyContent: 'space-between', gap: 1, minHeight: { xs: 44, sm: 48 } }}>
-          {/* 왼쪽: 로고 (옆 About Me · Contact 와 같은 글씨 크기) */}
-          <Box component={Link} to="/" aria-label="SEOEUN 홈" sx={{ ...LINK_SX, fontSize: { xs: 12, sm: 14 } }}>
-            SEOEUN
+          {/* 왼쪽: 로고 '5e2' (사이트에 SEOEUN 이 너무 많아서 줄여 씀, 옆 About Me · Contact 와 같은 글씨 크기) */}
+          <Box component={Link} to="/" aria-label="SEOEUN 홈" sx={{ ...LINK_SX, fontSize: { xs: 12, sm: 14 }, textTransform: 'none' }}>
+            5e2
             <Box component="span" sx={{ color: 'var(--pastel-sky)' }}>.</Box>
           </Box>
 

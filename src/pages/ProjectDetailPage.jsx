@@ -22,8 +22,11 @@ const RULE = 'var(--color-border-strong)'
 /** 작은 영문 라벨 (MADE BY · TECH) */
 const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 9.5, sm: 10 }, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT_SUB, flexShrink: 0 }
 
-/** 줄 노트 한 줄: 작은 라벨은 왼쪽, 값(이름 · 아이콘)은 오른쪽 끝, 아래 가는 줄 */
-const NOTE_ROW_SX = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: { xs: 1.25, sm: 1.5 }, borderBottom: `1px solid ${RULE}` }
+/** 줄 노트 글씨를 화면 양쪽 끝에서 이만큼만 띄움 (프로필 페이지와 같음) */
+const EDGE_PX = { xs: 2, sm: 3, md: 5 }
+
+/** 줄 노트 한 줄: 작은 라벨은 화면 왼쪽 끝, 값(이름 · 아이콘)은 오른쪽 끝, 아래 가는 줄은 화면 전체 너비 */
+const NOTE_ROW_SX = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: { xs: 1.25, sm: 1.5 }, px: EDGE_PX, borderBottom: `1px solid ${RULE}` }
 
 /** Demo · GitHub 버튼 (크기 변화 없이 색만) */
 const LINK_BUTTON_SX = {
@@ -124,27 +127,29 @@ function ProjectDetailPage() {
     // key: 다음 프로젝트로 넘어가면 처음부터 다시 (등장 효과 · 맨 아래 CD 상태 초기화)
     <Box key={project.id} component="article" aria-labelledby="project-title" sx={{ color: TEXT, textAlign: 'center' }}>
       <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 9 }, ...ENTER_SX }}>
-        {/* 1~2. 가운데: 이름 → 밑줄 → 줄 노트 (만든 사람 · 기술 줄: 작은 라벨은 왼쪽, 이름 · 아이콘은 줄 오른쪽 끝) */}
-        <Box sx={{ mx: 'auto', maxWidth: 560 }}>
-          <Box component="h1" id="project-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(1.8rem, 4.2vw, 3.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em', color: POINT, wordBreak: 'keep-all' }}>
-            {project.title}
-          </Box>
-          <Box component="ul" sx={{ m: 0, mt: { xs: 2, md: 2.5 }, p: 0, listStyle: 'none', borderTop: `1px solid ${TEXT}` }}>
-            <Box component="li" sx={NOTE_ROW_SX}>
-              <Box component="span" sx={LABEL_SX}>Made by</Box>
-              <Box component="span" sx={{ fontSize: { xs: 15, sm: 17 } }}>{maker}</Box>
-            </Box>
-            {project.tech_stack?.length > 0 && (
-              <Box component="li" sx={{ ...NOTE_ROW_SX, '& ul': { justifyContent: 'flex-end' } }}>
-                <Box component="span" sx={LABEL_SX}>Tech</Box>
-                <TechBadges items={project.tech_stack} size="medium" />
-              </Box>
-            )}
-          </Box>
+        {/* 1. 가운데: 프로젝트 이름 */}
+        <Box component="h1" id="project-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(1.8rem, 4.2vw, 3.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em', color: POINT, wordBreak: 'keep-all' }}>
+          {project.title}
         </Box>
+      </Container>
 
-        {/* 3. Demo · GitHub: 위 TECH 와 넉넉히 띄우고, 버튼 묶음 너비만큼 짧은 위 · 아래 줄 */}
-        <Box sx={{ mt: { xs: 7, md: 10 }, mx: 'auto', width: 'fit-content', maxWidth: '100%', py: { xs: 2, md: 2.5 }, px: { xs: 1, md: 2 }, borderTop: `1px solid ${TEXT}`, borderBottom: `1px solid ${TEXT}`, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
+      {/* 2. 줄 노트 (만든 사람 · 기술): 줄은 화면 왼쪽 끝부터 오른쪽 끝까지, 라벨은 화면 왼쪽 끝 · 값은 오른쪽 끝 (프로필 페이지와 같은 배치) */}
+      <Box component="ul" sx={{ m: 0, mt: { xs: 2.5, md: 3.5 }, p: 0, listStyle: 'none', borderTop: `1px solid ${TEXT}`, ...ENTER_SX }}>
+        <Box component="li" sx={NOTE_ROW_SX}>
+          <Box component="span" sx={LABEL_SX}>Made by</Box>
+          <Box component="span" sx={{ fontSize: { xs: 15, sm: 17 } }}>{maker}</Box>
+        </Box>
+        {project.tech_stack?.length > 0 && (
+          <Box component="li" sx={{ ...NOTE_ROW_SX, '& ul': { justifyContent: 'flex-end' } }}>
+            <Box component="span" sx={LABEL_SX}>Tech</Box>
+            <TechBadges items={project.tech_stack} size="medium" />
+          </Box>
+        )}
+      </Box>
+
+      <Container maxWidth="lg" sx={ENTER_SX}>
+        {/* 3. Demo · GitHub: 위 TECH 와 넉넉히 띄우고, 버튼 묶음 너비만큼 위 · 아래 두꺼운 줄 */}
+        <Box sx={{ mt: { xs: 7, md: 10 }, mx: 'auto', width: 'fit-content', maxWidth: '100%', py: { xs: 2, md: 2.5 }, px: { xs: 1, md: 2 }, borderTop: `2px solid ${TEXT}`, borderBottom: `2px solid ${TEXT}`, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 1.5 }}>
           <Button component="a" href={project.detail_url} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<OpenInNewIcon />} sx={OUTLINE_BUTTON_SX}>
             Demo 보러 가기
           </Button>
@@ -159,9 +164,9 @@ function ProjectDetailPage() {
         <Box sx={{ mx: 'auto', mt: { xs: 5, md: 7 }, mb: { xs: 8, md: 12 }, maxWidth: SHOWCASE_WIDTH }}>
           {project.thumbnail_url && <Box component="img" src={project.thumbnail_url} alt={`${project.title} 화면`} decoding="async" sx={SHOT_SX} />}
 
-          {/* 프로젝트 설명: 항상 두 줄, 두 줄 밑줄 길이 같게 (긴 줄에 맞춤) */}
+          {/* 프로젝트 설명: 항상 두 줄, 밑줄은 그림 너비만큼 길게 */}
           {project.description && (
-            <Box component="p" sx={{ m: 0, mt: { xs: 2.5, md: 3.5 }, width: 'fit-content', maxWidth: '100%', textAlign: 'left' }}>
+            <Box component="p" sx={{ m: 0, mt: { xs: 2.5, md: 3.5 }, textAlign: 'left' }}>
               {splitInTwo(project.description).map((line) => (
                 <Box component="span" key={line} sx={DESCRIPTION_LINE_SX}>
                   {line}
