@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
+import useMediaQuery from '@mui/material/useMediaQuery'
 
 import { usePortfolio } from '../../hooks/use-portfolio'
 import { DISPLAY_FONT } from '../../theme/theme'
@@ -8,7 +9,8 @@ import { DISPLAY_FONT } from '../../theme/theme'
 const INTRO_SCROLL_VH = 50
 
 /** 바늘(톤암) 각도: 아래쪽 = 0°, 왼쪽(LP 안쪽)으로 갈수록 + */
-const ARM_REST_DEG = -4 // 쉬는 자리: LP 밖 오른쪽
+/** 쉬는 자리: LP 밖. 오른쪽 안내 네모와 겹치지 않게 세로 화면은 더 안쪽(왼쪽)으로 */
+const ARM_REST_DEG = { landscape: 4, portrait: 12 }
 const ARM_PLAY_DEG = 27.5 // 재생 자리: LP 바깥쪽 홈 위
 const ARM_MAX_DEG = 44 // 끌어서 옮길 수 있는 가장 안쪽 (가운데 라벨에 닿기 전)
 const PLAY_MIN_DEG = 22 // 이보다 크면 바늘 끝이 LP 위 = 재생
@@ -54,7 +56,7 @@ const SCENE_PORTRAIT = {
   '--pivot-y': '14%',
   '--arm-len': '73.4%',
   '--base-d': '17%',
-  '--lever-x': '96%',
+  '--lever-x': '87%',
   '--lever-y': '64%',
 }
 
@@ -76,7 +78,7 @@ const VINYL = [
     'rgba(0,0,0,0) 91%, rgba(255,225,230,0.12) 91.3%, rgba(0,0,0,0) 91.8%)',
   ].join(', '),
   'repeating-radial-gradient(circle, rgba(0,0,0,0.07) 0 1px, rgba(255,220,225,0.03) 1px 3px)',
-  'radial-gradient(circle closest-side, #6E2632 0%, #5C1C26 55%, #4D141C 100%)',
+  'radial-gradient(circle closest-side, #561319 0%, #4D0E12 55%, #460C10 100%)', // 사이트 배경 버건디(#4D0E12)와 같은 색
 ].join(', ')
 
 /** 화면에는 안 보이고 화면 낭독기만 읽는 글씨 */
@@ -94,7 +96,9 @@ const centered = (x, y, d) => ({ position: 'absolute', left: x, top: y, width: d
  */
 function HeroPlayer() {
   const { basicInfo } = usePortfolio().aboutMeData
-  const [angle, setAngle] = useState(ARM_REST_DEG)
+  const isPortrait = useMediaQuery('(orientation: portrait)', { noSsr: true })
+  const restDeg = isPortrait ? ARM_REST_DEG.portrait : ARM_REST_DEG.landscape
+  const [angle, setAngle] = useState(restDeg)
   const [isDragging, setIsDragging] = useState(false)
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
@@ -109,6 +113,11 @@ function HeroPlayer() {
   useEffect(() => {
     isPlayingRef.current = isPlaying
   }, [isPlaying])
+
+  // 화면을 돌려 가로 ↔ 세로가 바뀌면, 쉬고 있던 바늘은 그 화면의 쉬는 자리로
+  useEffect(() => {
+    setAngle((prev) => (prev < PLAY_MIN_DEG ? restDeg : prev))
+  }, [restDeg])
 
   // 스크롤 → LP 회전 · 소리 세기 (React 를 다시 그리지 않고 한 프레임씩 직접 바꿈)
   useEffect(() => {
@@ -181,7 +190,7 @@ function HeroPlayer() {
     const pivotX = rect.left + rect.width / 2
     const pivotY = rect.top + rect.height / 2
     const degrees = (Math.atan2(-(clientX - pivotX), clientY - pivotY) * 180) / Math.PI
-    return Math.min(Math.max(degrees, ARM_REST_DEG), ARM_MAX_DEG)
+    return Math.min(Math.max(degrees, restDeg), ARM_MAX_DEG)
   }
 
   const handlePointerDown = (event) => {
@@ -216,7 +225,7 @@ function HeroPlayer() {
       dragRef.current.wasDrag = false
       return
     }
-    setAngle((prev) => (prev >= PLAY_MIN_DEG ? ARM_REST_DEG : ARM_PLAY_DEG))
+    setAngle((prev) => (prev >= PLAY_MIN_DEG ? restDeg : ARM_PLAY_DEG))
   }
 
   /** 키보드: ← → 로 바늘을 조금씩 옮김 */
@@ -225,7 +234,7 @@ function HeroPlayer() {
     if (!step) return
     event.preventDefault()
     dragRef.current.isTouched = true
-    setAngle((prev) => Math.min(Math.max(prev + step, ARM_REST_DEG), ARM_MAX_DEG))
+    setAngle((prev) => Math.min(Math.max(prev + step, restDeg), ARM_MAX_DEG))
   }
 
   return (
@@ -274,9 +283,6 @@ function HeroPlayer() {
                       {LABEL_TEXT}
                     </textPath>
                   </text>
-                  <text x="50" y="62" textAnchor="middle" fill="#4D0E12" fontSize="6" style={{ fontFamily: DISPLAY_FONT }}>
-                    ♡
-                  </text>
                 </Box>
               </Box>
             </Box>
@@ -296,23 +302,51 @@ function HeroPlayer() {
             <Box sx={{ ...centered('50%', '50%', '1.6%'), background: 'radial-gradient(circle at 35% 35%, #FFFFFF, #8F8B85)', boxShadow: '0 1px 3px rgba(0,0,0,0.4)' }} />
           </Box>
 
-          {/* 큐 레버 상자 (오른쪽, 참고 사진처럼) */}
+          {/* 오른쪽 네모 (참고 사진의 큐 레버 상자) 안에: 스크롤하면 LP 가 돈다는 안내 */}
           <Box
             aria-hidden="true"
             sx={{
               position: 'absolute',
               left: 'var(--lever-x)',
               top: 'var(--lever-y)',
-              height: '13%',
+              height: '15%',
               aspectRatio: '0.85',
+              containerType: 'inline-size', // 안 글씨 · 아이콘이 네모 크기에 맞춰 커짐
               transform: 'translate(-50%, -50%)',
               borderRadius: '3px',
               background: 'linear-gradient(135deg, #8A8783, #55524F)',
               boxShadow: '0 4px 10px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.25)',
             }}
           >
-            <Box sx={{ position: 'absolute', inset: '10%', borderRadius: '2px', background: 'linear-gradient(160deg, #F2F1EF, #C9C6C1)' }} />
-            <Box sx={{ position: 'absolute', left: '28%', right: '28%', top: '40%', height: '30%', borderRadius: '2px', background: 'linear-gradient(90deg, #2A2725, #5E5A56)', transform: `translateY(${isPlaying ? 0 : -45}%)`, transition: 'transform 0.6s ease' }} />
+            <Box
+              sx={{
+                position: 'absolute',
+                inset: '9%',
+                borderRadius: '2px',
+                background: 'linear-gradient(160deg, #F2F1EF, #C9C6C1)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.7em',
+                fontSize: '9.5cqi', // 바깥 네모 너비의 9.5% (안의 아이콘 · 글씨는 em 으로 따라감)
+                color: '#231815',
+                '& > *': { transition: 'opacity 0.4s ease' },
+                '[data-started] & > *': { opacity: 0.4 }, // 한 번 스크롤하면 옅게
+              }}
+            >
+              {/* 마우스 휠 (마우스가 있는 화면) */}
+              <Box sx={{ display: 'block', '@media (hover: none)': { display: 'none' }, position: 'relative', flexShrink: 0, width: '1.5em', height: '2.4em', border: '1.5px solid currentColor', borderRadius: '0.75em' }}>
+                <Box sx={{ position: 'absolute', left: '50%', top: '18%', width: '2px', height: '22%', ml: '-1px', borderRadius: '1px', bgcolor: 'currentColor', animation: 'intro-hint-wheel 1.6s ease-in-out infinite', '@keyframes intro-hint-wheel': { '0%': { opacity: 0, transform: 'translateY(-2px)' }, '30%': { opacity: 1 }, '80%, 100%': { opacity: 0, transform: 'translateY(120%)' } }, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }} />
+              </Box>
+              {/* 손가락 화면: 위로 밀기 화살표 */}
+              <Box sx={{ display: 'none', '@media (hover: none)': { display: 'block' }, fontSize: '1.7em', lineHeight: 1, color: '#231815' }}>↑</Box>
+              <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: '1em', lineHeight: 1.5, letterSpacing: '0.18em', textAlign: 'center', textTransform: 'uppercase', color: '#231815' }}>
+                Scroll
+                <br />
+                to play
+              </Box>
+            </Box>
           </Box>
 
           {/* 톤암 받침: 구멍 뚫린 은색 원판 + 은색 축 (돌지 않음) */}
@@ -421,33 +455,6 @@ function HeroPlayer() {
           </Box>
         </Box>
 
-        {/* 왼쪽 아래: 스크롤하면 LP 가 돈다는 안내 (LP · 은빛 몸체 어디 위에서도 읽히게 반투명 흰 알약) */}
-        <Box
-          aria-hidden="true"
-          sx={{
-            position: 'absolute',
-            zIndex: 4,
-            bottom: { xs: 18, md: 28 },
-            left: { xs: 18, md: 36 },
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.25,
-            px: 1.75,
-            py: 1,
-            borderRadius: 999,
-            bgcolor: 'rgba(244, 243, 241, 0.82)',
-            backdropFilter: 'blur(6px)',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
-            color: '#231815',
-            transition: 'opacity 0.4s ease',
-            '[data-started] > &': { opacity: 0.35 },
-          }}
-        >
-          <Box sx={{ display: { xs: 'none', sm: 'block' }, '@media (hover: none)': { display: 'none' }, position: 'relative', width: 20, height: 32, border: '2px solid currentColor', borderRadius: '11px' }}>
-            <Box sx={{ position: 'absolute', left: '50%', top: 6, width: 3, height: 7, ml: '-1.5px', borderRadius: '2px', bgcolor: 'currentColor', animation: 'intro-hint-wheel 1.6s ease-in-out infinite', '@keyframes intro-hint-wheel': { '0%': { opacity: 0, transform: 'translateY(-2px)' }, '30%': { opacity: 1 }, '80%, 100%': { opacity: 0, transform: 'translateY(9px)' } }, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }} />
-          </Box>
-          <Box sx={{ fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.24em', textTransform: 'uppercase' }}>Scroll to play</Box>
-        </Box>
       </Box>
     </Box>
   )
