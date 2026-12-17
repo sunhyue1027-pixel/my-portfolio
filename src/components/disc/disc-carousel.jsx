@@ -30,7 +30,7 @@ import { DISPLAY_FONT } from '../../theme/theme'
  * - 가운데 CD 의 이름 · 설명은 화면 왼쪽 위 줄 노트에 큰 글씨로 적힘 (참고 사이트의 왼쪽 위 정보표 자리)
  * - 가운데 온 CD 둘레에 가는 검은 손그림 선. 마우스를 올리면 CD 는 그대로, 둘레 선만 돎 (CdDisc)
  * - 마우스를 움직이면 CD 들이 제자리에서 마우스 쪽으로 살짝 기울어짐 (마우스가 있는 화면만)
- * - CD 는 스크롤로만 넘어갑니다. 가운데 CD 에 주소(to)가 있으면 그 페이지로, onOpen 이 있으면 창을 엽니다.
+ * - CD 는 스크롤로만 넘어갑니다. CD(가운데 · 옆 모두)에 주소(to)가 있으면 누를 때 그 페이지로, onOpen 이 있으면 창을 엽니다.
  * - tabs 가 있으면 제목 대신 탭이 나란히 보이고, flipPhase 로 CD 가 뒤집히며 바뀌는 효과를 줍니다.
  *
  * @param {string} id - 섹션 id (예: 'about')
@@ -101,8 +101,9 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', position: 'absolute', inset: 0 }}>
             {items.map((item, i) => {
               const isActive = i === activeIndex
-              const isLink = isActive && item.to
-              const canOpen = isActive && !item.to && item.onOpen
+              // 가운데로 넘기지 않아도 옆 CD 를 누르면 바로 그 페이지로 (사용자 요청)
+              const isLink = Boolean(item.to)
+              const canOpen = !item.to && Boolean(item.onOpen)
               return (
                 <Box
                   component="li"
@@ -114,7 +115,7 @@ function DiscCarousel({ id, title, titleSx, items, colors, stepVh = 100, tabs, f
                 >
                   {/* 탭 전환 효과 (li 의 위치 transform 과 따로): 가운데(시작) CD 만 대각선으로 뒤집히고, 나머지는 살짝 흐려졌다 나타남 */}
                   <Box sx={flipPhase ? (isActive ? FLIP_SX : FADE_SX)[flipPhase] : undefined}>
-                    {/* 가운데 CD 만 누를 수 있음: 주소(to)가 있으면 이동, onOpen 이 있으면 창 열기. 옆 CD 의 View 알약은 숨김.
+                    {/* 가운데 · 옆 CD 모두 누를 수 있음: 주소(to)가 있으면 이동, onOpen 이 있으면 창 열기. 옆 CD 의 View 알약은 숨김.
                         가운데 CD 에 마우스를 올리면 마우스를 따라 살짝 움직임 */}
                     <Box
                       {...(isLink
