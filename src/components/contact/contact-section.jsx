@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 
 import useGuestbook from '../../hooks/use-guestbook';
 import { outlinedCardSx } from './contact-styles';
+import { createFloatingDisc, flyDisc, getDeck } from './guestbook-disc';
 import GuestbookForm from './guestbook-form';
 import GuestbookList from './guestbook-list';
 
@@ -19,7 +21,8 @@ const visuallyHidden = {
 
 /**
  * Home 탭의 Contact 섹션
- * - 방명록 작성 폼(CD 플레이어 모양) + 방명록 목록(둥근 포스트잇) (Supabase)
+ * - 방명록 작성 폼(CD 플레이어 모양) + 방명록 목록(번호만 적힌 동그란 CD) (Supabase)
+ * - 목록의 CD 를 플레이어에 끌어다 놓거나(마우스) 누르면(탭) 플레이어에 올라가 돌고, 옆 화면에 그 글의 정보가 나옴
  * - GitHub · Location 연락처 카드는 사용자 요청으로 뺌
  *
  * Props:
@@ -30,6 +33,40 @@ const visuallyHidden = {
  */
 function ContactSection({ isTransparent = false }) {
   const { entries, isLoading, loadError, isEnabled, addEntry } = useGuestbook();
+  // 지금 CD 플레이어에 올라간 방명록 { entry, index } (없으면 null = 글쓰기 화면)
+  const [loaded, setLoaded] = useState(null);
+
+  /**
+   * 방명록 CD 를 플레이어에 올림
+   * - from 이 떠 있는 CD(끌어다 놓은 것)면 그 자리에서, 자리(DOMRect)면 새로 띄워서 플레이어 CD 자리로 날아가 내려앉음
+   */
+  const loadDisc = (entry, index, from) => {
+    const deck = getDeck();
+    const land = () => setLoaded({ entry, index });
+    if (!deck) {
+      if (from instanceof HTMLElement) from.remove();
+      land();
+      return;
+    }
+    const fly = (disc) => flyDisc(disc, deck.getBoundingClientRect(), land);
+    if (from instanceof HTMLElement) {
+      fly(from);
+      return;
+    }
+    // 누르기 · 탭: 플레이어가 화면 밖이면 먼저 보이게 올린 뒤 날아감
+    const deckRect = deck.getBoundingClientRect();
+    const isDeckVisible = deckRect.top >= 0 && deckRect.bottom <= window.innerHeight;
+    if (isDeckVisible) {
+      fly(createFloatingDisc(from, index));
+      return;
+    }
+    const card = document.querySelector(`[data-guestbook-id="${entry.id}"]`);
+    // 플레이어가 메뉴 바로 아래 오게. 단 이 화면(data-page) 위로는 넘지 않게 (넘으면 한 화면씩 넘기기가 이메일 화면으로 보냄)
+    const page = deck.closest('[data-page]');
+    const pageTop = page ? page.getBoundingClientRect().top + window.scrollY : 0;
+    window.scrollTo({ top: Math.max(window.scrollY + deckRect.top - 70, pageTop + 1), behavior: 'smooth' });
+    setTimeout(() => fly(createFloatingDisc(card ? card.getBoundingClientRect() : from, index)), 550);
+  };
 
   return (
     // data-blend-to: ScrollBlend 가 이 섹션이 올라오는 정도로 배경색을 섞습니다
@@ -51,9 +88,9 @@ function ContactSection({ isTransparent = false }) {
 
             {isEnabled ? (
               <>
-                <GuestbookForm onSubmit={addEntry} />
+                <GuestbookForm onSubmit={addEntry} loaded={loaded} onEject={() => setLoaded(null)} />
                 <Box sx={{ mt: { xs: 6, md: 8 }, '&:empty': { display: 'none' } }}>{/* 글이 없으면 빈 여백도 없앰 */}
-                  <GuestbookList entries={entries} isLoading={isLoading} errorText={loadError} />
+                  <GuestbookList entries={entries} isLoading={isLoading} errorText={loadError} loadedId={loaded?.entry.id ?? null} onLoad={loadDisc} />
                 </Box>
               </>
             ) : (
