@@ -27,7 +27,7 @@ function CoverSection() {
     // data-nav-reveal: 이 화면(= SEOEUN 로고)이 화면 맨 위에 닿으면 브라운 상단 메뉴가 내려옴. 로고는 메뉴 높이만큼 아래에서 시작
     <Box component="section" data-page data-nav-reveal aria-label="SEOEUN" sx={{ position: 'relative', height: '100svh', pt: { xs: '44px', sm: '48px' }, overflow: 'hidden' }}>
       <BrandMasthead />
-      <Box aria-hidden="true" sx={{ ...SIDE_TEXT_SX, left: { xs: 16, sm: 24 } }}>Web Designer</Box>
+      <Box aria-hidden="true" sx={{ ...SIDE_TEXT_SX, left: { xs: 16, sm: 24 } }}>UI/UX Designer</Box>
       <Box aria-hidden="true" sx={{ ...SIDE_TEXT_SX, right: { xs: 16, sm: 24 } }}>Portfolio ©2026</Box>
     </Box>
   )

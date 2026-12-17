@@ -1,27 +1,30 @@
 import Box from '@mui/material/Box';
 
-/** 포스트잇 색: 사이트 팔레트의 밝은 색들을 차례로 (화이트 · 연한 Cerulean · 라떼 · 베이지) */
-const NOTE_COLORS = ['#FFFFFF', '#DCE5EF', '#EFE3D8', '#E8DECB'];
+/** CD 판 색: 사이트 팔레트의 밝은 색들을 차례로 (화이트 · 연한 Cerulean · 라떼 · 베이지) */
+const DISC_COLORS = ['#FFFFFF', '#DCE5EF', '#EFE3D8', '#E8DECB'];
 
-/** 살짝 비뚤게 붙인 느낌 (고정된 기울기, 마우스를 올려도 크기 · 위치 변화 없음) */
-const NOTE_TILTS = [-1.6, 1.2, -0.8, 1.8];
+/** 판마다 빛 반사 방향을 조금씩 다르게 (고정, 마우스를 올려도 크기 · 위치 변화 없음) */
+const SHINE_ANGLES = [20, 110, 200, 290];
+
+/** CD 가운데 구멍 (뒤 배경이 비쳐 보임) */
+const HOLE_MASK = 'radial-gradient(circle, transparent 0 5.5%, #000 5.8%)';
 
 /**
- * 방명록 글 1개 = 둥근 포스트잇
- * - 글씨(남긴 말)만 보이고, 누르면 그 글의 정보 창이 열립니다. (onOpen)
- * - 긴 글은 여섯 줄까지만 보이고 나머지는 창에서
+ * 방명록 글 1개 = 동그란 CD
+ * - 팔레트 색 판 + 가는 홈 + 빛 반사 + 가운데 구멍과 은색 고리
+ * - 남긴 말은 구멍 위쪽에 (최대 두 줄), 아래쪽엔 작은 번호. 누르면 그 글의 정보 창이 열립니다. (onOpen)
  *
  * Props:
  * @param {{ id: number, message: string }} entry - 방명록 글 [Required]
- * @param {number} index - 목록에서 몇 번째인지 (색 · 기울기 고르기) [Required]
+ * @param {number} index - 목록에서 몇 번째인지 (색 · 번호) [Required]
  * @param {() => void} onOpen - 눌렀을 때 [Required]
  *
  * Example usage:
  * <GuestbookCard entry={ entry } index={ 0 } onOpen={ () => setSelected(entry) } />
  */
 function GuestbookCard({ entry, index, onOpen }) {
-  const color = NOTE_COLORS[index % NOTE_COLORS.length];
-  const tilt = NOTE_TILTS[index % NOTE_TILTS.length];
+  const color = DISC_COLORS[index % DISC_COLORS.length];
+  const shine = SHINE_ANGLES[index % SHINE_ANGLES.length];
 
   return (
     <Box
@@ -34,49 +37,63 @@ function GuestbookCard({ entry, index, onOpen }) {
         display: 'block',
         width: '100%',
         aspectRatio: '1',
-        p: { xs: 2.5, md: 3 },
+        p: 0,
         border: 0,
-        borderRadius: '22px',
-        bgcolor: color,
+        borderRadius: '50%',
+        background: 'none',
         color: '#231815',
-        textAlign: 'left',
         cursor: 'pointer',
-        transform: `rotate(${tilt}deg)`,
-        boxShadow: '0 10px 22px rgba(0, 0, 0, 0.28)',
-        transition: 'box-shadow 0.25s ease',
-        '&:hover': { boxShadow: '0 14px 30px rgba(0, 0, 0, 0.38)' },
+        filter: 'drop-shadow(0 10px 16px rgba(0, 0, 0, 0.3))',
+        transition: 'filter 0.25s ease',
+        '&:hover': { filter: 'drop-shadow(0 14px 22px rgba(0, 0, 0, 0.42))' },
         '&:focus-visible': { outline: '3px solid #FFFFFF', outlineOffset: 4 },
-        // 위쪽 가운데 반투명 테이프
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: -10,
-          left: '50%',
-          width: 64,
-          height: 20,
-          transform: 'translateX(-50%) rotate(-3deg)',
-          borderRadius: '6px',
-          bgcolor: 'rgba(255, 255, 255, 0.55)',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)',
-        },
       }}
     >
+      {/* 판: 색 + 가는 홈 + 빛 반사 (가운데 구멍은 뚫림) */}
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: '50%',
+          background: [
+            `conic-gradient(from ${shine}deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.75) 26deg, rgba(255,255,255,0) 60deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,0.55) 208deg, rgba(255,255,255,0) 240deg)`,
+            'repeating-radial-gradient(circle, rgba(35,24,21,0) 0 3px, rgba(35,24,21,0.035) 3px 4px)',
+            `radial-gradient(circle closest-side, rgba(0,0,0,0) 0 97%, rgba(35,24,21,0.12) 98% 100%)`,
+            color,
+          ].join(', '),
+          WebkitMask: HOLE_MASK,
+          mask: HOLE_MASK,
+        }}
+      />
+      {/* 가운데 은색 고리 */}
+      <Box aria-hidden="true" sx={{ position: 'absolute', left: '50%', top: '50%', width: '22%', aspectRatio: '1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(circle closest-side, transparent 0 50%, rgba(236, 239, 245, 0.95) 52% 84%, rgba(180, 186, 198, 0.95) 86% 100%)' }} />
+
+      {/* 남긴 말: 구멍 위쪽, 가운데 정렬 */}
       <Box
         component="span"
         sx={{
+          position: 'absolute',
+          left: '17%',
+          right: '17%',
+          bottom: '60%',
           display: '-webkit-box',
-          WebkitLineClamp: 6,
+          WebkitLineClamp: 2, // 동그란 판 위쪽이 좁아서 두 줄까지 (전체 글은 정보 창에서)
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          fontSize: { xs: 15, md: 16 },
-          fontWeight: 600,
-          lineHeight: 1.6,
+          textAlign: 'center',
+          fontSize: { xs: 13, sm: 14, md: 15 },
+          lineHeight: 1.5,
           whiteSpace: 'pre-line',
           overflowWrap: 'anywhere',
           wordBreak: 'keep-all',
         }}
       >
         {entry.message}
+      </Box>
+      {/* 아래쪽: 작은 번호 (CD 인쇄 글씨처럼) */}
+      <Box component="span" aria-hidden="true" sx={{ position: 'absolute', left: 0, right: 0, top: '66%', textAlign: 'center', fontSize: { xs: 10, md: 11 }, letterSpacing: '0.24em', opacity: 0.55 }}>
+        No. {String(index + 1).padStart(2, '0')}
       </Box>
     </Box>
   );

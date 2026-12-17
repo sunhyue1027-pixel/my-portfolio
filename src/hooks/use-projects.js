@@ -11,6 +11,10 @@ const COLUMNS = 'id, title, description, content, tech_stack, detail_url, github
  */
 const THUMBNAIL_OVERRIDES = {
   '/my-community/': 'thumbnails/community.jpg',
+  // 자동 캡처는 흐릿해서 선명하게 다시 찍은 1600×1000 그림으로 (프로젝트 페이지 16:10 틀에 꼭 맞음)
+  '/mini_sns/': 'thumbnails/moon.jpg',
+  '/my-first-website/': 'thumbnails/first-website.jpg',
+  '/my-portfolio/': 'thumbnails/portfolio.jpg',
 };
 
 /** 덮어쓸 썸네일이 있으면 바꾼 프로젝트를, 없으면 그대로 */

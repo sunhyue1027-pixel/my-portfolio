@@ -25,7 +25,7 @@ const LOUD_SPIN = 16
 const NOTES = ['♪', '♫', '♬', '♩']
 
 /** LP 라벨 둘레 글씨 */
-const LABEL_TEXT = 'SEOEUN · WEB DESIGNER · PORTFOLIO · 2026 · '
+const LABEL_TEXT = 'SEOEUN · UI/UX DESIGNER · PORTFOLIO · 2026 · '
 
 /**
  * 장면 배치 (참고 핀: 위에서 가까이 찍은 버건디 LP 턴테이블)

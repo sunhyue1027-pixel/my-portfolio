@@ -11,8 +11,11 @@ const RULE = 'var(--color-border-strong)'
 /** 노트 위 작은 영문 라벨 (ABOUT · SKILLS) */
 const LABEL_SX = { fontFamily: DISPLAY_FONT, fontSize: { xs: 11, sm: 12 }, letterSpacing: '0.22em', textTransform: 'uppercase', color: TEXT, pb: { xs: 1, sm: 1.25 }, borderBottom: `1px solid ${TEXT}` }
 
-/** 넓은 화면 한 줄: 왼쪽 380px(ABOUT) · 가운데 빈칸 · 오른쪽 380px(SKILLS), 줄은 전체 너비로 이어짐 */
-const WIDE_ROW_SX = { display: 'grid', gridTemplateColumns: 'minmax(0, 380px) 1fr minmax(0, 380px)', alignItems: 'baseline', columnGap: 4, py: 1.5, borderBottom: `1px solid ${RULE}`, fontSize: 17 }
+/** 줄은 화면 왼쪽 끝부터 오른쪽 끝까지, 글씨는 화면 양쪽 끝에서 이만큼만 띄움 */
+const EDGE_PX = { xs: 2, sm: 3, md: 5 }
+
+/** 넓은 화면 한 줄: 왼쪽 380px(ABOUT) · 가운데 빈칸 · 오른쪽 380px(SKILLS), 줄은 화면 전체 너비로 이어짐 */
+const WIDE_ROW_SX = { display: 'grid', gridTemplateColumns: 'minmax(0, 380px) 1fr minmax(0, 380px)', alignItems: 'baseline', columnGap: 4, py: 1.5, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: 17 }
 /** 넓은 화면 위 라벨 글씨 (줄은 행이 그림) */
 const LABEL_TEXT_SX = { fontFamily: DISPLAY_FONT, fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase' }
 /** 넓은 화면에서 스킬 한 줄에 놓는 개수 */
@@ -35,7 +38,7 @@ const SKILL_LINES_SX = {
  */
 function NoteRow({ label, value }) {
   return (
-    <Box component="li" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: { xs: 1.25, sm: 1.5 }, borderBottom: `1px solid ${RULE}`, fontSize: { xs: 15, sm: 17 } }}>
+    <Box component="li" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, py: { xs: 1.25, sm: 1.5 }, px: EDGE_PX, borderBottom: `1px solid ${RULE}`, fontSize: { xs: 15, sm: 17 } }}>
       <Box component="span">{label}</Box>
       <Box component="span" sx={{ textAlign: 'right', wordBreak: 'keep-all' }}>{value}</Box>
     </Box>
@@ -63,7 +66,7 @@ function ProfilePage() {
 
   return (
     <Box component="article" aria-labelledby="profile-title" sx={{ color: TEXT, minHeight: 'calc(100svh - 48px)' }}>
-      <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 9 }, pb: { xs: 10, md: 14 }, ...ENTER_SX }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 9 }, ...ENTER_SX }}>
         {/* 가운데 제목 + 밑줄 (프로젝트 페이지와 같은 모양) */}
         <Box sx={{ mx: 'auto', maxWidth: 560, textAlign: 'center' }}>
           <Box component="h1" id="profile-title" sx={{ m: 0, fontFamily: DISPLAY_FONT, fontSize: 'clamp(1.8rem, 4.2vw, 3.2rem)', lineHeight: 1.15, letterSpacing: '-0.02em', color: TEXT }}>
@@ -71,8 +74,11 @@ function ProfilePage() {
           </Box>
           <Box aria-hidden="true" sx={{ mt: { xs: 2, md: 2.5 }, borderTop: `1px solid ${TEXT}` }} />
         </Box>
+      </Container>
 
-        {/* 넓은 화면: 줄은 왼쪽 끝부터 오른쪽 끝까지 이어지고, 글씨만 양쪽 끝에 (왼쪽 ABOUT · 오른쪽 SKILLS, 가운데는 비움) */}
+      {/* 노트는 Container 밖: 줄은 화면 왼쪽 끝부터 오른쪽 끝까지, 글씨는 화면 양쪽 끝에 */}
+      <Box sx={{ pb: { xs: 10, md: 14 }, ...ENTER_SX }}>
+        {/* 넓은 화면: 왼쪽 ABOUT · 오른쪽 SKILLS, 가운데는 비움 */}
         <Box sx={{ display: { xs: 'none', md: 'block' }, mt: 9 }}>
           <Box sx={{ ...WIDE_ROW_SX, py: 0, pb: 1.25, borderBottom: `1px solid ${TEXT}` }}>
             <Box id="profile-info" sx={LABEL_TEXT_SX}>About</Box>
@@ -95,22 +101,22 @@ function ProfilePage() {
           </Box>
         </Box>
 
-        {/* 휴대폰: 옆에 놓을 자리가 없어서 ABOUT · SKILLS 노트를 위아래로 */}
+        {/* 휴대폰: 옆에 놓을 자리가 없어서 ABOUT · SKILLS 노트를 위아래로 (줄은 역시 화면 끝까지) */}
         <Box sx={{ display: { xs: 'grid', md: 'none' }, mt: 6, gap: 6 }}>
           <Box component="section">
-            <Box sx={LABEL_SX}>About</Box>
+            <Box sx={{ ...LABEL_SX, px: EDGE_PX }}>About</Box>
             <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
               {infoRows.map((row) => <NoteRow key={row.label} label={row.label} value={row.value} />)}
             </Box>
           </Box>
           <Box component="section">
-            <Box sx={LABEL_SX}>Skills</Box>
-            <Box component="p" sx={SKILL_LINES_SX}>
+            <Box sx={{ ...LABEL_SX, px: EDGE_PX }}>Skills</Box>
+            <Box component="p" sx={{ ...SKILL_LINES_SX, px: EDGE_PX }}>
               {skills.map((skill) => skill.name).join(' · ')}
             </Box>
           </Box>
         </Box>
-      </Container>
+      </Box>
     </Box>
   )
 }

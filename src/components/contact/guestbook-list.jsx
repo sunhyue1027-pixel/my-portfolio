@@ -7,8 +7,8 @@ import GuestbookCard from './guestbook-card';
 import GuestbookDetailDialog from './guestbook-detail-dialog';
 
 /**
- * 방명록 목록 = 둥근 포스트잇 격자 (로딩 / 에러 / 빈 상태 포함)
- * - 포스트잇엔 글씨만, 누르면 정보 창(소속 · 날짜 · 사진 · 전체 글)
+ * 방명록 목록 = 동그란 CD 격자 (로딩 / 에러 / 빈 상태 포함)
+ * - CD 엔 남긴 말만, 누르면 정보 창(소속 · 날짜 · 사진 · 전체 글)
  *
  * Props:
  * @param {object[]} entries - 방명록 글 목록 [Required]

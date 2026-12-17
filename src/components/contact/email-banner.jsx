@@ -92,7 +92,7 @@ function EmailBanner() {
             sx={{
               display: 'inline-block',
               fontFamily: TITLE_FONT,
-              fontWeight: 800,
+              fontWeight: '400 !important', // 사이트 전체 Light(300) 보다 조금만 더 두껍게 (사용자 요청)
               letterSpacing: '-0.03em',
               lineHeight: 1.1,
               // 화면 폭에 맞춰 커지되, 모바일에서도 한 줄에 들어가도록

@@ -43,29 +43,51 @@ const OUTLINE_BUTTON_SX = {
   '&:hover': { borderColor: TEXT, borderWidth: 1, bgcolor: 'rgba(255, 255, 255, 0.1)' },
 }
 
-/** 그림 아래 프로젝트 설명: 조금 굵게(사이트 전체 300 보다) · 크게 · 최대 두 줄 */
-const DESCRIPTION_SX = {
-  m: 0,
-  fontSize: { xs: 18, sm: 21, md: 23 },
-  fontWeight: '500 !important',
-  lineHeight: 2.1,
-  wordBreak: 'keep-all',
-  display: '-webkit-box',
-  WebkitLineClamp: 2,
-  WebkitBoxOrient: 'vertical',
-  overflow: 'hidden',
-  pb: '0.2em', // 둘째 줄 밑줄이 잘리지 않게
+/** 프로젝트 그림 · 설명 묶음 너비 (모든 프로젝트 똑같이) */
+const SHOWCASE_WIDTH = 1040
+
+/** 프로젝트 화면 그림: 모든 프로젝트를 같은 16:10 틀에 맞춰 (위쪽 기준으로 채움) */
+const SHOT_SX = {
+  display: 'block',
+  width: '100%',
+  aspectRatio: '16 / 10',
+  objectFit: 'cover',
+  objectPosition: 'top',
+  borderRadius: { xs: '8px', md: '12px' },
+  bgcolor: '#FFFFFF',
+  boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(245, 239, 198, 0.18)',
 }
-/** 줄마다 글씨 길이만큼만 밑줄 (줄이 바뀌면 그 줄 글씨 끝에서 같이 끝남) */
+
+/** 그림 아래 프로젝트 설명 한 줄: 조금 굵게(사이트 전체 300 보다) · 크게, 줄마다 같은 길이 밑줄 */
 const DESCRIPTION_LINE_SX = {
-  fontWeight: 'inherit !important',
-  backgroundImage: `linear-gradient(${RULE}, ${RULE})`,
-  backgroundSize: '100% 1px',
-  backgroundPosition: '0 100%',
-  backgroundRepeat: 'no-repeat',
-  WebkitBoxDecorationBreak: 'clone',
-  boxDecorationBreak: 'clone',
-  pb: '0.45em',
+  display: 'block',
+  whiteSpace: 'nowrap',
+  fontSize: { xs: 'min(18px, 4.2vw)', sm: 21, md: 23 },
+  fontWeight: '500 !important',
+  lineHeight: 1.5,
+  py: { xs: 1, md: 1.25 },
+  borderBottom: `1px solid ${RULE}`,
+}
+
+/**
+ * 설명을 꼭 두 줄로: 가운데에 가장 가까운 띄어쓰기에서 나눔
+ * @param {string} text
+ * @returns {string[]} 한 줄 또는 두 줄
+ */
+function splitInTwo(text) {
+  const words = text.trim().split(/\s+/)
+  if (words.length < 2) return [text]
+  const half = text.length / 2
+  let best = 1
+  let bestGap = Infinity
+  for (let i = 1; i < words.length; i += 1) {
+    const gap = Math.abs(words.slice(0, i).join(' ').length - half)
+    if (gap < bestGap) {
+      bestGap = gap
+      best = i
+    }
+  }
+  return [words.slice(0, best).join(' '), words.slice(best).join(' ')]
 }
 
 /**
@@ -73,8 +95,8 @@ const DESCRIPTION_LINE_SX = {
  * 글씨는 모두 가운데, 굵은 글씨 없이. 위에서 아래로:
  * 1. 프로젝트 이름 → 줄 노트 (만든 사람 · 기술: 작은 라벨 왼쪽, 이름 · 아이콘 오른쪽 끝)
  * 2. Demo · GitHub 버튼 (위 · 아래 짧은 줄)
- * 3. 프로젝트 화면 그림 → 바로 아래 왼쪽에 설명 (조금 굵게 · 크게 두 줄, 줄은 글씨 끝에서 끝남)
- * 4. 맨 아래: 다음 프로젝트 CD — 계속 스크롤하면 제자리에서 돌다가 다음 프로젝트로
+ * 3. 프로젝트 화면 그림(모두 같은 16:10 틀) → 바로 아래 왼쪽에 설명 (조금 굵게 · 크게, 항상 두 줄)
+ * 4. 맨 아래: 다음 프로젝트 CD — 맨 아래에서 더 스크롤하면 화면은 그대로, CD 만 조금 커지며 돌다가 다음 프로젝트로
  */
 function ProjectDetailPage() {
   const { id } = useParams()
@@ -133,22 +155,18 @@ function ProjectDetailPage() {
           )}
         </Box>
 
-        {/* 4. 프로젝트 화면 그림 (틀 · 스크롤 없이 그림만) */}
-        {project.thumbnail_url && (
-          <Box
-            component="img"
-            src={project.thumbnail_url}
-            alt={`${project.title} 화면`}
-            decoding="async"
-            sx={{ display: 'block', width: '100%', mt: { xs: 5, md: 7 }, borderRadius: '6px', bgcolor: '#FFFFFF' }}
-          />
-        )}
+        {/* 4. 프로젝트 화면 그림 + 바로 아래 왼쪽 설명: 모든 프로젝트가 같은 너비 · 같은 16:10 틀 */}
+        <Box sx={{ mx: 'auto', mt: { xs: 5, md: 7 }, mb: { xs: 8, md: 12 }, maxWidth: SHOWCASE_WIDTH }}>
+          {project.thumbnail_url && <Box component="img" src={project.thumbnail_url} alt={`${project.title} 화면`} decoding="async" sx={SHOT_SX} />}
 
-        {/* 프로젝트 설명: 그림 바로 아래 왼쪽, 조금 굵고 크게 두 줄. 줄은 글씨가 끝나는 곳에서 같이 끝남 */}
-        <Box sx={{ mt: { xs: 3, md: 4 }, mb: { xs: 8, md: 12 }, maxWidth: { xs: '100%', md: 600 }, textAlign: 'left' }}>
+          {/* 프로젝트 설명: 항상 두 줄, 두 줄 밑줄 길이 같게 (긴 줄에 맞춤) */}
           {project.description && (
-            <Box component="p" sx={DESCRIPTION_SX}>
-              <Box component="span" sx={DESCRIPTION_LINE_SX}>{project.description}</Box>
+            <Box component="p" sx={{ m: 0, mt: { xs: 2.5, md: 3.5 }, width: 'fit-content', maxWidth: '100%', textAlign: 'left' }}>
+              {splitInTwo(project.description).map((line) => (
+                <Box component="span" key={line} sx={DESCRIPTION_LINE_SX}>
+                  {line}
+                </Box>
+              ))}
             </Box>
           )}
         </Box>

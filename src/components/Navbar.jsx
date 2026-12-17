@@ -81,8 +81,8 @@ function Navbar({ isVisible = true }) {
     >
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ position: 'relative', justifyContent: 'space-between', gap: 1, minHeight: { xs: 44, sm: 48 } }}>
-          {/* 왼쪽: 로고 */}
-          <Box component={Link} to="/" sx={{ ...LINK_SX, fontWeight: 800, fontSize: { xs: 19, sm: 24 }, letterSpacing: '-0.02em', textTransform: 'none' }}>
+          {/* 왼쪽: 로고 (옆 About Me · Contact 와 같은 글씨 크기) */}
+          <Box component={Link} to="/" aria-label="SEOEUN 홈" sx={{ ...LINK_SX, fontSize: { xs: 12, sm: 14 } }}>
             SEOEUN
             <Box component="span" sx={{ color: 'var(--pastel-sky)' }}>.</Box>
           </Box>
