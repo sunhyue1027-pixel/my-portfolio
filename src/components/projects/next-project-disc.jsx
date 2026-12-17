@@ -17,6 +17,8 @@ const IDLE_DECAY = 0.015
 /** CD 회전 (한 프레임당 도): 가만히 있을 때 / 진행도 1 일 때 더해지는 속도 */
 const IDLE_SPIN = 0.35
 const GROW_SPIN = 6
+/** 한 번의 스크롤로 CD 화면까지 내려가는 시간 + 도착 뒤 남은 휠 신호를 무시하는 시간(ms) */
+const SNAP_MS = 900
 /** 넘어갈 때 CD 가 커지며 화면이 흐려지는 시간 */
 const LEAVE_MS = 520
 
@@ -28,6 +30,7 @@ const isAtBottom = () => window.innerHeight + window.scrollY >= document.documen
 /**
  * 프로젝트 페이지 맨 아래: 다음 프로젝트 CD
  * - 다음 프로젝트 이름 아래 CD 가 화면 아래에 반만 보이며 천천히 돎 (둘레 글씨 'NEXT PROJECT · 이름')
+ * - 그림 · 설명을 지나 CD 가 가까워지면 스크롤 한 번에 CD 화면(페이지 맨 아래)까지 부드럽게 내려감
  * - 페이지 맨 아래에 닿으면 화면은 더 올라가지 않고, 계속 스크롤(휠 · 밀기)하면 CD 만 조금씩 커지며 빨리 돌다가
  *   다 모이면 CD 가 살짝 더 커지며 화면이 흐려지고 다음 프로젝트로 넘어감. 위로 스크롤하면 되돌아감
  * - CD 를 눌러도 바로 넘어감
@@ -53,6 +56,25 @@ function NextProjectDisc({ project }) {
     let lastInputAt = 0
     let isGoing = false
     let touchY = null
+    let snapUntil = 0 // 이때(ms)까지는 CD 로 내려가는 중 (다른 스크롤 입력은 무시)
+    let hasSnappedThisTouch = false
+
+    /** 다음 프로젝트 CD 가 곧 보일 만큼 가까이 왔는지 (CD 화면 위쪽이 화면 높이의 1.3배 안) */
+    const isNearDisc = () => stage.getBoundingClientRect().top < window.innerHeight * 1.3
+    /** 한 번의 스크롤로 CD 화면(페이지 맨 아래)까지 부드럽게 내려감 */
+    const snapToDisc = () => {
+      snapUntil = performance.now() + SNAP_MS
+      window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight, behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+    }
+    /** 아래로 스크롤했는데 CD 가 가까우면 CD 까지 한 번에. 처리했으면 true */
+    const trySnap = (delta) => {
+      if (performance.now() < snapUntil) return true // 내려가는 중 · 막 도착한 뒤 남은 휠 신호는 무시 (바로 커지지 않게)
+      if (delta > 0 && !isAtBottom() && isNearDisc()) {
+        snapToDisc()
+        return true
+      }
+      return false
+    }
 
     const go = () => {
       if (isGoing) return
@@ -84,16 +106,23 @@ function NextProjectDisc({ project }) {
     }
 
     const onWheel = (event) => {
-      if (push(event.deltaY)) event.preventDefault()
+      if (trySnap(event.deltaY) || push(event.deltaY)) event.preventDefault()
     }
     const onTouchStart = (event) => {
       touchY = event.touches[0].clientY
+      hasSnappedThisTouch = false
     }
     const onTouchMove = (event) => {
       if (touchY === null) return
       const y = event.touches[0].clientY
       const delta = (touchY - y) * 1.6 // 손가락 위로 밀기 = 아래로 스크롤
       touchY = y
+      // 한 번 밀면 CD 까지 (그 손가락 움직임은 CD 를 키우는 데 쓰지 않음)
+      if (hasSnappedThisTouch || trySnap(delta)) {
+        hasSnappedThisTouch = true
+        if (event.cancelable) event.preventDefault()
+        return
+      }
       if (push(delta) && event.cancelable) event.preventDefault()
     }
     const onTouchEnd = () => {
