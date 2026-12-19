@@ -2,19 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
-import { useAboutDiscItems } from '../about/about-carousel'
-import CdDisc from '../disc/cd-disc'
-import { CENTER_X, CENTER_Y, DISC_SIZE } from '../disc/disc-carousel'
 import { usePortfolio } from '../../hooks/use-portfolio'
-import { discSpread, discTransform, discZIndex } from '../../hooks/use-sticky-carousel'
 import { DISPLAY_FONT } from '../../theme/theme'
 
 /** 인트로 안에서 스크롤하는 길이(vh): 이만큼 스크롤하며 LP 를 돌리고, 뒷부분에서 LP 가 넘어가며 다음 화면(CD)으로 */
 const INTRO_SCROLL_VH = 100
 /** 인트로 스크롤 중 이 지점(0 ~ 1)부터 LP 가 넘어가기 시작 (스크롤하면 바로 다음 CD 가 보이도록 일찍) */
 const LEAVE_FROM = 0.15
-/** 넘어갈 때 함께 들어오는 CD 섹션의 앞 CD 수 (가운데 · 오른쪽 위) */
-const INCOMING_COUNT = 2
 /** LP 가 넘어가는 길: CD 섹션의 '지나간 CD' 처럼 왼쪽 아래 대각선으로 (vw · vh) */
 const LEAVE_X_VW = -48
 const LEAVE_Y_VH = 62
@@ -107,7 +101,7 @@ const centered = (x, y, d) => ({ position: 'absolute', left: x, top: y, width: d
  * - 마우스 휠 · 손가락으로 스크롤하면 LP 가 돌고 (위로 올리면 거꾸로) 음표가 떠오름. 스크롤을 멈추면 천천히 잦아듦
  * - 처음 스크롤하면 바늘이 LP 위로 내려옴. 바늘을 끌어 LP 밖으로 빼면 소리(음표)는 멈추고 LP 만 돎
  * - 스크롤하면 곧 LP 가 빨리 돌며 CD 섹션의 지나간 CD 처럼 왼쪽 아래 대각선으로 내려가고, 배경이 버건디로 바뀌며
- *   CD 섹션의 첫 CD 가 오른쪽 위에서 가운데로 넘어옴 → 다 넘어가면 아래 깔린 CD 섹션이 같은 화면 그대로 이어받음
+ *   다음 CD 는 인트로에서 안 보이고, 다 넘어간 뒤 아래 깔린 CD 섹션의 CD 들이 나타남
  * - 라벨 글씨 두 줄: 바깥 'SEOEUN · UI/UX DESIGNER · PORTFOLIO' 는 LP 와 같이, 안쪽 'WEB DESIGN' 은 반대로 돎
  * - (usePageSnap, data-page="free")
  */
@@ -124,8 +118,6 @@ function HeroPlayer() {
   const discGroupRef = useRef(null) // 판 테두리 + LP 묶음 (넘어갈 때 함께 날아감)
   const innerRingRef = useRef(null) // 라벨 안쪽 글씨 줄 (반대로 돎)
   const notesRef = useRef(null)
-  const incomingRefs = useRef([]) // 넘어갈 때 오른쪽 위에서 들어오는 CD 섹션의 첫 CD 들
-  const incomingItems = useAboutDiscItems().slice(0, INCOMING_COUNT)
   const dragRef = useRef({ pointerId: null, startX: 0, startY: 0, hasMoved: false, wasDrag: false, isTouched: false })
 
   // 바늘 끝이 LP 위에 있으면 재생 (소리 표시)
@@ -170,7 +162,7 @@ function HeroPlayer() {
       if (rect.bottom < 0 || rect.top > window.innerHeight) return // 화면 밖이면 쉼
 
       // 넘어가기: LP 가 빨리 돌며 CD 섹션의 '지나간 CD' 처럼 왼쪽 아래 대각선으로 내려가고, 은빛 몸체는 버건디 배경으로 바뀜
-      // 동시에 CD 섹션의 첫 CD 가 오른쪽 위에서 가운데로 넘어옴 (CD 섹션과 같은 자리 · 같은 식) → 끝나면 CD 섹션이 그대로 이어받음
+      // 인트로에서는 다음 CD 를 보여 주지 않음 → 다 넘어간 뒤 CD 섹션의 CD 들이 나타남 (html[data-intro-leaving], DiscCarousel)
       const distance = section.offsetHeight - window.innerHeight
       const progress = distance > 0 ? Math.min(Math.max(-rect.top / distance, 0), 1) : 0
       const leave = easeInOutCubic(Math.min(Math.max((progress - LEAVE_FROM) / (1 - LEAVE_FROM), 0), 1))
@@ -178,18 +170,14 @@ function HeroPlayer() {
       if (stage) {
         stage.style.setProperty('--leave', leave.toFixed(4))
         // 다 넘어가면 아래에 깔린 CD 섹션(같은 화면)이 보이도록 무대를 숨김
-        stage.style.visibility = progress >= 0.999 ? 'hidden' : 'visible'
+        const isDone = progress >= 0.999
+        stage.style.visibility = isDone ? 'hidden' : 'visible'
+        // 넘어가는 중에는 아래 CD 섹션의 CD 를 숨겨 두고, 다 넘어가면 CD 가 나타나게 알림
+        document.documentElement.toggleAttribute('data-intro-leaving', !isDone)
       }
       if (discGroupRef.current) {
         discGroupRef.current.style.transform = leave > 0 ? `translate(${(leave * LEAVE_X_VW).toFixed(2)}vw, ${(leave * LEAVE_Y_VH).toFixed(2)}vh) rotate(${(-leave * 30).toFixed(2)}deg) scale(${(1 - leave * 0.45).toFixed(4)})` : ''
       }
-      incomingRefs.current.forEach((card, i) => {
-        if (!card) return
-        const offset = i + 1 - leave // 첫 CD: 오른쪽 위(1) → 가운데(0)
-        card.style.transform = discTransform(offset, discSpread(card.offsetWidth))
-        card.style.zIndex = discZIndex(offset)
-        card.style.opacity = leave > 0 ? '1' : '0' // 흐릿하게 겹치지 않고, 넘어가기 시작하면 화면 밖 오른쪽 위에서 또렷하게 들어옴
-      })
 
       if (reducedMotion.matches) return
       spin *= SPIN_DECAY
@@ -227,6 +215,7 @@ function HeroPlayer() {
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', onScroll)
+      document.documentElement.removeAttribute('data-intro-leaving')
     }
   }, [])
 
@@ -545,20 +534,6 @@ function HeroPlayer() {
           </Box>
         </Box>
 
-        {/* 넘어갈 때 오른쪽 위에서 들어오는 CD 섹션의 첫 CD 들: CD 섹션 무대와 같은 크기 · 중심 · 배치 식 (그림만, 누를 수 없음) */}
-        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', '--disc': DISC_SIZE, '--cx': CENTER_X, '--cy': CENTER_Y }}>
-          {incomingItems.map((item, i) => (
-            <Box
-              key={item.key}
-              ref={(element) => { incomingRefs.current[i] = element }}
-              sx={{ position: 'absolute', top: 'var(--cy)', left: 'var(--cx)', width: 'var(--disc)', opacity: 0, transform: 'translate3d(-50%, -50%, 0)', willChange: 'transform, opacity' }}
-            >
-              <CdDisc background={item.art.background} image={item.art.image} isClear={item.art.isClear}>
-                {item.art.content}
-              </CdDisc>
-            </Box>
-          ))}
-        </Box>
       </Box>
     </Box>
   )
