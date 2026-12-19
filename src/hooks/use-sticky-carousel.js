@@ -22,6 +22,29 @@ const EASE = 0.1
 
 
 /**
+ * 가운데에서 offset 칸 떨어진 CD 의 transform (위치 · 크기 · 굴러가는 회전)
+ * - 홈 턴테이블 인트로도 같은 식으로 첫 CD 를 들여보내서, CD 섹션과 똑같은 자리에서 이어지게 씀
+ * @param {number} offset - 0 = 가운데, 음수 = 지나간 CD(왼쪽 아래), 양수 = 다음 CD(오른쪽 위)
+ * @param {number} spread - 간격 기준 px (CD 지름 × 휴대폰이면 MOBILE_SPREAD)
+ */
+export function discTransform(offset, spread) {
+  const o = Math.max(-4, Math.min(4, offset)) // 지나간 CD 도 곡선을 따라 그대로 화면 밖으로 나감
+  const os = Math.max(-1.5, Math.min(1.5, offset)) // 크기는 한 칸 반까지만 바뀜
+  const x = spread * (PATH_X[0] * o + PATH_X[1] * o * o)
+  const y = spread * (PATH_Y[0] * o + PATH_Y[1] * o * o)
+  const scale = 1 + PATH_SCALE[0] * os + PATH_SCALE[1] * os * os
+  // 굴러가듯 회전: 오른쪽에서 가운데 → 왼쪽으로 넘어가며 CD 가 조금씩 돎 (참고 사이트: 한 칸에 약 9°)
+  const roll = -ROLL_DEG * o
+  return `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${roll.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+}
+
+/** 가운데에 가까운 CD 가 위로 */
+export const discZIndex = (offset) => String(10 - Math.round(Math.abs(offset) * 3))
+
+/** CD 지름(px) → 간격 기준 px (휴대폰은 조금 좁게) */
+export const discSpread = (cardW) => cardW * (window.innerWidth < 600 ? MOBILE_SPREAD : 1)
+
+/**
  * 섹션 요소 → (방향) => 캐러셀이 이 입력을 직접 처리하는지 (한 화면씩 넘기는 usePageSnap 이 물어봄)
  * - true: CD 를 한 장 넘기거나, 방금 넘긴 스크롤의 남은 신호를 막는 중 / false: 첫 · 마지막 CD 라 화면을 넘겨도 됨
  */
@@ -76,26 +99,16 @@ export function useStickyCarousel(count) {
     }
 
     const render = (position) => {
-      const isMobile = window.innerWidth < 600
-      const cardW = cardRefs.current.find(Boolean)?.offsetWidth || 360
-      const spread = cardW * (isMobile ? MOBILE_SPREAD : 1)
+      const spread = discSpread(cardRefs.current.find(Boolean)?.offsetWidth || 360)
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return
         const offset = i - position // 0 = 가운데, 음수 = 지나간 카드(왼쪽 아래), 양수 = 다음 카드(오른쪽 위)
-        const distanceFromCenter = Math.abs(offset)
-        const o = Math.max(-4, Math.min(4, offset)) // 지나간 CD 도 곡선을 따라 그대로 화면 밖으로 나감
-        const os = Math.max(-1.5, Math.min(1.5, offset)) // 크기는 한 칸 반까지만 바뀜
-        const x = spread * (PATH_X[0] * o + PATH_X[1] * o * o)
-        const y = spread * (PATH_Y[0] * o + PATH_Y[1] * o * o)
-        const scale = 1 + PATH_SCALE[0] * os + PATH_SCALE[1] * os * os
-        // 굴러가듯 회전: 오른쪽에서 가운데 → 왼쪽으로 넘어가며 CD 가 조금씩 돎 (참고 사이트: 한 칸에 약 9°)
-        const roll = -ROLL_DEG * o
-        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${roll.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+        card.style.transform = discTransform(offset, spread)
         // 지나간 CD 도 투명해지지 않고 그대로 보임 (화면 밖으로 나갈 뿐)
         card.style.opacity = '1'
-        card.style.visibility = distanceFromCenter > 3.5 ? 'hidden' : 'visible'
-        card.style.zIndex = String(10 - Math.round(distanceFromCenter * 3))
+        card.style.visibility = Math.abs(offset) > 3.5 ? 'hidden' : 'visible'
+        card.style.zIndex = discZIndex(offset)
       })
     }
 

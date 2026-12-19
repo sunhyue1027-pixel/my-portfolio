@@ -253,11 +253,11 @@ export const FLIP_MS = { out: FLIP_DURATION.out * 1000, in: FLIP_DURATION.in * 1
  * CD 지름: 참고 사이트처럼 화면에 가득 (오른쪽 위 다음 CD 는 화면 밖으로 반쯤 잘림)
  * - 휴대폰: 화면 너비 기준, 위 · 아래 노트 자리를 남기고
  */
-const DISC_SIZE = { xs: 'min(82vw, 40svh)', sm: 'min(68vh, 720px, 48vw)' } // 전체적으로 크게 (1440×900 에서 약 610px)
+export const DISC_SIZE = { xs: 'min(82vw, 40svh)', sm: 'min(68vh, 720px, 48vw)' } // 전체적으로 크게 (1440×900 에서 약 610px)
 
-/** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽 · 아래) */
-const CENTER_X = { xs: '50%', md: '52%' }
-const CENTER_Y = { xs: '57%', sm: '51%' }
+/** 가운데 CD 중심 (참고 사이트처럼 가운데보다 살짝 오른쪽 · 아래) — 턴테이블 인트로도 같은 자리로 CD 를 들여보냄 */
+export const CENTER_X = { xs: '50%', md: '52%' }
+export const CENTER_Y = { xs: '57%', sm: '51%' }
 
 /** 왼쪽 위 노트 (상단 메뉴 아래): 이름 + 설명 */
 const NOTE_TOP_SX = {

@@ -114,6 +114,9 @@ export function usePageSnap() {
       const { index, isInside } = locate(pages, y)
       const page = pages[index]
       if (!isInside) return 'page'
+      // 바로 위 긴 화면(턴테이블 인트로)의 끝이 이 화면 시작과 겹침 → 맨 위에서 위로 가면 그 긴 화면 안을 거슬러 올라감
+      const prev = pages[index - 1]
+      if (dir < 0 && prev?.kind === 'free' && prev.end >= y - 2 && y > prev.top + 1 && !(page.kind === 'pinned' && discStepGuards.get(page.element)?.(dir))) return 'free-prev'
       if (page.kind === 'pinned') {
         const guard = discStepGuards.get(page.element)
         return guard?.(dir) ? 'child' : 'page'
@@ -137,9 +140,9 @@ export function usePageSnap() {
       const kind = decide(dir, event.target)
       if (kind === 'native' || kind === 'child') return
       event.preventDefault()
-      if (kind === 'free') {
+      if (kind === 'free' || kind === 'free-prev') {
         const pages = readPages()
-        const page = pages[locate(pages, window.scrollY).index]
+        const page = pages[locate(pages, window.scrollY).index - (kind === 'free-prev' ? 1 : 0)]
         const delta = event.deltaY * (event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? window.innerHeight : 1)
         const from = anim && !anim.isPage ? anim.to : window.scrollY // 휠을 빠르게 여러 번 굴리면 이어서 더해짐
         scrollToY(Math.min(Math.max(from + delta, page.top), page.end), false)
